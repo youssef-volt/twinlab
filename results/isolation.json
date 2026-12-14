@@ -1,0 +1,82 @@
+{
+ "classes": [
+  "bearing friction",
+  "belt slip",
+  "encoder bias",
+  "payload overload",
+  "vacuum leak",
+  "unnamed"
+ ],
+ "matrix": {
+  "bearing friction": {
+   "bearing friction": 50,
+   "belt slip": 0,
+   "encoder bias": 0,
+   "payload overload": 0,
+   "vacuum leak": 0,
+   "unnamed": 0
+  },
+  "belt slip": {
+   "bearing friction": 0,
+   "belt slip": 50,
+   "encoder bias": 0,
+   "payload overload": 0,
+   "vacuum leak": 0,
+   "unnamed": 0
+  },
+  "encoder bias": {
+   "bearing friction": 0,
+   "belt slip": 0,
+   "encoder bias": 50,
+   "payload overload": 0,
+   "vacuum leak": 0,
+   "unnamed": 0
+  },
+  "payload overload": {
+   "bearing friction": 0,
+   "belt slip": 0,
+   "encoder bias": 0,
+   "payload overload": 50,
+   "vacuum leak": 0,
+   "unnamed": 0
+  },
+  "vacuum leak": {
+   "bearing friction": 0,
+   "belt slip": 0,
+   "encoder bias": 0,
+   "payload overload": 0,
+   "vacuum leak": 50,
+   "unnamed": 0
+  }
+ },
+ "per_class": {
+  "bearing friction": {
+   "n": 50,
+   "correct": 50,
+   "recall": 1.0
+  },
+  "belt slip": {
+   "n": 50,
+   "correct": 50,
+   "recall": 1.0
+  },
+  "encoder bias": {
+   "n": 50,
+   "correct": 50,
+   "recall": 1.0
+  },
+  "payload overload": {
+   "n": 50,
+   "correct": 50,
+   "recall": 1.0
+  },
+  "vacuum leak": {
+   "n": 50,
+   "correct": 50,
+   "recall": 1.0
+  }
+ },
+ "accuracy": 1.0,
+ "train_seeds_per_class": 10,
+ "test_runs": 250
+}

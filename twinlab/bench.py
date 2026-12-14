@@ -102,7 +102,16 @@ def to_markdown(rep: dict[str, Any]) -> str:
         lines.append("| %s | %s | %d/%d | %s |" % (
             c["family"], c["severity"], c["detected"], c["seeds"], delay))
     lines.append("")
-    lines.append("Healthy control: %d alarms in %.1f minutes of cell time (%.2f per minute)."
-                 % (rep["healthy"]["alarms"], rep["healthy"]["minutes"],
-                    rep["healthy"]["false_alarms_per_min"]))
+    healthy = rep["healthy"]
+    if "rows" in healthy:
+        th = rep["baseline"]["threshold"]
+        row = min(healthy["rows"], key=lambda r: abs(r["threshold"] - th))
+        lines.append("Healthy control at the nearest measured threshold (%.2f; calibrated %.2f): "
+                     "%d alarms in %.1f minutes of cell time (%.2f per minute)."
+                     % (row["threshold"], th, row["alarms"], healthy["minutes"],
+                        row["false_alarms_per_min"]))
+    else:
+        lines.append("Healthy control: %d alarms in %.1f minutes of cell time (%.2f per minute)."
+                     % (healthy["alarms"], healthy["minutes"],
+                        healthy["false_alarms_per_min"]))
     return "\n".join(lines)

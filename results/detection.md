@@ -1,19 +1,19 @@
 | fault | severity | detected | median delay |
 | --- | --- | --- | --- |
-| bearing friction | mild | 3/3 | 1.34 s |
-| bearing friction | moderate | 3/3 | 1.23 s |
-| bearing friction | severe | 3/3 | 1.13 s |
-| belt slip | mild | 0/3 | - |
-| belt slip | moderate | 3/3 | 2.66 s |
-| belt slip | severe | 3/3 | 1.80 s |
-| vacuum leak | mild | 3/3 | 2.90 s |
-| vacuum leak | moderate | 3/3 | 2.90 s |
-| vacuum leak | severe | 3/3 | 2.90 s |
-| payload overload | mild | 3/3 | 3.34 s |
-| payload overload | moderate | 3/3 | 3.11 s |
-| payload overload | severe | 3/3 | 3.05 s |
-| encoder bias | mild | 0/3 | - |
-| encoder bias | moderate | 0/3 | - |
-| encoder bias | severe | 0/3 | - |
+| bearing friction | mild | 20/20 | 1.33 s |
+| bearing friction | moderate | 20/20 | 1.23 s |
+| bearing friction | severe | 20/20 | 1.12 s |
+| belt slip | mild | 0/20 | - |
+| belt slip | moderate | 20/20 | 2.65 s |
+| belt slip | severe | 20/20 | 1.79 s |
+| vacuum leak | mild | 20/20 | 2.90 s |
+| vacuum leak | moderate | 20/20 | 2.90 s |
+| vacuum leak | severe | 20/20 | 2.90 s |
+| payload overload | mild | 20/20 | 3.44 s |
+| payload overload | moderate | 20/20 | 3.11 s |
+| payload overload | severe | 20/20 | 3.05 s |
+| encoder bias | mild | 0/20 | - |
+| encoder bias | moderate | 0/20 | - |
+| encoder bias | severe | 0/20 | - |
 
-Healthy control: 0 alarms in 4.0 minutes of cell time (0.00 per minute).
+Healthy control at the nearest measured threshold (5.00; calibrated 4.76): 0 alarms in 6.0 minutes of cell time (0.00 per minute).

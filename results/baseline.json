@@ -1,0 +1,30 @@
+{
+ "mean": {
+  "resid_j1": 0.02368868359918313,
+  "resid_j2": 0.02377749251416421,
+  "track_err": 0.007015948327335493,
+  "vacuum_gap": 1.5527590803065645,
+  "belt_err": 0.003189876002605019,
+  "cycle_over": 0.0
+ },
+ "std": {
+  "resid_j1": 0.002,
+  "resid_j2": 0.002,
+  "track_err": 0.0005,
+  "vacuum_gap": 0.5,
+  "belt_err": 0.002,
+  "cycle_over": 0.02
+ },
+ "threshold": 4.7592777251147815,
+ "persist_frames": 100,
+ "calibration_seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ]
+}

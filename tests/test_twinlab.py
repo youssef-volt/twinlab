@@ -6,7 +6,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from twinlab import bench, detect, model as m, telemetry, twin as tw
+from twinlab import bench, detect, isolate, model as m, telemetry, twin as tw
 
 
 def test_kinematics_round_trip():
@@ -111,6 +111,27 @@ def test_matrix_records_every_case_it_scores():
     case = rep["cases"][0]
     assert case["seeds"] == 1 and case["detected"] in (0, 1)
     assert set(case["params"]) == {"bearing"}
+
+
+def test_isolation_names_the_family_it_was_trained_on():
+    base = detect.calibrate([tw.Twin(sensors=tw.Sensors(seed=s)).run(20.0) for s in range(1, 5)])
+
+    def vector(fault):
+        frames = tw.Twin(fault=fault, sensors=tw.Sensors(seed=7)).run(20.0)
+        feats = detect.features(frames)
+        post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= 12.0]
+        return {"family": fault.name, "seed": 7,
+                "mean": {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES}}
+
+    train = [vector(tw.Fault(name="bearing friction", bearing=1.25)),
+             vector(tw.Fault(name="belt slip", belt_scale=0.92)),
+             vector(tw.Fault(name="vacuum leak", vacuum_leak_kpa_s=300.0))]
+    model = isolate.train(train, base)
+    assert model.predict(train[0]["mean"]) == "bearing friction"
+    assert model.predict(train[1]["mean"]) == "belt slip"
+    assert model.predict(train[2]["mean"]) == "vacuum leak"
+    # a run that looks exactly like the healthy baseline has no shape to name
+    assert model.predict({n: base.mean[n] for n in detect.FEATURES}) == "unnamed"
 
 
 def main():

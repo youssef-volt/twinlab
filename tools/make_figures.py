@@ -66,30 +66,14 @@ def fig_cycle():
 
 
 def fig_detection():
-    """The detector on one labelled case, and the measured delay for every fault family."""
+    """Detection: delay per family and severity, and the delay against false-alarm tradeoff."""
     with open(os.path.join(RES, "detection.json")) as fh:
         rep = json.load(fh)
-    base = detect.Baseline(mean=rep["baseline"]["mean"], std=rep["baseline"]["std"],
-                           threshold=rep["baseline"]["threshold"])
-    case = bench.Case("bearing friction", "moderate", {"bearing": 1.25})
-    frames = tw.Twin(fault=case.fault(rep["settings"]["fault_start_s"]),
-                     sensors=tw.Sensors(seed=101)).run(rep["settings"]["duration_s"])
-    stat = detect.statistic(detect.features(frames), base)
-    t = np.arange(len(stat)) / tw.SENSOR_HZ
-    fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.8), gridspec_kw={"width_ratios": [1.25, 1.0]})
+    with open(os.path.join(RES, "curve.json")) as fh:
+        curve = json.load(fh)
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.9), gridspec_kw={"width_ratios": [1.0, 1.0]})
 
     ax = axes[0]
-    ax.plot(t, stat, color=VIOLET, lw=1.6)
-    ax.axhline(base.threshold, color=RED, ls="--", lw=1.2)
-    ax.axvline(rep["settings"]["fault_start_s"], color=AMBER, ls=":", lw=1.4)
-    ax.text(rep["settings"]["fault_start_s"] + 0.4, base.threshold * 6.0, "fault injected",
-            color=AMBER, fontsize=8)
-    ax.text(0.4, base.threshold + 2.0, "threshold %.1f" % base.threshold, color=RED, fontsize=8)
-    ax.set_xlabel("cell time (s)")
-    ax.set_ylabel("diagnostic statistic")
-    ax.set_title("bearing friction, 25% more Coulomb torque", loc="left", fontweight="bold")
-
-    ax = axes[1]
     families = []
     for c in rep["cases"]:
         if c["family"] not in families:
@@ -101,22 +85,73 @@ def fig_detection():
             row = next(c for c in rep["cases"] if c["family"] == fam and c["severity"] == severity)
             vals.append(np.nan if row["median_delay_s"] is None else row["median_delay_s"])
         xs = np.arange(len(families)) + (k - 1) * width
-        ax.bar(xs, vals, width=width, label=severity,
-               color=(TEAL, AMBER, VIOLET)[k])
+        ax.bar(xs, vals, width=width, label=severity, color=(TEAL, AMBER, VIOLET)[k])
         for x, v in zip(xs, vals):
             if np.isnan(v):
-                ax.text(x, 0.25, "miss", rotation=90, ha="center", fontsize=7, color=RED)
+                ax.text(x, 0.12, "miss", rotation=90, ha="center", fontsize=7, color=RED)
     ax.set_xticks(np.arange(len(families)))
     ax.set_xticklabels([f.replace(" ", "\n") for f in families], fontsize=8)
     ax.set_ylabel("median detection delay (s)")
-    ax.set_title("measured on 3 seeds per case", loc="left", fontweight="bold")
+    ax.set_title("20 seeds per case, threshold calibrated on healthy runs only",
+                 loc="left", fontweight="bold", fontsize=10)
     ax.legend(fontsize=8, frameon=False, title="severity", title_fontsize=8)
+
+    ax = axes[1]
+    th = [r["threshold"] for r in curve["rows"]]
+    caught = [100 * r["detection_rate"] for r in curve["rows"]]
+    far = [r["false_alarms_per_min"] for r in curve["rows"]]
+    ax.plot(th, caught, "o-", color=TEAL, lw=2.0, label="cases caught (%)")
+    ax.set_xlabel("alarm threshold")
+    ax.set_ylabel("cases caught (%)", color=TEAL)
+    ax.tick_params(axis="y", colors=TEAL)
+    ax.set_ylim(50, 105)
+    ax2 = ax.twinx()
+    ax2.plot(th, [max(v, 0.01) for v in far], "s--", color=RED, lw=1.6,
+             label="false alarms per minute")
+    ax2.set_ylabel("false alarms per minute (log)", color=RED)
+    ax2.set_yscale("log")
+    ax2.tick_params(axis="y", colors=RED)
+    ax.axvline(curve["shipped_threshold"], color=SLATE, ls=":", lw=1.3)
+    ax.text(curve["shipped_threshold"] + 0.1, 56, "shipped %.1f" % curve["shipped_threshold"],
+            color=SLATE, fontsize=8)
+    ax.set_title("the same detector as a tradeoff", loc="left", fontweight="bold", fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(RES, "detection.png"), bbox_inches="tight")
     plt.close(fig)
     print("wrote results/detection.png")
 
 
+def fig_isolation():
+    """Confusion matrix of the isolation step on held-out seeds."""
+    with open(os.path.join(RES, "isolation.json")) as fh:
+        rep = json.load(fh)
+    labels = [c for c in rep["classes"] if c != "unnamed"]
+    classes = labels + (["unnamed"] if any(rep["matrix"][a].get("unnamed") for a in labels) else [])
+    rows = [[rep["matrix"][a].get(b, 0) for b in classes] for a in labels]
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    grid = np.array(rows, dtype=float)
+    im = ax.imshow(grid, cmap="Blues", vmin=0)
+    ax.set_xticks(range(len(classes)))
+    ax.set_xticklabels(classes, rotation=30, ha="right", fontsize=8.5)
+    ax.set_yticks(range(len(labels)))
+    ax.set_yticklabels(labels, fontsize=8.5)
+    for i in range(len(labels)):
+        for j in range(len(classes)):
+            ax.text(j, i, "%d" % grid[i, j], ha="center", va="center", fontsize=9,
+                    color="white" if grid[i, j] > grid.max() * 0.6 else "#0d1117")
+    ax.set_xlabel("predicted family")
+    ax.set_ylabel("true family")
+    ax.set_title("isolation: %d held-out runs, accuracy %.0f%%"
+                 % (rep["test_runs"], 100 * rep["accuracy"]), loc="left", fontweight="bold",
+                 fontsize=10)
+    fig.colorbar(im, ax=ax, shrink=0.8, label="runs")
+    fig.tight_layout()
+    fig.savefig(os.path.join(RES, "isolation.png"), bbox_inches="tight")
+    plt.close(fig)
+    print("wrote results/isolation.png")
+
+
 if __name__ == "__main__":
     fig_cycle()
     fig_detection()
+    fig_isolation()
