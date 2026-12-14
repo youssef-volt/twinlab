@@ -1,0 +1,239 @@
+"""The twin: the workcell state machine, its sensors, and the telemetry it publishes.
+
+One loop, one clock. The physics and the controller run at 1 kHz, the sensors and the telemetry
+at 100 Hz. Everything the dashboard draws and everything the detector scores comes out of the
+same frame stream, which is the point of a twin: the picture and the numbers cannot disagree
+because they are the same objects.
+
+The interface is :meth:`Twin.run`, which returns a list of frames. Each frame is a plain dict with
+the fields documented in ``docs/telemetry.md``. A fault is a parameter set for the same code path,
+so a labelled fault case and a healthy case cannot drift apart.
+"""
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+
+from . import model as m
+
+DT: float = 1.0e-3
+SENSOR_HZ: float = 100.0
+PART_MASS: float = 0.35
+VACUUM_ON_KPA: float = -70.0
+VACUUM_LOST_KPA: float = -45.0
+BELT_SPEED: float = 0.22
+PUMP_TAU_S: float = 0.04
+BELT_SPAWN_S: float = 2.4
+PART_START_X: float = -0.60
+PART_GONE_X: float = m.PICK_X + 0.35
+
+
+@dataclass(frozen=True)
+class Fault:
+    """A labelled fault case: which parameter changes, and from when.
+
+    ``healthy`` is the same dataclass with every field at its nominal value, so a fault run and a
+    healthy run differ only in these numbers.
+    """
+
+    name: str = "healthy"
+    start_s: float = 0.0
+    bearing: float = 1.0
+    belt_scale: float = 1.0
+    vacuum_leak_kpa_s: float = 0.0
+    payload_scale: float = 1.0
+    encoder_bias_rad: float = 0.0
+
+
+@dataclass
+class Sensors:
+    """Measurement noise. Assumed values, stated in the README, not from any part."""
+
+    seed: int = 0
+    encoder_noise_rad: float = 2.0e-4
+    current_noise_a: float = 0.03
+    vacuum_noise_kpa: float = 0.4
+    belt_noise_mps: float = 0.004
+    rng: np.random.Generator = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.rng = np.random.default_rng(self.seed)
+
+
+class Twin:
+    """The cell. Construct it, then call :meth:`run` for a stream of telemetry frames."""
+
+    def __init__(self, fault: Fault | None = None, sensors: Sensors | None = None) -> None:
+        self.fault = fault or Fault()
+        self._nominal = Fault()
+        self.sensors = sensors or Sensors()
+        self.q = m.HOME.copy()
+        self.qd = np.zeros(2)
+        self.qdd = np.zeros(2)
+        self.q_cmd = m.HOME.copy()
+        self.qd_cmd = np.zeros(2)
+        self.t = 0.0
+        self.phase = "wait"
+        self.phase_t = 0.0
+        self.phase_from = m.HOME.copy()
+        self.phase_to = m.HOME.copy()
+        self.phase_dur = m.PHASE_S
+        self.holding = False
+        self.vacuum_kpa = 0.0
+        self.part_x = PART_START_X
+        self.part_mass = PART_MASS
+        self.cycle_start = 0.0
+        self.last_cycle_s: float | None = None
+        self.attempts = 0
+        self.parts_done = 0
+        self.cycles_done = 0
+        self._lp = np.zeros(2)
+
+    def active(self) -> Fault:
+        """The fault parameters in force now: nominal until ``start_s``, the fault after it."""
+        return self.fault if self.t >= self.fault.start_s else self._nominal
+
+    # ---- trajectory ------------------------------------------------------------
+    def _goto(self, phase: str, target: np.ndarray, duration: float) -> None:
+        self.phase = phase
+        self.phase_from = self.q_cmd.copy()
+        self.phase_to = np.asarray(target, dtype=float)
+        self.phase_dur = max(duration, 1e-3)
+        self.phase_t = 0.0
+
+    def _advance_phase(self) -> None:
+        if self.phase == "wait":
+            if self.part_x >= m.PICK_X - 0.005:
+                above = m.ik([m.PICK_X, 2 * m.PART_HALF + 0.06])
+                if above is not None:
+                    self.cycle_start = self.t
+                    self.attempts = 0
+                    self._goto("approach", above, m.PHASE_S)
+        elif self.phase == "grasp":
+            # first-order pump toward the working vacuum, plus whatever the leak gives back
+            self.vacuum_kpa += ((VACUUM_ON_KPA - self.vacuum_kpa) / PUMP_TAU_S
+                                + self.active().vacuum_leak_kpa_s) * DT
+            if self.phase_t >= m.GRASP_S:
+                if self.vacuum_kpa < VACUUM_LOST_KPA:
+                    self.holding = True
+                    self.part_mass = PART_MASS * self.active().payload_scale
+                    self.part_x = PART_START_X          # the next part is already on the belt
+                    self.parts_done += 1
+                    self._goto("lift", m.ik([m.PICK_X, 2 * m.PART_HALF + 0.06]), m.PHASE_S * 0.7)
+                else:
+                    self.attempts += 1
+                    self._goto("lift", m.ik([m.PICK_X, 2 * m.PART_HALF + 0.12]), m.PHASE_S * 0.7)
+        elif self.phase == "release":
+            self.vacuum_kpa = 0.0
+            if self.phase_t >= 0.12:
+                self.holding = False
+                self.last_cycle_s = self.t - self.cycle_start
+                self.cycles_done += 1
+                self._goto("return", m.HOME, m.PHASE_S * 1.2)
+        elif self.phase_t >= self.phase_dur:
+            self._next_after_phase()
+
+    def _next_after_phase(self) -> None:
+        if self.phase == "approach":
+            self._goto("descend", m.ik([m.PICK_X, m.PART_HALF + 0.004]), m.PHASE_S * 0.7)
+        elif self.phase == "descend":
+            self.phase, self.phase_t, self.vacuum_kpa = "grasp", 0.0, 0.0
+        elif self.phase == "lift":
+            if self.holding:
+                self._goto("transfer", m.ik([m.BIN_X, 2 * m.PART_HALF + 0.12]), m.PHASE_S * 1.2)
+            else:
+                self._goto("return", m.HOME, m.PHASE_S * 1.2)
+        elif self.phase == "transfer":
+            self._goto("place", m.ik([m.BIN_X, 0.12]), m.PHASE_S * 0.8)
+        elif self.phase == "place":
+            self.phase, self.phase_t = "release", 0.0
+        elif self.phase == "return":
+            self.phase, self.phase_t = "wait", 0.0
+            self.q_cmd = m.HOME.copy()
+
+    # ---- physics ---------------------------------------------------------------
+    def _control(self) -> np.ndarray:
+        """PD on the joint error plus gravity feedforward, with the torque clipped at the motor."""
+        # gains from the joint inertia at this configuration, not from the total mass: the elbow
+        # moves a small inertia and a mass-based gain would saturate it on every cycle
+        wn = 2.0 * math.pi * 8.0
+        inertia = np.diag(m.mass_matrix(self.q, self.part_mass if self.holding else 0.0))
+        kp = inertia * wn ** 2
+        kd = 2.0 * 0.9 * np.sqrt(inertia * kp)
+        tau = kp * (self.q_cmd - self.q) + kd * (self.qd_cmd - self.qd) + m.gravity(self.q_cmd)
+        return np.clip(tau, -m.TAU_MAX, m.TAU_MAX)
+
+    def _step_physics(self) -> None:
+        payload = self.part_mass if self.holding else 0.0
+        tau = self._control()
+        qdd = np.linalg.solve(m.mass_matrix(self.q, payload),
+                              tau - m.coriolis(self.q, self.qd, payload)
+                              - m.gravity(self.q, payload)
+                              - m.friction(self.qd, self.active().bearing))
+        self.qd = self.qd + qdd * DT
+        self.q = np.clip(self.q + self.qd * DT, m.LIMITS[:, 0], m.LIMITS[:, 1])
+        self.qdd = qdd
+
+    # ---- sensors and the frame -------------------------------------------------
+    def _frame(self) -> dict[str, Any]:
+        s = self.sensors
+        q_meas = self.q + s.rng.normal(0.0, s.encoder_noise_rad, 2)
+        q_meas[1] += self.active().encoder_bias_rad
+        payload = self.part_mass if self.holding else 0.0
+        i_meas = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
+                                                payload=payload, bearing=self.active().bearing))
+        i_meas = i_meas + s.rng.normal(0.0, s.current_noise_a, 2)
+        i_model = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
+                                                payload=PART_MASS if self.holding else 0.0,
+                                                bearing=1.0))
+        self._lp = 0.8 * self._lp + 0.2 * np.abs(i_meas - i_model)
+        belt_meas = BELT_SPEED * self.active().belt_scale + s.rng.normal(0.0, s.belt_noise_mps)
+        vacuum_meas = self.vacuum_kpa + s.rng.normal(0.0, s.vacuum_noise_kpa)
+        return {
+            "t": round(self.t, 4),
+            "phase": self.phase,
+            "phase_t": round(float(self.phase_t), 4),
+            "q": [round(float(v), 5) for v in q_meas],
+            "q_cmd": [round(float(v), 5) for v in self.q_cmd],
+            "i": [round(float(v), 4) for v in i_meas],
+            "i_model": [round(float(v), 4) for v in i_model],
+            "resid_lp": [round(float(v), 4) for v in self._lp],
+            "vacuum_kpa": round(float(vacuum_meas), 2),
+            "belt_mps": round(float(belt_meas), 4),
+            "belt_cmd": BELT_SPEED,
+            "part_x": round(float(self.part_x), 4),
+            "holding": bool(self.holding),
+            "tool": [round(float(v), 4) for v in m.fk(self.q)],
+            "cycle_s": None if self.last_cycle_s is None else round(float(self.last_cycle_s), 3),
+            "cycle_n": int(self.cycles_done),
+            "attempts": int(self.attempts),
+        }
+
+    # ---- the run ---------------------------------------------------------------
+    def run(self, duration_s: float = 30.0) -> list[dict[str, Any]]:
+        """Integrate the cell for ``duration_s`` and return the telemetry frames."""
+        frames: list[dict[str, Any]] = []
+        sample_dt = 1.0 / SENSOR_HZ
+        next_sample = 0.0
+        for _ in range(int(round(duration_s / DT))):
+            self._advance_phase()
+            self.phase_t += DT
+            if self.phase in ("wait", "grasp", "release"):
+                self.qd_cmd = np.zeros(2)
+            else:
+                s = self.phase_t / self.phase_dur
+                self.q_cmd = m.interp(self.phase_from, self.phase_to, s)
+                self.qd_cmd = ((self.phase_to - self.phase_from) * (6.0 * s * (1.0 - s))
+                               / self.phase_dur) if 0.0 < s < 1.0 else np.zeros(2)
+            self._step_physics()
+            self.part_x += BELT_SPEED * self.active().belt_scale * DT
+            if self.holding:
+                self.part_x = m.PICK_X
+            elif self.part_x > PART_GONE_X:
+                self.part_x = PART_START_X
+            self.t += DT
+            if self.t >= next_sample:
+                frames.append(self._frame())
+                next_sample += sample_dt
+        return frames

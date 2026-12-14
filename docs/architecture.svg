@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="880" height="400" fill="#ffffff"/>
+  <text x="24" y="34" font-size="16" font-weight="bold" fill="#0d1117">twinlab architecture</text>
+  <text x="24" y="54" font-size="11" fill="#57606a">one clock, one frame stream: the dashboard and the detector read the same telemetry</text>
+
+  <g stroke="#0b7285" stroke-width="1.6" fill="#eef7f9">
+    <rect x="24" y="78" width="196" height="86" rx="7"/>
+    <rect x="24" y="196" width="196" height="86" rx="7"/>
+  </g>
+  <text x="38" y="102" font-size="12.5" font-weight="bold" fill="#0b7285">model.py</text>
+  <text x="38" y="122" font-size="10.5" fill="#243b4a">geometry, IK, mass matrix,</text>
+  <text x="38" y="137" font-size="10.5" fill="#243b4a">gravity, joint friction</text>
+  <text x="38" y="154" font-size="10" fill="#57606a">pure functions, no state</text>
+  <text x="38" y="220" font-size="12.5" font-weight="bold" fill="#0b7285">twin.Fault</text>
+  <text x="38" y="240" font-size="10.5" fill="#243b4a">frozen dataclass: bearing,</text>
+  <text x="38" y="255" font-size="10.5" fill="#243b4a">belt, vacuum, payload,</text>
+  <text x="38" y="270" font-size="10.5" fill="#243b4a">encoder bias, start time</text>
+
+  <g stroke="#e8590c" stroke-width="1.6" fill="#fdf1e8">
+    <rect x="268" y="118" width="196" height="120" rx="7"/>
+  </g>
+  <text x="282" y="142" font-size="12.5" font-weight="bold" fill="#c2410c">twin.py</text>
+  <text x="282" y="162" font-size="10.5" fill="#4a2a17">state machine, controller,</text>
+  <text x="282" y="177" font-size="10.5" fill="#4a2a17">sensors with noise</text>
+  <text x="282" y="196" font-size="10.5" fill="#4a2a17">1 kHz physics, 100 Hz frames</text>
+  <text x="282" y="216" font-size="10" fill="#7c4a2d">Twin.run() -&gt; list of frames</text>
+
+  <g stroke="#6741d9" stroke-width="1.6" fill="#f3f0fd">
+    <rect x="512" y="78" width="196" height="86" rx="7"/>
+    <rect x="512" y="196" width="196" height="86" rx="7"/>
+  </g>
+  <text x="526" y="102" font-size="12.5" font-weight="bold" fill="#5f3dc4">detect.py</text>
+  <text x="526" y="122" font-size="10.5" fill="#2f2552">windowed features, healthy</text>
+  <text x="526" y="137" font-size="10.5" fill="#2f2552">baseline, persistence test</text>
+  <text x="526" y="154" font-size="10" fill="#6b5b95">calibrated on healthy runs only</text>
+  <text x="526" y="220" font-size="12.5" font-weight="bold" fill="#5f3dc4">bench.py</text>
+  <text x="526" y="240" font-size="10.5" fill="#2f2552">fault matrix, 3 seeds a case,</text>
+  <text x="526" y="255" font-size="10.5" fill="#2f2552">detection delay and</text>
+  <text x="526" y="270" font-size="10.5" fill="#2f2552">false-alarm rate</text>
+
+  <g stroke="#12b886" stroke-width="1.6" fill="#eefaf4">
+    <rect x="756" y="78" width="100" height="86" rx="7"/>
+    <rect x="756" y="196" width="100" height="86" rx="7"/>
+  </g>
+  <text x="770" y="102" font-size="12" font-weight="bold" fill="#0b7a58">demo</text>
+  <text x="770" y="120" font-size="10" fill="#1c4a3a">index.html</text>
+  <text x="770" y="135" font-size="10" fill="#1c4a3a">3D view,</text>
+  <text x="770" y="150" font-size="10" fill="#1c4a3a">plots, alarm</text>
+  <text x="770" y="220" font-size="12" font-weight="bold" fill="#0b7a58">results</text>
+  <text x="770" y="238" font-size="10" fill="#1c4a3a">detection.json</text>
+  <text x="770" y="253" font-size="10" fill="#1c4a3a">telemetry.json</text>
+  <text x="770" y="268" font-size="10" fill="#1c4a3a">figures</text>
+
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <g stroke="#57606a" stroke-width="1.3" fill="none" marker-end="url(#a)">
+    <path d="M220,121 L262,150"/>
+    <path d="M220,239 L262,206"/>
+    <path d="M464,160 L506,132"/>
+    <path d="M464,196 L506,232"/>
+    <path d="M708,121 L750,121"/>
+    <path d="M708,239 L750,239"/>
+  </g>
+  <text x="24" y="352" font-size="10.5" fill="#57606a">tests/test_twinlab.py asserts the behaviour of every box above.</text>
+  <text x="24" y="370" font-size="10.5" fill="#57606a">tools/build_demo.py and tools/make_figures.py only read committed results.</text>
+</svg>

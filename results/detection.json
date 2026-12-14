@@ -1,0 +1,297 @@
+{
+ "settings": {
+  "duration_s": 30.0,
+  "fault_start_s": 10.0,
+  "persist_s": 1.0,
+  "calibration_seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "healthy_seeds": [
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28
+  ],
+  "case_seeds": [
+   101,
+   102,
+   103
+  ]
+ },
+ "baseline": {
+  "mean": {
+   "resid_j1": 0.02357400319153828,
+   "resid_j2": 0.02379797511344657,
+   "track_err": 0.00701708757968932,
+   "vacuum_gap": 1.555078862601355,
+   "belt_err": 0.0031991569516814206,
+   "cycle_over": 0.0
+  },
+  "std": {
+   "resid_j1": 0.002,
+   "resid_j2": 0.002,
+   "track_err": 0.0005,
+   "vacuum_gap": 0.5,
+   "belt_err": 0.002,
+   "cycle_over": 0.02
+  },
+  "threshold": 4.755859968053301
+ },
+ "healthy": {
+  "runs": 8,
+  "minutes": 4.0,
+  "alarms": 0,
+  "false_alarms_per_min": 0.0
+ },
+ "cases": [
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "params": {
+    "bearing": 1.15
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 1.3399999999999999,
+   "delays_s": [
+    1.3399999999999999,
+    1.3499999999999996,
+    1.3200000000000003
+   ]
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "params": {
+    "bearing": 1.25
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 1.2300000000000004,
+   "delays_s": [
+    1.2200000000000006,
+    1.2400000000000002,
+    1.2300000000000004
+   ]
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "params": {
+    "bearing": 1.5
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 1.1300000000000008,
+   "delays_s": [
+    1.1099999999999994,
+    1.1300000000000008,
+    1.1400000000000006
+   ]
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "params": {
+    "belt_scale": 0.96
+   },
+   "seeds": 3,
+   "detected": 0,
+   "detection_rate": 0.0,
+   "median_delay_s": null,
+   "delays_s": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "params": {
+    "belt_scale": 0.92
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 2.66,
+   "delays_s": [
+    2.6500000000000004,
+    2.6999999999999993,
+    2.66
+   ]
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "params": {
+    "belt_scale": 0.85
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 1.8000000000000007,
+   "delays_s": [
+    1.8000000000000007,
+    1.8000000000000007,
+    1.7799999999999994
+   ]
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "params": {
+    "vacuum_leak_kpa_s": 150.0
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 2.9000000000000004,
+   "delays_s": [
+    2.9000000000000004,
+    2.9000000000000004,
+    2.9000000000000004
+   ]
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "params": {
+    "vacuum_leak_kpa_s": 300.0
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 2.9000000000000004,
+   "delays_s": [
+    2.9000000000000004,
+    2.9000000000000004,
+    2.9000000000000004
+   ]
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "params": {
+    "vacuum_leak_kpa_s": 900.0
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 2.9000000000000004,
+   "delays_s": [
+    2.9000000000000004,
+    2.9000000000000004,
+    2.9000000000000004
+   ]
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "params": {
+    "payload_scale": 1.1
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 3.34,
+   "delays_s": [
+    3.26,
+    3.4499999999999993,
+    3.34
+   ]
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "params": {
+    "payload_scale": 1.2
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 3.1099999999999994,
+   "delays_s": [
+    3.09,
+    3.1099999999999994,
+    3.1099999999999994
+   ]
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "params": {
+    "payload_scale": 1.4
+   },
+   "seeds": 3,
+   "detected": 3,
+   "detection_rate": 1.0,
+   "median_delay_s": 3.0500000000000007,
+   "delays_s": [
+    3.039999999999999,
+    3.0500000000000007,
+    3.0500000000000007
+   ]
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "params": {
+    "encoder_bias_rad": 0.001
+   },
+   "seeds": 3,
+   "detected": 0,
+   "detection_rate": 0.0,
+   "median_delay_s": null,
+   "delays_s": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "params": {
+    "encoder_bias_rad": 0.002
+   },
+   "seeds": 3,
+   "detected": 0,
+   "detection_rate": 0.0,
+   "median_delay_s": null,
+   "delays_s": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "params": {
+    "encoder_bias_rad": 0.004
+   },
+   "seeds": 3,
+   "detected": 0,
+   "detection_rate": 0.0,
+   "median_delay_s": null,
+   "delays_s": [
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}

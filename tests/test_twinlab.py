@@ -1,0 +1,125 @@
+"""Plain asserts, no pytest: python3 tests/test_twinlab.py"""
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from twinlab import bench, detect, model as m, telemetry, twin as tw
+
+
+def test_kinematics_round_trip():
+    rng = np.random.default_rng(1)
+    for _ in range(200):
+        q = np.array([rng.uniform(*m.LIMITS[0]), rng.uniform(*m.LIMITS[1])])
+        back = m.ik(m.fk(q))
+        assert back is not None
+        assert np.allclose(m.fk(back), m.fk(q), atol=1e-12), (q, back)
+
+
+def test_a_healthy_run_completes_cycles_and_keeps_its_limits():
+    frames = tw.Twin(sensors=tw.Sensors(seed=3)).run(20.0)
+    assert frames[-1]["cycle_n"] >= 4, frames[-1]["cycle_n"]
+    cycles = {f["cycle_s"] for f in frames if f["cycle_s"]}
+    assert len(cycles) == 1, cycles                     # the cell is deterministic in its timing
+    assert max(f["attempts"] for f in frames) == 0      # a healthy cell never misses a grasp
+    q = np.array([f["q"] for f in frames])
+    assert np.all(q >= m.LIMITS[:, 0] - 1e-6) and np.all(q <= m.LIMITS[:, 1] + 1e-6)
+    assert min(f["vacuum_kpa"] for f in frames if f["phase"] == "grasp") < -60.0
+
+
+def test_holding_current_matches_the_gravity_torque():
+    q = np.array([0.2, -0.9])
+    tau = m.gravity(q, payload=0.0)
+    i = m.motor_current(tau)
+    assert np.allclose(i, tau / m.KT)
+    assert i[0] > 0.0                     # the shoulder holds the arm up against gravity
+    # with the forearm hanging straight down the elbow carries no gravity torque
+    assert abs(m.gravity(np.array([0.0, -math.pi / 2]), 0.0)[1]) < 1e-12
+
+
+def test_faults_do_nothing_before_their_start_time():
+    healthy = tw.Twin(sensors=tw.Sensors(seed=5)).run(6.0)
+    fault = tw.Twin(fault=tw.Fault(bearing=2.0, start_s=5.0), sensors=tw.Sensors(seed=5)).run(6.0)
+    for a, b in zip(healthy, fault):
+        if a["t"] < 5.0:
+            assert a["i"] == b["i"], a["t"]
+        else:
+            assert a["i"] != b["i"], a["t"]
+
+
+def test_a_bearing_fault_raises_the_current_residual():
+    def mean_resid(frames, after):
+        return float(np.mean([f["resid_lp"][0] for f in frames if f["t"] > after]))
+    healthy = tw.Twin(sensors=tw.Sensors(seed=7)).run(20.0)
+    faulty = tw.Twin(fault=tw.Fault(bearing=1.5, start_s=8.0), sensors=tw.Sensors(seed=7)).run(20.0)
+    assert mean_resid(faulty, 10.0) > 2.0 * mean_resid(healthy, 10.0)
+
+
+def test_belt_slip_shows_up_in_the_belt_measurement():
+    frames = tw.Twin(fault=tw.Fault(belt_scale=0.85, start_s=4.0),
+                     sensors=tw.Sensors(seed=9)).run(12.0)
+    before = [f["belt_mps"] for f in frames if f["t"] < 4.0]
+    after = [f["belt_mps"] for f in frames if f["t"] > 6.0]
+    assert abs(np.mean(before) - tw.BELT_SPEED) < 0.02
+    assert abs(np.mean(after) - 0.85 * tw.BELT_SPEED) < 0.02
+
+
+def test_a_vacuum_leak_costs_the_grasp():
+    frames = tw.Twin(fault=tw.Fault(vacuum_leak_kpa_s=900.0, start_s=0.0),
+                     sensors=tw.Sensors(seed=11)).run(20.0)
+    assert frames[-1]["cycle_n"] == 0, "a severe leak must stop the cell from completing a cycle"
+    assert max(f["attempts"] for f in frames) > 0
+
+
+def test_frames_carry_exactly_the_documented_fields():
+    frame = tw.Twin().run(0.05)[-1]
+    documented = {"t", "phase", "phase_t", "q", "q_cmd", "i", "i_model", "resid_lp", "vacuum_kpa",
+                  "belt_mps", "belt_cmd", "part_x", "holding", "tool", "cycle_s", "cycle_n",
+                  "attempts"}
+    assert set(frame) == documented, set(frame) ^ documented
+    assert len(frame["q"]) == 2 and len(frame["i"]) == 2 and len(frame["tool"]) == 2
+
+
+def test_telemetry_pack_keeps_the_columns_it_declares():
+    frames = tw.Twin().run(2.0)
+    payload = telemetry.pack(frames, stat=[0.0] * len(frames))
+    assert payload["columns"] == list(telemetry.COLUMNS)
+    assert len(payload["rows"][0]) == len(telemetry.COLUMNS)
+    assert len(payload["rows"]) == len(frames) // 4 + (1 if len(frames) % 4 else 0)
+    assert payload["rows"][0][telemetry.COLUMNS.index("phase")] == 0.0
+
+
+def test_detector_is_quiet_on_healthy_runs_and_catches_a_bearing_fault():
+    base = detect.calibrate([tw.Twin(sensors=tw.Sensors(seed=s)).run(20.0) for s in range(1, 5)])
+    assert base.threshold >= 3.0
+    for seed in (31, 32):
+        feats = detect.features(tw.Twin(sensors=tw.Sensors(seed=seed)).run(20.0))
+        assert detect.alarm_times(feats, base) == [], seed
+    faulty = tw.Twin(fault=tw.Fault(bearing=1.25, start_s=8.0), sensors=tw.Sensors(seed=31)).run(20.0)
+    delay = detect.detect_delay(detect.features(faulty), base, 8.0)
+    assert delay is not None and delay < 4.0, delay
+
+
+def test_matrix_records_every_case_it_scores():
+    rep = bench.run_matrix(duration_s=12.0, start_s=6.0, calibration_seeds=(1, 2),
+                           healthy_seeds=(3,), case_seeds=(4,),
+                           cases=(bench.Case("bearing friction", "moderate", {"bearing": 1.25}),))
+    assert rep["healthy"]["runs"] == 1
+    assert len(rep["cases"]) == 1
+    case = rep["cases"][0]
+    assert case["seeds"] == 1 and case["detected"] in (0, 1)
+    assert set(case["params"]) == {"bearing"}
+
+
+def main():
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+        print("ok  %s" % t.__name__)
+    print("%d tests passed" % len(tests))
+
+
+if __name__ == "__main__":
+    main()

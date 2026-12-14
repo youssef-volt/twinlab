@@ -1,0 +1,108 @@
+"""The fault matrix: every detection number in the README comes from here.
+
+Each case is a labelled fault injected at a known time into the same simulation the healthy runs
+use. The detector is calibrated on healthy runs only, then scored on cases it has never seen: did
+it fire, and how long after the fault started. The healthy false-alarm rate is measured on separate
+seeds for the same reason.
+"""
+from dataclasses import dataclass, replace
+from typing import Any
+
+import numpy as np
+
+from . import detect, twin as tw
+
+DURATION_S: float = 30.0
+FAULT_START_S: float = 10.0
+CALIBRATION_SEEDS: tuple[int, ...] = tuple(range(1, 7))
+HEALTHY_SEEDS: tuple[int, ...] = tuple(range(21, 29))
+CASE_SEEDS: tuple[int, ...] = tuple(range(101, 104))
+
+
+@dataclass(frozen=True)
+class Case:
+    """One labelled fault: a family, a severity label, and the parameters it sets."""
+
+    family: str
+    severity: str
+    params: dict[str, float]
+
+    def fault(self, start_s: float = FAULT_START_S) -> tw.Fault:
+        return tw.Fault(name=f"{self.family}/{self.severity}", start_s=start_s, **self.params)
+
+
+CASES: tuple[Case, ...] = (
+    Case("bearing friction", "mild", {"bearing": 1.15}),
+    Case("bearing friction", "moderate", {"bearing": 1.25}),
+    Case("bearing friction", "severe", {"bearing": 1.50}),
+    Case("belt slip", "mild", {"belt_scale": 0.96}),
+    Case("belt slip", "moderate", {"belt_scale": 0.92}),
+    Case("belt slip", "severe", {"belt_scale": 0.85}),
+    Case("vacuum leak", "mild", {"vacuum_leak_kpa_s": 150.0}),
+    Case("vacuum leak", "moderate", {"vacuum_leak_kpa_s": 300.0}),
+    Case("vacuum leak", "severe", {"vacuum_leak_kpa_s": 900.0}),
+    Case("payload overload", "mild", {"payload_scale": 1.10}),
+    Case("payload overload", "moderate", {"payload_scale": 1.20}),
+    Case("payload overload", "severe", {"payload_scale": 1.40}),
+    Case("encoder bias", "mild", {"encoder_bias_rad": 0.001}),
+    Case("encoder bias", "moderate", {"encoder_bias_rad": 0.002}),
+    Case("encoder bias", "severe", {"encoder_bias_rad": 0.004}),
+)
+
+
+def _run(fault: tw.Fault | None, seed: int, duration_s: float = DURATION_S) -> list[dict]:
+    return tw.Twin(fault=fault, sensors=tw.Sensors(seed=seed)).run(duration_s)
+
+
+def run_matrix(duration_s: float = DURATION_S, start_s: float = FAULT_START_S,
+               calibration_seeds: tuple[int, ...] = CALIBRATION_SEEDS,
+               healthy_seeds: tuple[int, ...] = HEALTHY_SEEDS,
+               case_seeds: tuple[int, ...] = CASE_SEEDS,
+               cases: tuple[Case, ...] = CASES) -> dict[str, Any]:
+    """Calibrate on healthy runs, then score every case on seeds the calibration never used."""
+    calibration = [_run(None, s, duration_s) for s in calibration_seeds]
+    base = detect.calibrate(calibration)
+
+    healthy_alarms = 0
+    for s in healthy_seeds:
+        healthy_alarms += len(detect.alarm_times(detect.features(_run(None, s, duration_s)), base))
+    healthy_minutes = len(healthy_seeds) * duration_s / 60.0
+
+    results = []
+    for case in cases:
+        delays = []
+        for s in case_seeds:
+            feats = detect.features(_run(case.fault(start_s), s, duration_s))
+            delays.append(detect.detect_delay(feats, base, start_s))
+        caught = [d for d in delays if d is not None]
+        results.append({
+            "family": case.family, "severity": case.severity, "params": case.params,
+            "seeds": len(delays), "detected": len(caught),
+            "detection_rate": len(caught) / len(delays),
+            "median_delay_s": float(np.median(caught)) if caught else None,
+            "delays_s": delays,
+        })
+    return {
+        "settings": {"duration_s": duration_s, "fault_start_s": start_s,
+                     "persist_s": detect.PERSIST_S,
+                     "calibration_seeds": list(calibration_seeds),
+                     "healthy_seeds": list(healthy_seeds), "case_seeds": list(case_seeds)},
+        "baseline": {"mean": base.mean, "std": base.std, "threshold": base.threshold},
+        "healthy": {"runs": len(healthy_seeds), "minutes": healthy_minutes,
+                    "alarms": healthy_alarms,
+                    "false_alarms_per_min": healthy_alarms / healthy_minutes},
+        "cases": results,
+    }
+
+
+def to_markdown(rep: dict[str, Any]) -> str:
+    lines = ["| fault | severity | detected | median delay |", "| --- | --- | --- | --- |"]
+    for c in rep["cases"]:
+        delay = "-" if c["median_delay_s"] is None else "%.2f s" % c["median_delay_s"]
+        lines.append("| %s | %s | %d/%d | %s |" % (
+            c["family"], c["severity"], c["detected"], c["seeds"], delay))
+    lines.append("")
+    lines.append("Healthy control: %d alarms in %.1f minutes of cell time (%.2f per minute)."
+                 % (rep["healthy"]["alarms"], rep["healthy"]["minutes"],
+                    rep["healthy"]["false_alarms_per_min"]))
+    return "\n".join(lines)
