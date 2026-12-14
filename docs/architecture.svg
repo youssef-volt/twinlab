@@ -34,7 +34,7 @@
   <text x="526" y="137" font-size="10.5" fill="#2f2552">baseline, persistence test</text>
   <text x="526" y="154" font-size="10" fill="#6b5b95">calibrated on healthy runs only</text>
   <text x="526" y="220" font-size="12.5" font-weight="bold" fill="#5f3dc4">bench.py</text>
-  <text x="526" y="240" font-size="10.5" fill="#2f2552">fault matrix, 3 seeds a case,</text>
+  <text x="526" y="240" font-size="10.5" fill="#2f2552">fault matrix, 20 seeds a case,</text>
   <text x="526" y="255" font-size="10.5" fill="#2f2552">detection delay and</text>
   <text x="526" y="270" font-size="10.5" fill="#2f2552">false-alarm rate</text>
 
@@ -43,9 +43,10 @@
     <rect x="756" y="196" width="100" height="86" rx="7"/>
   </g>
   <text x="770" y="102" font-size="12" font-weight="bold" fill="#0b7a58">demo</text>
-  <text x="770" y="120" font-size="10" fill="#1c4a3a">index.html</text>
-  <text x="770" y="135" font-size="10" fill="#1c4a3a">3D view,</text>
-  <text x="770" y="150" font-size="10" fill="#1c4a3a">plots, alarm</text>
+  <text x="770" y="118" font-size="10" fill="#1c4a3a">engine.js,</text>
+  <text x="770" y="132" font-size="10" fill="#1c4a3a">index.html:</text>
+  <text x="770" y="146" font-size="10" fill="#1c4a3a">twin in JS,</text>
+  <text x="770" y="160" font-size="10" fill="#1c4a3a">3D, alarm</text>
   <text x="770" y="220" font-size="12" font-weight="bold" fill="#0b7a58">results</text>
   <text x="770" y="238" font-size="10" fill="#1c4a3a">detection.json</text>
   <text x="770" y="253" font-size="10" fill="#1c4a3a">telemetry.json</text>
@@ -65,5 +66,5 @@
     <path d="M708,239 L750,239"/>
   </g>
   <text x="24" y="352" font-size="10.5" fill="#57606a">tests/test_twinlab.py asserts the behaviour of every box above.</text>
-  <text x="24" y="370" font-size="10.5" fill="#57606a">tools/build_demo.py and tools/make_figures.py only read committed results.</text>
+  <text x="24" y="370" font-size="10.5" fill="#57606a">tools/build_demo.py inlines demo/engine.js; tools/parity_check.js checks it against the Python twin.</text>
 </svg>
