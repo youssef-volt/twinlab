@@ -55,7 +55,7 @@ noiseless Python reference stream: 801 frames, 0.0 difference on every channel, 
 statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 
 <p align="center">
-  <img src="results/demo.png" alt="the live dashboard in its alarm state: the arm drawn in red, currents against the model, and the diagnostic statistic above the threshold" width="900">
+  <img src="results/demo_live.png" alt="the live dashboard in its alarm state: the arm drawn in red, currents against the model, and the diagnostic statistic above the threshold" width="900">
 </p>
 
 ## Limits

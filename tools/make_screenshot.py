@@ -1,4 +1,4 @@
-"""Capture the dashboard to results/demo.png with headless Chrome.
+"""Capture the dashboard to results/demo_live.png with headless Chrome.
 
 The screenshot is taken from the page itself, so it cannot drift away from what the page draws.
 Needs google-chrome (or chromium) on PATH; skipped with a message when it is not.
@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "demo", "index.html")
-OUT = os.path.join(ROOT, "results", "demo.png")
+OUT = os.path.join(ROOT, "results", "demo_live.png")
 
 
 def main() -> None:
