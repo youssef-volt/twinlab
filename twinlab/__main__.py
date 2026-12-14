@@ -66,6 +66,41 @@ def cmd_attribute(args: argparse.Namespace) -> None:
             print("Features that never reach the threshold at all: %s." % ", ".join(dead))
 
 
+def cmd_control(args: argparse.Namespace) -> None:
+    """What the healthy control actually rules out, rather than just that it saw nothing."""
+    with open(os.path.join(args.results, "baseline.json")) as fh:
+        threshold = json.load(fh)["threshold"]
+    with open(os.path.join(args.results, "healthy.json")) as fh:
+        healthy = json.load(fh)
+    rows = sorted(healthy["rows"], key=lambda r: r["threshold"])
+    row = next((r for r in rows if r["threshold"] >= threshold), rows[-1])
+    minutes = healthy["minutes"]
+    bound = detect.false_alarm_upper(row["alarms"], minutes)
+    out = {
+        "threshold": threshold,
+        "tabulated_at": row["threshold"],
+        "runs": healthy["runs"],
+        "minutes": minutes,
+        "alarms": row["alarms"],
+        "measured_per_min": row["false_alarms_per_min"],
+        "upper_95_per_min": bound,
+        "upper_95_period_min": (1.0 / bound) if bound > 0 else None,
+    }
+    if args.json:
+        print(json.dumps(out, indent=1))
+        return
+    print("threshold          %.2f (the calibrated one)" % threshold)
+    print("healthy control    %d runs, %.1f minutes, %d alarms"
+          % (healthy["runs"], minutes, row["alarms"]))
+    print("measured           %.2f false alarms per minute" % row["false_alarms_per_min"])
+    print("95%% upper bound    %.2f per minute, one every %.1f minutes"
+          % (bound, out["upper_95_period_min"]))
+    print("")
+    print("Zero observed is not zero: %d alarms in %.1f minutes only excludes a rate above %.2f "
+          "per minute, and the tabulated count is the one at %.2f, not at %.2f."
+          % (row["alarms"], minutes, bound, row["threshold"], threshold))
+
+
 def cmd_simulate(args: argparse.Namespace) -> None:
     fault = tw.Fault(name=args.fault, start_s=args.fault_start, bearing=args.bearing,
                      belt_scale=args.belt_scale, vacuum_leak_kpa_s=args.vacuum_leak,
@@ -99,6 +134,11 @@ def main() -> None:
     a.add_argument("--fault-start", type=float, default=10.0)
     a.add_argument("--json", action="store_true")
     a.set_defaults(func=cmd_attribute)
+
+    c = sub.add_parser("control", help="what the healthy control rules out, not just what it saw")
+    c.add_argument("--results", default="results")
+    c.add_argument("--json", action="store_true")
+    c.set_defaults(func=cmd_control)
 
     s = sub.add_parser("simulate", help="run the cell for a while, optionally with a fault")
     s.add_argument("--seconds", type=float, default=20.0)

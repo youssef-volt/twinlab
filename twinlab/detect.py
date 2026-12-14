@@ -182,3 +182,41 @@ def detect_delay(feats: list[dict[str, float]], base: Baseline, start_s: float) 
         if t >= start_s:
             return t - start_s
     return None
+
+
+def false_alarm_upper(alarms: int, minutes: float, confidence: float = 0.95) -> float:
+    """One-sided upper bound on the false-alarm rate, per minute, from a measured count.
+
+    Zero observed alarms is not a zero rate. With no events in `minutes` of cell time, the
+    one-sided `confidence` upper bound for a Poisson rate is -ln(1 - confidence) / minutes, which
+    at 95% and six minutes is 0.50 per minute: the control rules out a noisy detector, not a rare
+    one. For a positive count the bound uses the Wilson-Hilferty approximation to the chi-square
+    quantile, which is within a few percent of the exact value for counts above about five.
+    """
+    import math
+    if minutes <= 0:
+        raise ValueError("minutes must be positive")
+    if alarms < 0:
+        raise ValueError("alarms must not be negative")
+    if alarms == 0:
+        return -math.log(1.0 - confidence) / minutes
+    # chi-square quantile by Wilson-Hilferty, then the Poisson link: upper = chi2(2(k+1))/2
+    df = 2.0 * (alarms + 1)
+    z = _normal_quantile(confidence)
+    chi2 = df * (1.0 - 2.0 / (9.0 * df) + z * math.sqrt(2.0 / (9.0 * df))) ** 3
+    return 0.5 * chi2 / minutes
+
+
+def _normal_quantile(p: float) -> float:
+    """Inverse standard normal by bisection on erf, which is all this file needs."""
+    import math
+    if not 0.0 < p < 1.0:
+        raise ValueError("p must be in (0, 1)")
+    lo, hi = -10.0, 10.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if 0.5 * (1.0 + math.erf(mid / math.sqrt(2.0))) < p:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)

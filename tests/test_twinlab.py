@@ -290,6 +290,42 @@ def test_the_readme_detection_table_matches_the_committed_matrix():
     assert "shipped threshold of %s" % shipped in text, shipped
 
 
+def test_the_false_alarm_bound_is_a_bound():
+    from twinlab.detect import false_alarm_upper
+    zero = false_alarm_upper(0, 6.0)
+    assert abs(zero - 0.4993) < 0.001, zero
+    # more time rules out more, one event rules out less than none
+    assert false_alarm_upper(0, 12.0) < zero
+    assert false_alarm_upper(1, 6.0) > zero
+    # a bound, not an estimate: it sits above the measured rate it was computed from
+    assert false_alarm_upper(247, 6.0) > 247.0 / 6.0
+    assert false_alarm_upper(1147, 6.0) > 1147.0 / 6.0
+    try:
+        false_alarm_upper(0, 0.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("zero minutes was accepted")
+
+
+def test_the_readme_states_the_control_bound_and_not_just_zero():
+    """The prose quotes a bound; check it against the committed healthy runs and threshold."""
+    import json
+    from twinlab.detect import false_alarm_upper
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "baseline.json")) as fh:
+        threshold = json.load(fh)["threshold"]
+    with open(os.path.join(root, "results", "healthy.json")) as fh:
+        healthy = json.load(fh)
+    rows = sorted(healthy["rows"], key=lambda r: r["threshold"])
+    row = next((r for r in rows if r["threshold"] >= threshold), rows[-1])
+    bound = false_alarm_upper(row["alarms"], healthy["minutes"])
+    text = open(os.path.join(root, "README.md")).read()
+    assert "**%.2f per minute**" % bound in text, bound
+    assert "one every %.1f minutes" % (1.0 / bound) in text, 1.0 / bound
+    assert "**0 alarms in %.1f minutes**" % healthy["minutes"] in text
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
