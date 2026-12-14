@@ -184,6 +184,25 @@ def test_the_replay_fallback_still_works():
     assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
 
 
+def test_the_page_shows_the_cycle_time_it_was_handed():
+    """cycle_s is null until the first cycle finishes, so the field has two states to get right.
+
+    The check drives the built page before and after that first cycle and compares what the panel
+    says against the frame it was rendered from. Needs a browser; says so instead of passing quietly
+    when there is none.
+    """
+    import shutil
+    import subprocess
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if chrome is None:
+        print("     (skipped: no chrome on PATH, the cycle-time field was not checked)")
+        return
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    res = subprocess.run([sys.executable, os.path.join(root, "tools", "cycle_check.py")],
+                         capture_output=True, text=True, timeout=300)
+    assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
