@@ -111,6 +111,38 @@ def statistic(feats: list[dict[str, float]], base: Baseline) -> list[float]:
                       base.persist_frames)
 
 
+def dominant(feats: list[dict[str, float]], base: Baseline) -> list[str]:
+    """The feature with the largest one-sided z at each frame.
+
+    The detector takes the max over the features, so an alarm does not say which one raised it. That
+    matters when deciding whether a feature earns its place: one that never wins an alarm is being
+    carried by the others, and this is the record that shows it.
+    """
+    return [max(FEATURES, key=lambda n: max(0.0, base.z(n, f[n]))) for f in feats]
+
+
+def dominant_feature(feats: list[dict[str, float]], base: Baseline,
+                     start_s: float | None = None) -> dict:
+    """Which feature is loudest at the first alarm, and how often each one wins over the run."""
+    names = dominant(feats, base)
+    stat = statistic(feats, base)
+    wins = {n: 0 for n in FEATURES}
+    for k, v in enumerate(stat):
+        if v > base.threshold:
+            wins[names[k]] += 1
+    first = next((k for k, v in enumerate(stat) if v > base.threshold), None)
+    counts: dict[str, int] = {}
+    for n in names:
+        counts[n] = counts.get(n, 0) + 1
+    return {
+        "at_alarm": names[first] if first is not None else None,
+        "at_alarm_s": (first / tw.SENSOR_HZ) if first is not None else None,
+        "frames_won": wins,
+        "frames_leading": counts,
+        "alarmed": first is not None,
+    }
+
+
 def calibrate(healthy_runs: list[list[dict]], margin: float = CALIBRATION_MARGIN) -> Baseline:
     """Baseline statistics from run-to-run spread, and a threshold above every healthy run.
 

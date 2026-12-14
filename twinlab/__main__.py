@@ -16,6 +16,41 @@ def cmd_bench(args: argparse.Namespace) -> None:
     print(bench.to_markdown(rep))
 
 
+def cmd_attribute(args: argparse.Namespace) -> None:
+    """Which feature raises each alarm, from the committed baseline and the labelled cases."""
+    with open(os.path.join(args.results, "baseline.json")) as fh:
+        payload = json.load(fh)
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    with open(os.path.join(args.results, "detection.json")) as fh:
+        cases = json.load(fh)["cases"]
+    rows = []
+    for c in cases:
+        fault = tw.Fault(name=c["family"], start_s=args.fault_start, **c["params"])
+        frames = tw.Twin(fault=fault, sensors=tw.Sensors(seed=args.seed)).run(args.duration)
+        d = detect.dominant_feature(detect.features(frames), base, args.fault_start)
+        rows.append({"family": c["family"], "severity": c["severity"],
+                     "at_alarm": d["at_alarm"],
+                     "delay_s": None if d["at_alarm_s"] is None
+                     else round(d["at_alarm_s"] - args.fault_start, 2)})
+    if args.json:
+        print(json.dumps(rows, indent=1))
+        return
+    print("%-20s %-9s %-12s %s" % ("family", "severity", "at alarm", "delay s"))
+    for r in rows:
+        print("%-20s %-9s %-12s %s" % (
+            r["family"], r["severity"], r["at_alarm"] or "-",
+            "missed" if r["delay_s"] is None else "%.2f" % r["delay_s"]))
+    won = sorted({r["at_alarm"] for r in rows if r["at_alarm"]})
+    quiet = [n for n in detect.FEATURES if n not in won]
+    print("")
+    print("Features that raise an alarm somewhere in the matrix: %s." % ", ".join(won))
+    if quiet:
+        print("Features that never do: %s. The detector takes the max over all six, so these are "
+              "carried by the others rather than earning their place on these cases." % ", ".join(quiet))
+
+
 def cmd_simulate(args: argparse.Namespace) -> None:
     fault = tw.Fault(name=args.fault, start_s=args.fault_start, bearing=args.bearing,
                      belt_scale=args.belt_scale, vacuum_leak_kpa_s=args.vacuum_leak,
@@ -41,6 +76,14 @@ def main() -> None:
     b = sub.add_parser("bench", help="run the labelled fault matrix and write results/")
     b.add_argument("--out", default="results")
     b.set_defaults(func=cmd_bench)
+
+    a = sub.add_parser("attribute", help="which feature raises each alarm")
+    a.add_argument("--results", default="results")
+    a.add_argument("--seed", type=int, default=101)
+    a.add_argument("--duration", type=float, default=30.0)
+    a.add_argument("--fault-start", type=float, default=10.0)
+    a.add_argument("--json", action="store_true")
+    a.set_defaults(func=cmd_attribute)
 
     s = sub.add_parser("simulate", help="run the cell for a while, optionally with a fault")
     s.add_argument("--seconds", type=float, default=20.0)

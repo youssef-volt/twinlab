@@ -27,6 +27,7 @@ Healthy control: **0 alarms in 6.0 minutes** of cell time. Isolation on 250 held
 
 ```bash
 python3 -m twinlab bench        # the matrix above, ~4 min, writes results/detection.json
+python3 -m twinlab attribute    # which feature raises each alarm
 python3 tools/curve.py          # the threshold sweep, writes results/curve.json
 python3 tools/make_figures.py   # every figure in this README
 ```
@@ -38,6 +39,41 @@ python3 tools/make_figures.py   # every figure in this README
 <p align="center">
   <img src="results/isolation.png" alt="confusion matrix of the isolation step on 250 held-out runs: every family on the diagonal" width="560">
 </p>
+
+### Which feature raises the alarm
+
+The detector takes the largest one-sided z over six features, so the table above says whether a case
+was caught but not what caught it. `twinlab attribute` replays one seed of every case and reports the
+feature that was loudest at the first alarm:
+
+```
+family               severity  at alarm     delay s
+bearing friction     mild      resid_j1     1.35
+bearing friction     moderate  resid_j1     1.22
+bearing friction     severe    resid_j1     1.11
+belt slip            mild      -            missed
+belt slip            moderate  belt_err     2.65
+belt slip            severe    belt_err     1.80
+vacuum leak          mild      vacuum_gap   2.90
+vacuum leak          moderate  vacuum_gap   2.90
+vacuum leak          severe    vacuum_gap   2.90
+payload overload     mild      resid_j1     3.27
+payload overload     moderate  resid_j1     3.10
+payload overload     severe    resid_j1     3.04
+encoder bias         mild      -            missed
+encoder bias         moderate  -            missed
+encoder bias         severe    -            missed
+```
+
+Three of the six features raise an alarm somewhere: `resid_j1`, `belt_err` and `vacuum_gap`. The
+other three - `resid_j2`, `track_err` and `cycle_over` - never do, on any case in the matrix. They are
+carried by the others rather than earning their place: the payload overload, which is the case
+`cycle_over` was added for, is caught by `resid_j1` at every severity.
+
+That is worth knowing before trusting the feature list as a design. It does not make the detector
+wrong - the max over six features is what catches the vacuum leak and the belt slip, and the two
+features that never win cost nothing but arithmetic - but it does mean the list is longer than the
+evidence for it, and this table is the evidence.
 
 The detector is a tradeoff, not a pass mark. At the shipped threshold of 4.76 it catches 73% of the
 fault cases with no false alarm in the healthy runs it was measured on; at 3.5 it catches 87% at the
@@ -90,7 +126,7 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 ```bash
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
-python3 tests/test_twinlab.py                     # 15 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 17 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py --merge               # merge the resumable per-family runs
 python3 tools/make_figures.py                     # figures from the committed results

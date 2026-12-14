@@ -203,6 +203,39 @@ def test_the_page_shows_the_cycle_time_it_was_handed():
     assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
 
 
+def test_every_alarm_names_the_feature_that_raised_it():
+    """The detector takes a max over six features, so the alarm has to say which one won."""
+    import json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    payload = json.load(open(os.path.join(root, "results", "baseline.json")))
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    cases = json.load(open(os.path.join(root, "results", "detection.json")))["cases"]
+    seen = set()
+    for c in cases:
+        fault = tw.Fault(name=c["family"], start_s=10.0, **c["params"])
+        frames = tw.Twin(fault=fault, sensors=tw.Sensors(seed=101)).run(30.0)
+        feats = detect.features(frames)
+        d = detect.dominant_feature(feats, base, 10.0)
+        if d["at_alarm"] is not None:
+            assert d["at_alarm"] in detect.FEATURES, d
+            seen.add(d["at_alarm"])
+        # the frames won add up to the frames that alarmed, so no frame is left unattributed
+        stat = detect.statistic(feats, base)
+        alarmed = sum(1 for v in stat if v > base.threshold)
+        assert sum(d["frames_won"].values()) == alarmed, (c["family"], d["frames_won"])
+    assert seen, "no case in the matrix raised an alarm at all"
+
+
+def test_a_healthy_run_has_no_feature_to_name():
+    base = detect.calibrate([tw.Twin(sensors=tw.Sensors(seed=s)).run(20.0) for s in range(1, 5)])
+    frames = tw.Twin(sensors=tw.Sensors(seed=77)).run(20.0)
+    d = detect.dominant_feature(detect.features(frames), base, 0.0)
+    assert d["at_alarm"] is None, d
+    assert d["alarmed"] is False
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
