@@ -21,14 +21,15 @@ def main() -> None:
         return
     source = open(PAGE).read()
     probe = source.replace(
-        "selectStream('healthy');\nrequestAnimationFrame(tick);",
-        "selectStream('fault');\nplaying=false;t=0.52;render();\n"
+        "startTwin('healthy');\nrequestAnimationFrame(tick);",
+        "startTwin('bearing');\nfor (let k = 0; k < 130; k++) { advance(0.1); }\n"
+        "render();\nplaying=false;\n"
         "document.getElementById('play').textContent='Play';")
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as fh:
         fh.write(probe)
         tmp = fh.name
     subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                    "--virtual-time-budget=6000", "--window-size=1150,1200",
+                    "--virtual-time-budget=9000", "--window-size=1150,1000",
                     "--user-data-dir=" + tempfile.mkdtemp(), "--screenshot=" + OUT,
                     "file://" + tmp], check=False, capture_output=True)
     os.unlink(tmp)

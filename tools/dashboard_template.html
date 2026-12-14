@@ -42,10 +42,11 @@
 </head>
 <body>
 <header>
-  <h1>Workcell digital twin - replaying a recorded run</h1>
-  <p>Every pixel and every number below comes from one telemetry stream produced by the Python twin
-     (100 Hz, downsampled to 25 Hz here). The 3D view reads the joint encoders, the plots read the
-     same frames, and the diagnostic statistic is the detector's own output for this run.</p>
+  <h1>Workcell digital twin - running live in the browser</h1>
+  <p>The page runs the twin live: <code>demo/engine.js</code> is the same model and state machine as
+     the Python package, checked against it frame by frame by <code>tools/parity_check.js</code>. The
+     3D view reads the joint encoders, the plots read the same frames, and the diagnostic statistic is
+     the detector's own output for this run.</p>
 </header>
 <main>
   <div class="stage">
@@ -54,9 +55,12 @@
     <canvas id="diag" height="130"></canvas>
     <div class="controls">
       <button id="play">Pause</button>
-      <input id="scrub" type="range" min="0" max="1000" value="0">
-      <button id="runHealthy" class="active">Healthy run</button>
-      <button id="runFault">Bearing friction at 10 s</button>
+      <button id="reset">Restart</button>
+      <button data-fault="healthy" class="active">healthy</button>
+      <button data-fault="bearing">bearing friction at 10 s</button>
+      <button data-fault="belt">belt slip at 10 s</button>
+      <button data-fault="vacuum">vacuum leak at 10 s</button>
+      <button data-fault="payload">payload overload at 10 s</button>
       <span class="hint" id="clock">t = 0.00 s</span>
     </div>
   </div>
@@ -74,14 +78,14 @@
 </main>
 <script>
 const DATA = /*__DATA__*/;
-const COL = {};
-DATA.healthy.columns.forEach((name, i) => { COL[name] = i; });
-let stream = DATA.healthy;
-let t = 0, playing = true, last = 0;
+const ENGINE = Twinlab;
+let twin = null, diag = null, history = [], playing = true, speed = 1.0, last = 0;
+let live = false, replay = null, replayT = 0;
 
 const cell = document.getElementById('cell');
 const cur = document.getElementById('currents');
-const diag = document.getElementById('diag');
+const diagCanvas = document.getElementById('diag');
+const FAULTS = DATA.faults;
 
 function fit(canvas) {
   const dpr = window.devicePixelRatio || 1;
@@ -112,34 +116,30 @@ function poly(ctx, pts, fill, stroke) {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
 }
 
-function drawCell(row, w, h, ctx, alarm) {
+function drawCell(frame, w, h, ctx, alarm) {
   ctx.clearRect(0, 0, w, h);
-  // floor
   poly(ctx, [project(-0.9, -0.55, 0, w, h), project(0.9, -0.55, 0, w, h),
              project(0.9, 0.55, 0, w, h), project(-0.9, 0.55, 0, w, h)], '#0f151c', '#1a222c');
-  // belt: a slab with stripes, moving with the measured belt speed
   const y0 = -0.13, y1 = 0.13, top = 0.02;
   poly(ctx, [project(-0.78, y0, top, w, h), project(0.78, y0, top, w, h),
              project(0.78, y1, top, w, h), project(-0.78, y1, top, w, h)], '#1b2430', '#2b3746');
-  const phase = (row[COL.t] * row[COL.belt]) % 0.12;
+  const phase = (frame.t * frame.belt_mps) % 0.12;
   for (let x = -0.78 + phase; x < 0.78; x += 0.12) {
     const p1 = project(x, y0, top + 0.001, w, h), p2 = project(x, y1, top + 0.001, w, h);
     ctx.strokeStyle = '#2b3746'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
   }
-  // bin
-  const bx = DATA.meta.bin_x, bh = 0.14, bw = 0.11;
+  const bx = ENGINE.BIN_X, bh = 0.14, bw = 0.11;
   poly(ctx, [project(bx - bw, -0.11, 0, w, h), project(bx + bw, -0.11, 0, w, h),
              project(bx + bw, -0.11, bh, w, h), project(bx - bw, -0.11, bh, w, h)], '#16202a', '#2b3746');
   poly(ctx, [project(bx - bw, 0.11, bh, w, h), project(bx + bw, 0.11, bh, w, h),
              project(bx + bw, -0.11, bh, w, h), project(bx - bw, -0.11, bh, w, h)], '#131a22', '#2b3746');
-  // pedestal and links
-  const baseZ = DATA.meta.base_z;
+  const baseZ = ENGINE.BASE_Z;
   poly(ctx, [project(-0.035, -0.035, 0, w, h), project(0.035, -0.035, 0, w, h),
              project(0.035, -0.035, baseZ, w, h), project(-0.035, -0.035, baseZ, w, h)],
        '#1d2731', '#33404f');
-  const q1 = row[COL.q1], q2 = row[COL.q2];
-  const L1 = DATA.meta.l1, L2 = DATA.meta.l2;
+  const q1 = frame.q[0], q2 = frame.q[1];
+  const L1 = ENGINE.L1, L2 = ENGINE.L2;
   const ex = L1 * Math.cos(q1), ez = baseZ + L1 * Math.sin(q1);
   const tx = ex + L2 * Math.cos(q1 + q2), tz = ez + L2 * Math.sin(q1 + q2);
   const shoulder = project(0, 0, baseZ, w, h), elbow = project(ex, 0, ez, w, h),
@@ -155,76 +155,72 @@ function drawCell(row, w, h, ctx, alarm) {
     ctx.fillStyle = '#0b0f14'; ctx.fill(); ctx.strokeStyle = '#e6edf3'; ctx.lineWidth = 1.6;
     ctx.stroke();
   });
-  // gripper and part
   ctx.beginPath(); ctx.arc(tool[0], tool[1], 4.5, 0, 6.2832);
-  ctx.fillStyle = row[COL.holding] ? '#f59f00' : '#8b98a5'; ctx.fill();
-  const held = row[COL.holding] === 1;
-  const px = held ? tx : row[COL.part_x];
+  ctx.fillStyle = frame.holding ? '#f59f00' : '#8b98a5'; ctx.fill();
+  const held = frame.holding;
+  const px = held ? tx : frame.part_x;
   const pz = held ? tz - 0.02 : 0.055;
   const c = project(px, 0, pz, w, h);
   const s = 9;
   poly(ctx, [[c[0] - s, c[1] - s * 0.5], [c[0], c[1]], [c[0] + s, c[1] - s * 0.5],
              [c[0] + s, c[1] - s * 1.7], [c[0], c[1] - s * 1.2], [c[0] - s, c[1] - s * 1.7]],
        held ? '#f59f00' : '#9775fa', '#0b0f14');
-  // pick window
-  const pw = project(DATA.meta.pick_x, 0, 0.021, w, h);
+  const pw = project(ENGINE.PICK_X, 0, 0.021, w, h);
   ctx.strokeStyle = '#9775fa'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(pw[0] - 14, pw[1]); ctx.lineTo(pw[0] + 14, pw[1]); ctx.stroke();
   ctx.setLineDash([]);
 }
 
-function drawCurrents(rows, k, w, h, ctx) {
+function drawCurrents(rows, w, h, ctx) {
   ctx.clearRect(0, 0, w, h);
-  const back = Math.min(rows.length - 1, k);
-  const start = Math.max(0, back - 150);
-  const ymax = 40;
+  const ymax = 12;
   const y = v => h - 12 - (v / ymax) * (h - 26);
   ctx.strokeStyle = '#1c2531'; ctx.lineWidth = 1;
-  [0, 10, 20, 30, 40].forEach(v => {
+  [0, 3, 6, 9, 12].forEach(v => {
     ctx.beginPath(); ctx.moveTo(34, y(v)); ctx.lineTo(w - 8, y(v)); ctx.stroke();
     ctx.fillStyle = '#8b98a5'; ctx.font = '10px ui-sans-serif';
-    ctx.fillText(String(v), 8, y(v) + 3);
+    ctx.fillText(String(v), 10, y(v) + 3);
   });
-  const line = (col, colour, width, dash) => {
+  const line = (get, colour, width, dash) => {
     ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash || []);
     ctx.beginPath();
-    for (let i = start; i <= back; i++) {
-      const X = 34 + (i - start) / 150 * (w - 46);
-      const Y = y(rows[i][col]);
-      i === start ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
-    }
+    rows.forEach((r, i) => {
+      const X = 34 + i / Math.max(1, rows.length - 1) * (w - 46);
+      const Y = y(get(r));
+      i === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
+    });
     ctx.stroke(); ctx.setLineDash([]);
   };
-  line(COL.im1, '#2b6cb0', 1.1, [3, 3]);
-  line(COL.im2, '#6b46c1', 1.1, [3, 3]);
-  line(COL.i1, '#12b886', 1.7);
-  line(COL.i2, '#f59f00', 1.7);
+  line(r => r.i_model[0], '#2b6cb0', 1.1, [3, 3]);
+  line(r => r.i_model[1], '#6b46c1', 1.1, [3, 3]);
+  line(r => r.i[0], '#12b886', 1.7);
+  line(r => r.i[1], '#f59f00', 1.7);
   ctx.fillStyle = '#8b98a5'; ctx.font = '11px ui-sans-serif';
   ctx.fillText('joint current, A (solid measured, dashed twin model)', 40, 14);
 }
 
-function drawDiag(rows, k, w, h, ctx, meta) {
+function drawDiag(series, w, h, ctx, threshold, faultAt, persist, now) {
   ctx.clearRect(0, 0, w, h);
-  const ymax = Math.max(meta.threshold * 1.6, 6);
+  const ymax = Math.max(threshold * 1.6, 6, ...series) * 1.05;
   const y = v => h - 12 - (Math.min(v, ymax) / ymax) * (h - 26);
   ctx.strokeStyle = '#1c2531';
   ctx.beginPath(); ctx.moveTo(34, y(0)); ctx.lineTo(w - 8, y(0)); ctx.stroke();
   ctx.strokeStyle = '#e03131'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(34, y(meta.threshold)); ctx.lineTo(w - 8, y(meta.threshold)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(34, y(threshold)); ctx.lineTo(w - 8, y(threshold)); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = '#e03131'; ctx.font = '10px ui-sans-serif';
-  ctx.fillText('threshold ' + meta.threshold.toFixed(1), w - 108, y(meta.threshold) - 4);
+  ctx.fillText('threshold ' + threshold.toFixed(1), w - 108, y(threshold) - 4);
   ctx.strokeStyle = '#9775fa'; ctx.lineWidth = 1.6; ctx.beginPath();
-  for (let i = 0; i <= k; i++) {
-    const X = 34 + i / Math.max(1, rows.length - 1) * (w - 46);
-    const Y = y(rows[i][COL.stat]);
+  series.forEach((v, i) => {
+    const X = 34 + i / Math.max(1, series.length - 1) * (w - 46);
+    const Y = y(v);
     i === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
-  }
+  });
   ctx.stroke();
-  if (meta.fault !== 'healthy') {
-    const idx = rows.findIndex(r => r[COL.t] >= meta.start_s);
-    if (idx >= 0) {
-      const X = 34 + idx / Math.max(1, rows.length - 1) * (w - 46);
+  if (faultAt !== null) {
+    const idx = series.length ? series.length - 1 - Math.round((now - faultAt) * 25) : -1;
+    if (idx >= 0 && idx < series.length) {
+      const X = 34 + idx / Math.max(1, series.length - 1) * (w - 46);
       ctx.strokeStyle = '#f59f00'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(X, 18); ctx.lineTo(X, h - 12); ctx.stroke();
       ctx.setLineDash([]);
@@ -232,72 +228,134 @@ function drawDiag(rows, k, w, h, ctx, meta) {
     }
   }
   ctx.fillStyle = '#8b98a5'; ctx.font = '11px ui-sans-serif';
-  ctx.fillText('diagnostic statistic (largest windowed z, sustained for ' + meta.persist_s + ' s)',
+  ctx.fillText('diagnostic statistic (largest windowed z, sustained for ' + persist + ' s)',
                40, 14);
 }
 
+function startTwin(faultName) {
+  const preset = FAULTS[faultName];
+  try {
+    twin = new ENGINE.Twin({fault: preset.fault, noise: DATA.noise, seed: 7});
+    diag = new ENGINE.Diagnostics(DATA.baseline);
+    live = true;
+  } catch (err) {
+    live = false;                       // the engine failed to construct: fall back to the recording
+    twin = null; diag = null;
+    replay = DATA.replay[faultName] || DATA.replay.healthy;
+    replayT = 0;
+  }
+  history = [];
+  diagSeries = [];
+  alarmT = null;
+  currentFault = faultName;
+  document.querySelectorAll('[data-fault]').forEach(
+    b => b.classList.toggle('active', b.dataset.fault === faultName));
+  frame = null;
+  last = 0;
+}
+
+let currentFault = 'healthy';
+let frame = null;
+
+function advance(dtWall) {
+  if (!live) {
+    replayT = Math.min(1, replayT + dtWall / 8);
+    const rows = replay.rows;
+    const k = Math.round(replayT * (rows.length - 1));
+    frame = rowToFrame(replay, rows[k]);
+    history = rows.slice(Math.max(0, k - 250), k + 1).map(r => rowToFrame(replay, r));
+    diagSeries = history.map(r => r.stat);
+    return;
+  }
+  const steps = Math.min(Math.round(dtWall * speed / ENGINE.DT), 4000);
+  for (let k = 0; k < steps; k++) {
+    twin.step();
+    if (Math.abs(twin.t * ENGINE.SENSOR_HZ - Math.round(twin.t * ENGINE.SENSOR_HZ)) < 1e-9) {
+      const f = twin.frame();
+      const stat = diag.update(f);
+      f.stat = stat;
+      if (diag.alarm && alarmT === null) alarmT = f.t;
+      frame = f;
+      history.push(f);
+      if (history.length > 250) history.shift();
+      diagSeries.push(stat);
+      if (diagSeries.length > 250) diagSeries.shift();
+    }
+  }
+}
+
+function rowToFrame(stream, row) {
+  const C = stream.columns, ix = n => row[C.indexOf(n)];
+  return {t: ix('t'), phase: stream.phases[ix('phase')], q: [ix('q1'), ix('q2')],
+          q_cmd: [ix('qc1'), ix('qc2')], i: [ix('i1'), ix('i2')],
+          i_model: [ix('im1'), ix('im2')], vacuum_kpa: ix('vac'), belt_mps: ix('belt'),
+          part_x: ix('part_x'), tool: [ix('tool_x'), ix('tool_z')], holding: ix('holding') === 1,
+          cycle_s: ix('cycle_s') < 0 ? null : ix('cycle_s'), cycle_n: ix('cycle_n'),
+          stat: ix('stat')};
+}
+
+let diagSeries = [];
+let alarmT = null;
+
 function render() {
-  const rows = stream.rows;
-  const k = Math.min(rows.length - 1, Math.round(t * (rows.length - 1)));
-  const row = rows[k];
-  const alarmOn = row[COL.stat] > stream.meta.threshold;
-  const c = fit(cell); drawCell(row, c.w, c.h, c.ctx, alarmOn);
-  const cu = fit(cur); drawCurrents(rows, k, cu.w, cu.h, cu.ctx);
-  const dg = fit(diag); drawDiag(rows, k, dg.w, dg.h, dg.ctx, stream.meta);
-  document.getElementById('phase').textContent = stream.phases[row[COL.phase]];
-  document.getElementById('cycle').textContent = row[COL.cycle_n];
+  if (!frame) return;
+  const threshold = live ? DATA.baseline.threshold : DATA.replay.healthy.meta.threshold;
+  const alarmOn = live ? diag.alarm : frame.stat > threshold;
+  const c = fit(cell); drawCell(frame, c.w, c.h, c.ctx, alarmOn);
+  const cu = fit(cur); drawCurrents(history, cu.w, cu.h, cu.ctx);
+  const dg = fit(diagCanvas);
+  drawDiag(diagSeries, dg.w, dg.h, dg.ctx, threshold,
+           currentFault === 'healthy' ? null : DATA.faultStart, DATA.baseline.persist_s,
+           frame.t);
+  document.getElementById('phase').textContent = frame.phase;
+  document.getElementById('cycle').textContent = frame.cycle_n;
   document.getElementById('cyclet').textContent =
-    row[COL.cycle_s] > 0 ? row[COL.cycle_s].toFixed(2) + ' s' : 'in progress';
-  document.getElementById('i1').textContent = row[COL.i1].toFixed(1) + ' A';
-  document.getElementById('i2').textContent = row[COL.i2].toFixed(1) + ' A';
-  document.getElementById('vac').textContent = row[COL.vac].toFixed(1) + ' kPa';
-  document.getElementById('belt').textContent = row[COL.belt].toFixed(3) + ' m/s';
-  document.getElementById('part').textContent = row[COL.holding] ? 'held' : 'on belt';
-  document.getElementById('clock').textContent = 't = ' + row[COL.t].toFixed(2) + ' s';
+    frame.cycle_s === null ? 'in progress' : frame.cycle_s.toFixed(2) + ' s';
+  document.getElementById('i1').textContent = frame.i[0].toFixed(1) + ' A';
+  document.getElementById('i2').textContent = frame.i[1].toFixed(1) + ' A';
+  document.getElementById('vac').textContent = frame.vacuum_kpa.toFixed(1) + ' kPa';
+  document.getElementById('belt').textContent = frame.belt_mps.toFixed(3) + ' m/s';
+  document.getElementById('part').textContent = frame.holding ? 'held' : 'on belt';
+  document.getElementById('clock').textContent = 't = ' + frame.t.toFixed(2) + ' s';
   const alarm = document.getElementById('alarm');
   if (alarmOn) {
     alarm.className = 'on';
-    alarm.textContent = stream.meta.fault === 'healthy'
-      ? 'alarm: statistic above threshold on a healthy run (false alarm)'
-      : 'ALARM - ' + stream.meta.fault + ' detected at t = ' + row[COL.t].toFixed(1) + ' s';
+    alarm.textContent = currentFault === 'healthy'
+      ? 'alarm on a healthy run (false alarm)'
+      : 'ALARM - ' + FAULTS[currentFault].label + ' detected at t = '
+        + (alarmT === null ? frame.t : alarmT).toFixed(2) + ' s';
   } else {
     alarm.className = '';
-    alarm.textContent = stream.meta.fault === 'healthy' ? 'no alarm' : 'fault injected, not yet detected';
+    alarm.textContent = currentFault === 'healthy' ? 'no alarm'
+      : 'fault injected at ' + DATA.faultStart + ' s, not detected yet';
   }
-  document.getElementById('scrub').value = String(Math.round(t * 1000));
 }
 
 function tick(now) {
-  if (playing) {
-    const dt = last ? (now - last) / 1000 : 0;
-    t += dt / 8;                       // eight seconds of wall time per run second
-    if (t >= 1) { t = 1; playing = false; document.getElementById('play').textContent = 'Play'; }
-    render();
-  }
+  const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
   last = now;
+  if (playing) { advance(dt); render(); }
   requestAnimationFrame(tick);
-}
-
-function selectStream(name) {
-  stream = DATA[name];
-  t = 0; last = 0;
-  document.getElementById('runHealthy').classList.toggle('active', name === 'healthy');
-  document.getElementById('runFault').classList.toggle('active', name !== 'healthy');
-  render();
 }
 
 document.getElementById('play').addEventListener('click', e => {
   playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play';
-  if (playing && t >= 1) t = 0;
 });
-document.getElementById('scrub').addEventListener('input', e => {
-  t = Number(e.target.value) / 1000; playing = false;
-  document.getElementById('play').textContent = 'Play'; render();
+document.getElementById('reset').addEventListener('click', () => {
+  startTwin(currentFault); render();
 });
-document.getElementById('runHealthy').addEventListener('click', () => selectStream('healthy'));
-document.getElementById('runFault').addEventListener('click', () => selectStream('fault'));
+document.querySelectorAll('[data-fault]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-fault]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    startTwin(btn.dataset.fault);
+    playing = true;
+    document.getElementById('play').textContent = 'Pause';
+    render();
+  });
+});
 window.addEventListener('resize', render);
-selectStream('healthy');
+startTwin('healthy');
 requestAnimationFrame(tick);
 </script>
 </body>
