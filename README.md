@@ -12,7 +12,8 @@ labelled fault cases.
 ## Results
 
 Detection: 20 seeds per case, 30 s of cell time each, the fault injected at 10 s, threshold
-calibrated on eight healthy runs only.
+calibrated on eight healthy runs only. This table is checked against `results/detection.json` by the
+test suite, cell by cell, so a hand-edited count or delay fails rather than ageing quietly.
 
 | fault | mild | moderate | severe |
 | --- | --- | --- | --- |
@@ -143,7 +144,7 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 ```bash
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
-python3 tests/test_twinlab.py                     # 18 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 19 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py --merge               # merge the resumable per-family runs
 python3 tools/make_figures.py                     # figures from the committed results

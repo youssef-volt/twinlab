@@ -249,6 +249,47 @@ def test_a_healthy_run_has_no_feature_to_name():
     assert d["alarmed"] is False
 
 
+def test_the_readme_detection_table_matches_the_committed_matrix():
+    """The headline table is 15 hand-pasted cells of "n/20, delay"; check them against the JSON."""
+    import json
+    import re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "detection.json")) as fh:
+        doc = json.load(fh)
+    by = {(c["family"], c["severity"]): c for c in doc["cases"]}
+    text = open(os.path.join(root, "README.md")).read()
+    section = text[text.index("| fault | mild | moderate | severe |"):text.index("Healthy control:")]
+    rows = [l for l in section.splitlines() if l.startswith("|")][2:]
+    assert len(rows) == 5, rows
+    checked = 0
+    bad = []
+    for line in rows:
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        family = cells[0]
+        for severity, cell in zip(("mild", "moderate", "severe"), cells[1:4]):
+            case = by.get((family, severity))
+            if case is None:
+                bad.append("%s %s: no case in detection.json" % (family, severity))
+                continue
+            checked += 1
+            want = "%d/%d" % (case["detected"], case["seeds"])
+            if not cell.startswith(want):
+                bad.append("%s %s: README %r, matrix says %s" % (family, severity, cell, want))
+                continue
+            delay = re.search(r"([0-9.]+) s", cell)
+            if case["detected"]:
+                if not delay or abs(float(delay.group(1)) - case["median_delay_s"]) > 0.005:
+                    bad.append("%s %s: README delay %r, matrix says %.2f" % (
+                        family, severity, cell, case["median_delay_s"]))
+    assert checked == 15, checked
+    assert not bad, bad
+    # and the two numbers the prose quotes about the tradeoff come from the same file
+    healthy = doc["healthy"]
+    assert "**0 alarms in %.1f minutes**" % healthy["minutes"] in text, healthy["minutes"]
+    shipped = "%.2f" % doc["baseline"]["threshold"]
+    assert "shipped threshold of %s" % shipped in text, shipped
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
