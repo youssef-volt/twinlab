@@ -122,4 +122,4 @@ tools/parity_check.js   node: replays the Python reference stream through engine
 tools/make_parity_frames.py  writes results/parity_frames.json from the Python twin
 ```
 
-No third-party data, code or assets. No licence file is included.
+MIT licence, see [LICENSE](LICENSE). No third-party data, code or assets are included.
