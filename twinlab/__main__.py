@@ -32,6 +32,7 @@ def cmd_attribute(args: argparse.Namespace) -> None:
         d = detect.dominant_feature(detect.features(frames), base, args.fault_start)
         rows.append({"family": c["family"], "severity": c["severity"],
                      "at_alarm": d["at_alarm"],
+                     "peak_z": d["peak_z"],
                      "delay_s": None if d["at_alarm_s"] is None
                      else round(d["at_alarm_s"] - args.fault_start, 2)})
     if args.json:
@@ -44,11 +45,25 @@ def cmd_attribute(args: argparse.Namespace) -> None:
             "missed" if r["delay_s"] is None else "%.2f" % r["delay_s"]))
     won = sorted({r["at_alarm"] for r in rows if r["at_alarm"]})
     quiet = [n for n in detect.FEATURES if n not in won]
+    peak = {n: 0.0 for n in detect.FEATURES}
+    for r in rows:
+        for n, v in r["peak_z"].items():
+            peak[n] = max(peak[n], v)
+    print("")
+    print("%-12s %9s  %s" % ("feature", "peak z", "of the %.2f threshold" % base.threshold))
+    for n in detect.FEATURES:
+        print("%-12s %9.2f  %.0f%%" % (n, peak[n], 100.0 * peak[n] / base.threshold))
     print("")
     print("Features that raise an alarm somewhere in the matrix: %s." % ", ".join(won))
     if quiet:
-        print("Features that never do: %s. The detector takes the max over all six, so these are "
-              "carried by the others rather than earning their place on these cases." % ", ".join(quiet))
+        near = [n for n in quiet if peak[n] > base.threshold]
+        dead = [n for n in quiet if peak[n] <= base.threshold]
+        if near:
+            print("Features that never lead but do cross the threshold: %s. They fire on cases where "
+                  "another feature is louder, so on this matrix they are redundant rather than "
+                  "inert." % ", ".join(near))
+        if dead:
+            print("Features that never reach the threshold at all: %s." % ", ".join(dead))
 
 
 def cmd_simulate(args: argparse.Namespace) -> None:

@@ -134,7 +134,15 @@ def dominant_feature(feats: list[dict[str, float]], base: Baseline,
     counts: dict[str, int] = {}
     for n in names:
         counts[n] = counts.get(n, 0) + 1
+    # how loud each feature ever got, on the persistence-filtered statistic it is judged on: a
+    # feature that never wins an alarm may still have come close, and that is the difference between
+    # a feature worth keeping and one that is dead weight
+    peak = {}
+    for n in FEATURES:
+        series = _sustained([max(0.0, base.z(n, f[n])) for f in feats], base.persist_frames)
+        peak[n] = max(series) if series else 0.0
     return {
+        "peak_z": peak,
         "at_alarm": names[first] if first is not None else None,
         "at_alarm_s": (first / tw.SENSOR_HZ) if first is not None else None,
         "frames_won": wins,

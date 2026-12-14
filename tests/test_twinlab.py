@@ -228,6 +228,19 @@ def test_every_alarm_names_the_feature_that_raised_it():
     assert seen, "no case in the matrix raised an alarm at all"
 
 
+def test_every_feature_reports_how_loud_it_got():
+    """A feature that never wins may still cross the threshold; peak_z is what tells them apart."""
+    base = detect.calibrate([tw.Twin(sensors=tw.Sensors(seed=s)).run(20.0) for s in range(1, 5)])
+    fault = tw.Fault(name="bearing friction", start_s=10.0, bearing=1.4)
+    feats = detect.features(tw.Twin(fault=fault, sensors=tw.Sensors(seed=101)).run(25.0))
+    d = detect.dominant_feature(feats, base, 10.0)
+    assert set(d["peak_z"]) == set(detect.FEATURES), d["peak_z"]
+    # the loudest feature's peak is the largest sustained statistic the detector ever saw
+    stat = detect.statistic(feats, base)
+    assert abs(max(d["peak_z"].values()) - max(stat)) < 1e-6, (d["peak_z"], max(stat))
+    assert d["peak_z"]["resid_j1"] > base.threshold
+
+
 def test_a_healthy_run_has_no_feature_to_name():
     base = detect.calibrate([tw.Twin(sensors=tw.Sensors(seed=s)).run(20.0) for s in range(1, 5)])
     frames = tw.Twin(sensors=tw.Sensors(seed=77)).run(20.0)

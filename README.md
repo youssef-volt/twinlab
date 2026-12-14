@@ -66,14 +66,31 @@ encoder bias         severe    -            missed
 ```
 
 Three of the six features raise an alarm somewhere: `resid_j1`, `belt_err` and `vacuum_gap`. The
-other three - `resid_j2`, `track_err` and `cycle_over` - never do, on any case in the matrix. They are
-carried by the others rather than earning their place: the payload overload, which is the case
-`cycle_over` was added for, is caught by `resid_j1` at every severity.
+same command also reports how loud each feature ever got, which is what separates "redundant on these
+cases" from "inert":
+
+```
+feature         peak z  of the 4.76 threshold
+resid_j1        199.64  4195%
+resid_j2        186.47  3918%
+track_err         9.53  200%
+vacuum_gap       70.79  1488%
+belt_err         15.04  316%
+cycle_over        0.00  0%
+```
+
+Only one feature is genuinely inert. `cycle_over` never moves at all - its peak is 0.00 against a
+threshold of 4.76 - and the payload overload, which is the case it was added for, is caught by
+`resid_j1` at every severity. `resid_j2` and `track_err` do cross the threshold; they just never lead,
+because on every case in this matrix the other joint's residual or another feature is louder.
+`resid_j2` is nearly as loud as `resid_j1` (186 against 200), which is what a bearing fault on both
+joints should look like, and the matrix has no single-joint fault that would make one of them lead.
 
 That is worth knowing before trusting the feature list as a design. It does not make the detector
-wrong - the max over six features is what catches the vacuum leak and the belt slip, and the two
-features that never win cost nothing but arithmetic - but it does mean the list is longer than the
-evidence for it, and this table is the evidence.
+wrong - the max over six is what catches the vacuum leak and the belt slip - but it does mean one of
+the six has no evidence behind it on these cases, and that the matrix is missing the single-joint
+fault that would give `resid_j2` a case to win. The first version of this section said all three were
+"carried by the others", which the peak column shows is too strong for two of them.
 
 The detector is a tradeoff, not a pass mark. At the shipped threshold of 4.76 it catches 73% of the
 fault cases with no false alarm in the healthy runs it was measured on; at 3.5 it catches 87% at the
@@ -126,7 +143,7 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 ```bash
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
-python3 tests/test_twinlab.py                     # 17 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 18 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py --merge               # merge the resumable per-family runs
 python3 tools/make_figures.py                     # figures from the committed results
