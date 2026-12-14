@@ -22,7 +22,7 @@ def main() -> None:
     source = open(PAGE).read()
     probe = source.replace(
         "startTwin('healthy');\nrequestAnimationFrame(tick);",
-        "startTwin('bearing');\nfor (let k = 0; k < 130; k++) { advance(0.1); }\n"
+        "startTwin('bearing');\nfor (let k = 0; k < 130; k++) { wallT += 0.1; advance(0.1); }\n"
         "render();\nplaying=false;\n"
         "document.getElementById('play').textContent='Play';")
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as fh:

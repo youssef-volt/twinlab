@@ -50,8 +50,10 @@ The shipped value is the calibrated one, and the curve is in `results/curve.json
 in the browser from `demo/engine.js`, a port of the same model, state machine and detector as the
 Python package, and draws the cell in 3D from the joint encoders, the measured current against the
 twin's model, and the detector's statistic as it crosses its threshold. Pick a fault from the
-buttons and it is injected at 10 s of cell time. The port is checked frame by frame against a
-noiseless Python reference stream: 801 frames, 0.0 difference on every channel, and the detector
+buttons and it is injected at 10 s of cell time. The page carries the room's clock beside the
+twin's own: the twin runs at 1x, so a browser that cannot step it fast enough says how far behind it
+is rather than showing a late picture as if it were live. The port is checked frame by frame against
+a noiseless Python reference stream: 801 frames, 0.0 difference on every channel, and the detector
 statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 
 <p align="center">

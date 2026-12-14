@@ -37,6 +37,9 @@
   button.active { border-color:var(--teal); color:var(--teal); }
   input[type=range] { flex:1; min-width:180px; accent-color:var(--teal); }
   .hint { color:var(--muted); font-size:12px; }
+  #lag { font-size:12px; color:var(--muted); }
+  #lag.slow { color:#ffd8a8; background:#2a2314; border:1px solid #5c4a23; border-radius:6px;
+              padding:2px 8px; }
   @media (max-width: 860px) { main { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -62,6 +65,7 @@
       <button data-fault="vacuum">vacuum leak at 10 s</button>
       <button data-fault="payload">payload overload at 10 s</button>
       <span class="hint" id="clock">t = 0.00 s</span>
+      <span id="lag">wall clock 0.00 s</span>
     </div>
   </div>
   <aside>
@@ -80,6 +84,7 @@
 const DATA = /*__DATA__*/;
 const ENGINE = Twinlab;
 let twin = null, diag = null, history = [], playing = true, speed = 1.0, last = 0;
+let wallT = 0;                 // wall-clock seconds spent running the twin since it started
 let live = false, replay = null, replayT = 0;
 
 const cell = document.getElementById('cell');
@@ -246,6 +251,7 @@ function startTwin(faultName) {
   }
   history = [];
   diagSeries = [];
+  wallT = 0;
   alarmT = null;
   currentFault = faultName;
   document.querySelectorAll('[data-fault]').forEach(
@@ -317,6 +323,19 @@ function render() {
   document.getElementById('belt').textContent = frame.belt_mps.toFixed(3) + ' m/s';
   document.getElementById('part').textContent = frame.holding ? 'held' : 'on belt';
   document.getElementById('clock').textContent = 't = ' + frame.t.toFixed(2) + ' s';
+  // The twin runs at 1x, so if the browser cannot step it fast enough the picture falls behind the
+  // room. Say so instead of showing a late twin as if it were live.
+  const lagEl = document.getElementById('lag');
+  if (live) {
+    const lag = wallT - frame.t;
+    lagEl.textContent = lag > 0.25
+      ? 'behind wall clock by ' + lag.toFixed(2) + ' s: this machine is not keeping up'
+      : 'wall clock ' + wallT.toFixed(2) + ' s, in step';
+    lagEl.className = lag > 0.25 ? 'slow' : '';
+  } else {
+    lagEl.textContent = 'replaying a recording, no live clock';
+    lagEl.className = '';
+  }
   const alarm = document.getElementById('alarm');
   if (alarmOn) {
     alarm.className = 'on';
@@ -334,7 +353,11 @@ function render() {
 function tick(now) {
   const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
   last = now;
-  if (playing) { advance(dt); render(); }
+  if (playing) {
+    wallT += dt;               // the clock the room sees, not the one the twin keeps
+    advance(dt);
+    render();
+  }
   requestAnimationFrame(tick);
 }
 
