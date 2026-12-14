@@ -134,6 +134,25 @@ def test_isolation_names_the_family_it_was_trained_on():
     assert model.predict({n: base.mean[n] for n in detect.FEATURES}) == "unnamed"
 
 
+
+def test_the_browser_engine_matches_the_python_twin():
+    """demo/engine.js is a second implementation of this model, so check it here, not by memory.
+
+    The check needs node. When node is missing the test says so in the output rather than passing
+    quietly: a port that stops matching is exactly the failure a silent skip would hide.
+    """
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if node is None:
+        print("     (skipped: no node on PATH, demo/engine.js not checked)")
+        return
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    res = subprocess.run([node, os.path.join(root, "tools", "parity_check.js")],
+                         capture_output=True, text=True, timeout=600)
+    assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

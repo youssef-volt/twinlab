@@ -88,7 +88,7 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 ```bash
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
-python3 tests/test_twinlab.py                     # 12 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 13 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py --merge               # merge the resumable per-family runs
 python3 tools/make_figures.py                     # figures from the committed results
@@ -114,7 +114,7 @@ docs/method.md          cell model, fault definitions, detector design, rejected
 docs/telemetry.md       the frame contract, field by field
 demo/index.html         generated dashboard, no build step, no network
 results/                detection.json, isolation.json, curve.json, telemetry, figures
-tests/test_twinlab.py   plain asserts, no pytest
+tests/test_twinlab.py   plain asserts, no pytest; runs the engine parity check too
 tools/run_matrix.py     resumable fault matrix; tools/curve.py the threshold sweep
 tools/build_demo.py     builds demo/index.html; tools/make_figures.py rebuilds the figures
 demo/engine.js          the twin and the detector ported to JS, no dependencies

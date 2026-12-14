@@ -48,4 +48,8 @@ the browser:
 ```
 
 `phase` is an index into `phases`, `stat` is the detector statistic for that frame, and `cycle_s` is
-`-1` before the first cycle completes. `demo/index.html` reads exactly this structure.
+`-1` before the first cycle completes. This is the structure the twin produces in either
+implementation: `twinlab/telemetry.py` writes it from Python, `demo/engine.js` produces the same
+object in the browser, and `demo/index.html` reads it either way. `results/parity_frames.json` is a
+Python-written stream in this format, and `tools/parity_check.js` replays it through the JS twin and
+compares every column; `tests/test_twinlab.py` runs that check.
