@@ -90,11 +90,12 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 ```bash
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
-python3 tests/test_twinlab.py                     # 13 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 14 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py --merge               # merge the resumable per-family runs
 python3 tools/make_figures.py                     # figures from the committed results
 python3 tools/parity_check.py                     # node: the browser twin vs the Python twin
+python3 tools/fallback_check.py           # the replay fallback, with the engine broken
 python3 tools/build_demo.py                       # demo/index.html from committed telemetry
 ```
 
@@ -116,12 +117,13 @@ docs/method.md          cell model, fault definitions, detector design, rejected
 docs/telemetry.md       the frame contract, field by field
 demo/index.html         generated dashboard, no build step, no network
 results/                detection.json, isolation.json, curve.json, telemetry, figures
-tests/test_twinlab.py   plain asserts, no pytest; runs the engine parity check too
+tests/test_twinlab.py   plain asserts, no pytest; runs the parity and fallback checks too
 tools/run_matrix.py     resumable fault matrix; tools/curve.py the threshold sweep
 tools/build_demo.py     builds demo/index.html; tools/make_figures.py rebuilds the figures
 demo/engine.js          the twin and the detector ported to JS, no dependencies
 tools/parity_check.js   node: replays the Python reference stream through engine.js
 tools/make_parity_frames.py  writes results/parity_frames.json from the Python twin
+tools/fallback_check.py loads the page with the engine broken; the suite runs it too
 ```
 
 MIT licence, see [LICENSE](LICENSE). No third-party data, code or assets are included.

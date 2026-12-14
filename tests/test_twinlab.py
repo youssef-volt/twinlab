@@ -153,6 +153,25 @@ def test_the_browser_engine_matches_the_python_twin():
     assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
 
 
+def test_the_replay_fallback_still_works():
+    """The page falls back to a recording when the engine cannot be constructed.
+
+    That branch only runs on a browser where something in the port throws, which is exactly when it
+    has to work, so it is checked by loading the page with the engine broken and reading the rendered
+    DOM back. Needs a browser; says so instead of passing quietly when there is none.
+    """
+    import shutil
+    import subprocess
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if chrome is None:
+        print("     (skipped: no chrome on PATH, the replay fallback was not checked)")
+        return
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    res = subprocess.run([sys.executable, os.path.join(root, "tools", "fallback_check.py")],
+                         capture_output=True, text=True, timeout=300)
+    assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
