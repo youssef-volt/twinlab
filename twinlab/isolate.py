@@ -92,3 +92,48 @@ def to_markdown(rep: dict[str, Any]) -> str:
     lines.append("Accuracy %.0f%% on %d held-out runs (%d training seeds per class)."
                  % (100 * rep["accuracy"], rep["test_runs"], rep["train_seeds_per_class"]))
     return "\n".join(lines)
+
+def margins(vectors: list[dict[str, Any]], base: detect.Baseline, train_seeds: int = 10) -> dict[str, Any]:
+    """How close each held-out call was: the gap between the best and the second class.
+
+    Accuracy on its own says nothing about how much room there was. A cosine classifier that is
+    right by 0.002 on one run and by 0.4 on the next is a different instrument from one that is
+    always right by 0.4, and the confusion matrix cannot tell them apart. This reports the gap
+    between the top two classes for every held-out run, the median, and the closest call.
+    """
+    by_class: dict[str, list[dict[str, Any]]] = {}
+    for v in vectors:
+        by_class.setdefault(v["family"], []).append(v)
+    train_set, test_set = [], []
+    for name, members in by_class.items():
+        members = sorted(members, key=lambda m: m["seed"])
+        train_set.extend(members[:train_seeds])
+        test_set.extend(members[train_seeds:])
+    model = train(train_set, base)
+    rows = []
+    for v in test_set:
+        x = np.array([base.z(n, v["mean"][n]) for n in detect.FEATURES], dtype=float)
+        norm = float(np.linalg.norm(x))
+        if norm < model.min_norm:
+            continue
+        cos = model.centres @ x / norm
+        order = np.argsort(cos)[::-1]
+        rows.append({
+            "family": v["family"], "severity": v.get("severity"), "seed": v["seed"],
+            "predicted": model.classes[int(order[0])],
+            "best": float(cos[order[0]]), "second": float(cos[order[1]]),
+            "runner_up": model.classes[int(order[1])],
+            "margin": float(cos[order[0]] - cos[order[1]]),
+        })
+    gaps = np.array([r["margin"] for r in rows])
+    closest = min(rows, key=lambda r: r["margin"]) if rows else None
+    per_class = {}
+    for name in sorted(by_class):
+        mine = [r["margin"] for r in rows if r["family"] == name]
+        if mine:
+            per_class[name] = {"n": len(mine), "median_margin": float(np.median(mine)),
+                               "min_margin": float(np.min(mine))}
+    return {"runs": len(rows), "median_margin": float(np.median(gaps)) if rows else None,
+            "min_margin": float(gaps.min()) if rows else None,
+            "closest": closest, "per_class": per_class,
+            "train_seeds_per_class": train_seeds}

@@ -326,6 +326,49 @@ def test_the_readme_states_the_control_bound_and_not_just_zero():
     assert "**0 alarms in %.1f minutes**" % healthy["minutes"] in text
 
 
+def test_the_isolation_margin_separates_the_two_near_collinear_families():
+    """100% accuracy and a margin of 0.003 are both true; the margin is the one that warns."""
+    import json
+    from twinlab import detect, isolate
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "baseline.json")) as fh:
+        payload = json.load(fh)
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    with open(os.path.join(root, "results", "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    rep = isolate.margins(vectors, base)
+    assert rep["runs"] == 250, rep["runs"]
+    tight = ("bearing friction", "payload overload")
+    roomy = ("belt slip", "encoder bias", "vacuum leak")
+    for name in tight:
+        assert rep["per_class"][name]["median_margin"] < 0.02, rep["per_class"][name]
+    for name in roomy:
+        assert rep["per_class"][name]["median_margin"] > 0.4, rep["per_class"][name]
+    assert rep["closest"]["margin"] < 0.005, rep["closest"]
+    assert rep["closest"]["family"] == "payload overload", rep["closest"]
+    assert rep["min_margin"] <= rep["median_margin"]
+
+
+def test_the_readme_quotes_the_margins_it_measured():
+    import json
+    from twinlab import detect, isolate
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "baseline.json")) as fh:
+        payload = json.load(fh)
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    with open(os.path.join(root, "results", "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    rep = isolate.margins(vectors, base)
+    text = open(os.path.join(root, "README.md")).read()
+    assert "median margin %.4f, closest %.4f" % (rep["median_margin"], rep["min_margin"]) in text
+    for name, row in rep["per_class"].items():
+        assert "%14.4f" % row["median_margin"] in text, (name, row["median_margin"])
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

@@ -101,6 +101,31 @@ def cmd_control(args: argparse.Namespace) -> None:
           % (row["alarms"], minutes, bound, row["threshold"], threshold))
 
 
+def cmd_margins(args: argparse.Namespace) -> None:
+    """How close the isolation calls were, from the committed runs."""
+    from . import isolate
+    with open(os.path.join(args.results, "baseline.json")) as fh:
+        payload = json.load(fh)
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    with open(os.path.join(args.results, "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    rep = isolate.margins(vectors, base, train_seeds=args.train_seeds)
+    if args.json:
+        print(json.dumps(rep, indent=1))
+        return
+    print("%-18s %4s %14s %12s" % ("family", "runs", "median margin", "closest call"))
+    for name, row in rep["per_class"].items():
+        print("%-18s %4d %14.4f %12.4f" % (name, row["n"], row["median_margin"], row["min_margin"]))
+    print("")
+    print("%d held-out runs, median margin %.4f, closest %.4f." % (
+        rep["runs"], rep["median_margin"], rep["min_margin"]))
+    c = rep["closest"]
+    print("The closest call was %s %s seed %d, called %s at %.4f against %s at %.4f." % (
+        c["severity"], c["family"], c["seed"], c["predicted"], c["best"], c["runner_up"], c["second"]))
+
+
 def cmd_simulate(args: argparse.Namespace) -> None:
     fault = tw.Fault(name=args.fault, start_s=args.fault_start, bearing=args.bearing,
                      belt_scale=args.belt_scale, vacuum_leak_kpa_s=args.vacuum_leak,
@@ -134,6 +159,12 @@ def main() -> None:
     a.add_argument("--fault-start", type=float, default=10.0)
     a.add_argument("--json", action="store_true")
     a.set_defaults(func=cmd_attribute)
+
+    m = sub.add_parser("margins", help="how close the isolation calls were")
+    m.add_argument("--results", default="results")
+    m.add_argument("--train-seeds", type=int, default=10)
+    m.add_argument("--json", action="store_true")
+    m.set_defaults(func=cmd_margins)
 
     c = sub.add_parser("control", help="what the healthy control rules out, not just what it saw")
     c.add_argument("--results", default="results")
