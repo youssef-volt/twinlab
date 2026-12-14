@@ -74,12 +74,24 @@ def test_a_vacuum_leak_costs_the_grasp():
 
 
 def test_frames_carry_exactly_the_documented_fields():
+    """The contract file is read, not restated: a field added to the twin and not to the doc fails
+    here, and so does a doc row for a field the twin does not publish."""
+    import re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "docs", "telemetry.md")) as fh:
+        doc = fh.read()
+    documented = set(re.findall(r"^\| `([a-z_]+)` \|", doc, re.M))
     frame = tw.Twin().run(0.05)[-1]
-    documented = {"t", "phase", "phase_t", "q", "q_cmd", "i", "i_model", "resid_lp", "vacuum_kpa",
-                  "belt_mps", "belt_cmd", "part_x", "holding", "tool", "cycle_s", "cycle_n",
-                  "attempts"}
+    assert documented, "no frame fields parsed out of docs/telemetry.md"
     assert set(frame) == documented, set(frame) ^ documented
     assert len(frame["q"]) == 2 and len(frame["i"]) == 2 and len(frame["tool"]) == 2
+    # every exported column is named in the doc, and the fields the export drops say so
+    for name in telemetry.COLUMNS:
+        assert "`%s`" % name in doc or name in ("q1", "q2", "qc1", "qc2", "i1", "i2", "im1",
+                                                "im2", "vac", "belt", "tool_x", "tool_z"), name
+    for dropped in ("phase_t", "resid_lp", "belt_cmd", "attempts"):
+        assert dropped in doc, dropped
+    assert '"meta"' not in doc, "the doc shows a meta key that pack() does not write"
 
 
 def test_telemetry_pack_keeps_the_columns_it_declares():
