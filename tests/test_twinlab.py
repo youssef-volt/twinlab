@@ -327,6 +327,16 @@ def test_the_readme_states_the_control_bound_and_not_just_zero():
 
 
 
+
+def test_a_one_joint_bearing_fault_is_carried_by_the_joint_two_residual():
+    """The matrix cannot show this; the per-joint fault form can, and resid_j2 is the one that sees it."""
+    from twinlab import bench
+    rows = bench.one_joint_bearing(severities=(1.50,), seeds=(101, 102))
+    r = rows[0]
+    assert r["leads"] == "resid_j2", r
+    assert r["resid_j2"] > 20.0 * max(r["resid_j1"], 1e-9), (r["resid_j1"], r["resid_j2"])
+    assert r["resid_j1"] < 1.0, r["resid_j1"]
+
 def test_the_healthy_control_is_long_enough_to_be_worth_reporting():
     """A six-minute control only excludes a rate this detector would never have had anyway."""
     import json

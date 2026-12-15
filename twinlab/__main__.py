@@ -66,6 +66,25 @@ def cmd_attribute(args: argparse.Namespace) -> None:
             print("Features that never reach the threshold at all: %s." % ", ".join(dead))
 
 
+def cmd_onejoint(args: argparse.Namespace) -> None:
+    """A bearing fault on one joint only: which residual leads, which the matrix cannot show."""
+    rows = bench.one_joint_bearing(severities=tuple(args.severity), seeds=tuple(range(101, 101 + args.seeds)))
+    if args.json:
+        print(json.dumps(rows, indent=1))
+        return
+    print("A bearing fault on joint 2 only, peak z after the fault, %d seeds an operating point:" % args.seeds)
+    print()
+    print("| severity | resid_j1 | resid_j2 | track_err | leads |")
+    print("| --- | --- | --- | --- | --- |")
+    for r in rows:
+        print("| %.2f | %.1f | %.1f | %.1f | %s |"
+              % (r["severity"], r["resid_j1"], r["resid_j2"], r["track_err"], r["leads"]))
+    print()
+    print("The committed matrix applies bearing friction to both joints, which raises both residuals "
+          "and cannot say which joint it was. On one joint the answer is not close: resid_j2 carries "
+          "the fault and resid_j1 never moves, so the feature is specific rather than inert.")
+
+
 def cmd_control(args: argparse.Namespace) -> None:
     """What the healthy control actually rules out, rather than just that it saw nothing."""
     with open(os.path.join(args.results, "baseline.json")) as fh:
@@ -165,6 +184,12 @@ def main() -> None:
     m.add_argument("--train-seeds", type=int, default=10)
     m.add_argument("--json", action="store_true")
     m.set_defaults(func=cmd_margins)
+
+    oj = sub.add_parser("onejoint", help="a bearing fault on one joint only, and which residual leads")
+    oj.add_argument("--severity", type=float, nargs="+", default=[1.15, 1.25, 1.50])
+    oj.add_argument("--seeds", type=int, default=5)
+    oj.add_argument("--json", action="store_true")
+    oj.set_defaults(func=cmd_onejoint)
 
     c = sub.add_parser("control", help="what the healthy control rules out, not just what it saw")
     c.add_argument("--results", default="results")

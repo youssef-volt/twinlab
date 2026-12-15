@@ -110,9 +110,29 @@ joints should look like, and the matrix has no single-joint fault that would mak
 
 That is worth knowing before trusting the feature list as a design. It does not make the detector
 wrong - the max over six is what catches the vacuum leak and the belt slip - but it does mean one of
-the six has no evidence behind it on these cases, and that the matrix is missing the single-joint
-fault that would give `resid_j2` a case to win. The first version of this section said all three were
-"carried by the others", which the peak column shows is too strong for two of them.
+the six has no evidence behind it on these cases, because the matrix applies bearing friction to both
+joints at once and that raises both residuals together. The first version of this section said all
+three were "carried by the others", which the peak column shows is too strong for two of them.
+
+The single-joint case is the one the matrix was missing, and it is worth asking rather than assuming.
+`twinlab onejoint` runs the same bearing fault on joint 2 only - `Fault.bearing` takes a pair, one
+scale per joint - and reports the peak z each residual reaches after the fault:
+
+```bash
+python3 -m twinlab onejoint
+```
+```
+| severity | resid_j1 | resid_j2 | track_err | leads |
+| --- | --- | --- | --- | --- |
+| 1.15 | 0.2 | 48.6 | 6.3 | resid_j2 |
+| 1.25 | 0.2 | 88.4 | 7.6 | resid_j2 |
+| 1.50 | 0.2 | 189.4 | 10.8 | resid_j2 |
+```
+
+On one joint the answer is not close: `resid_j2` reaches 49 to 189 in z while `resid_j1` never leaves
+0.2, so the feature is specific rather than inert and the detector would catch this fault on the
+strength of it alone. That is the case the matrix should carry, and adding it as a committed family
+means regenerating the detection and isolation results, so it is queued rather than half done.
 
 The detector is a tradeoff, not a pass mark, and the curve is in `results/curve.json`:
 
@@ -216,7 +236,8 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 ```bash
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
-python3 tests/test_twinlab.py                     # 25 tests, no pytest needed
+python3 -m twinlab onejoint                       # a bearing fault on one joint only
+python3 tests/test_twinlab.py                     # 26 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
 python3 tools/run_matrix.py --merge               # merge only, from the per-family files
