@@ -136,6 +136,42 @@ def run_matrix(duration_s: float = DURATION_S, start_s: float = FAULT_START_S,
     }
 
 
+
+#: belt scales the edge sweep uses: 4% to 6% slip in half-point steps
+BELT_EDGE_SCALES: tuple[float, ...] = (0.96, 0.955, 0.95, 0.945, 0.94)
+
+
+def belt_slip_edge(scales: tuple[float, ...] = BELT_EDGE_SCALES,
+                   seeds: tuple[int, ...] = tuple(range(301, 311)),
+                   duration_s: float = DURATION_S, start_s: float = FAULT_START_S,
+                   results: str = "results") -> list[dict]:
+    """Where belt slip stops being invisible, on seeds the committed matrix never used.
+
+    The Limits section used to say "below about 4%", which is a memory of the mild case rather than a
+    measurement. This walks the scale from 4% slip up in half-point steps and reports how many of ten
+    fresh seeds are caught at each one, so the sentence can quote an edge instead of a feeling.
+    """
+    import json
+    import os
+    with open(os.path.join(results, "baseline.json")) as fh:
+        payload = json.load(fh)
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    rows = []
+    for scale in scales:
+        delays = []
+        for s in seeds:
+            feats = detect.features(_run(tw.Fault(name="belt slip edge", start_s=start_s,
+                                                  belt_scale=scale), s, duration_s))
+            delays.append(detect.detect_delay(feats, base, start_s))
+        caught = [d for d in delays if d is not None]
+        rows.append({"belt_scale": scale, "slip_pct": round(100.0 * (1.0 - scale), 1),
+                     "seeds": len(seeds), "detected": len(caught),
+                     "median_delay_s": float(np.median(caught)) if caught else None})
+    return rows
+
+
 def to_markdown(rep: dict[str, Any]) -> str:
     lines = ["| fault | severity | detected | median delay |", "| --- | --- | --- | --- |"]
     for c in rep["cases"]:

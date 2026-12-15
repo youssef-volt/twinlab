@@ -1,0 +1,46 @@
+{
+ "scales": [
+  0.96,
+  0.955,
+  0.95,
+  0.945,
+  0.94
+ ],
+ "rows": [
+  {
+   "belt_scale": 0.96,
+   "slip_pct": 4.0,
+   "seeds": 10,
+   "detected": 0,
+   "median_delay_s": null
+  },
+  {
+   "belt_scale": 0.955,
+   "slip_pct": 4.5,
+   "seeds": 10,
+   "detected": 0,
+   "median_delay_s": null
+  },
+  {
+   "belt_scale": 0.95,
+   "slip_pct": 5.0,
+   "seeds": 10,
+   "detected": 0,
+   "median_delay_s": null
+  },
+  {
+   "belt_scale": 0.945,
+   "slip_pct": 5.5,
+   "seeds": 10,
+   "detected": 0,
+   "median_delay_s": null
+  },
+  {
+   "belt_scale": 0.94,
+   "slip_pct": 6.0,
+   "seeds": 10,
+   "detected": 10,
+   "median_delay_s": 3.37
+  }
+ ]
+}

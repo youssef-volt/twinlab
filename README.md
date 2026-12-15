@@ -222,8 +222,11 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   feature set, not a tuning failure: the controller drives the measured joint to the command, so the
   bias leaves both the tracking error and the twin residual. It needs an independent position
   reference, which this cell does not have.
-* **Belt slip below about 4% is inside the measurement noise** of a single sample and only appears
-  in the window average at twice that.
+* **Belt slip below about 6% is invisible to this detector.** A sweep of the belt scale on ten seeds
+  the matrix never used (`results/belt_edge.json`) catches none at 4, 4.5, 5 or 5.5% slip and all ten
+  at 6%, median delay 3.4 s, so the edge sits between 5.5 and 6%. The committed mild case (4%) is the
+  0/20 in the table above. The earlier wording said "below about 4%", which was that missed case
+  remembered rather than measured.
 * **The healthy control is thirty-six minutes.** Zero false alarms in thirty-six minutes bounds the
   rate at 0.08 per minute at 95%, not at zero: a false alarm every twelve minutes would still be
   consistent with it. That is four times tighter than the six-minute control this repository shipped

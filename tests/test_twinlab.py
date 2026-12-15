@@ -433,5 +433,21 @@ def main():
     print("%d tests passed" % len(tests))
 
 
+
+def test_the_belt_slip_edge_in_the_readme_is_the_one_measured():
+    import json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "belt_edge.json")) as fh:
+        doc = json.load(fh)
+    text = " ".join(open(os.path.join(root, "README.md")).read().split())
+    missed = [r for r in doc["rows"] if r["detected"] == 0]
+    caught = [r for r in doc["rows"] if r["detected"] == r["seeds"]]
+    assert len(missed) == 4 and len(caught) == 1, doc["rows"]
+    edge = caught[0]
+    assert "all ten at %.0f%%" % edge["slip_pct"] in text, edge
+    assert "median delay %.1f s" % edge["median_delay_s"] in text, edge
+    for r in missed:
+        assert r["slip_pct"] < edge["slip_pct"], r
+
 if __name__ == "__main__":
     main()
