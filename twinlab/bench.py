@@ -60,8 +60,8 @@ ONE_JOINT_SEVERITIES: tuple[float, ...] = (1.15, 1.25, 1.50)
 
 def one_joint_bearing(severities=ONE_JOINT_SEVERITIES, seeds=tuple(range(101, 106)),
                       duration_s: float = DURATION_S, start_s: float = FAULT_START_S,
-                      results: str = "results") -> list[dict]:
-    """A bearing fault on joint 2 only, and which residual leads on it.
+                      results: str = "results", *, joint: int = 2) -> list[dict]:
+    """A bearing fault on one selected joint, and which feature leads on it.
 
     The committed matrix has bearing friction on both joints, which raises resid_j1 and resid_j2
     together and so can never show which of them is the joint-2 one. This runs the same fault on one
@@ -70,6 +70,8 @@ def one_joint_bearing(severities=ONE_JOINT_SEVERITIES, seeds=tuple(range(101, 10
     """
     import json
     import os
+    if joint not in (1, 2):
+        raise ValueError("joint must be 1 or 2")
     with open(os.path.join(results, "baseline.json")) as fh:
         payload = json.load(fh)
     base = detect.Baseline(mean=payload["mean"], std=payload["std"],
@@ -79,8 +81,8 @@ def one_joint_bearing(severities=ONE_JOINT_SEVERITIES, seeds=tuple(range(101, 10
     for sev in severities:
         peak = {n: [] for n in detect.FEATURES}
         for seed in seeds:
-            fault = tw.Fault(name="bearing friction, joint 2 only/%.2f" % sev, start_s=start_s,
-                             bearing=(1.0, sev))
+            fault = tw.Fault(name="bearing friction, joint %d only/%.2f" % (joint, sev),
+                             start_s=start_s, bearing=(sev, 1.0) if joint == 1 else (1.0, sev))
             feats = detect.features(_run(fault, seed, duration_s))
             post = [f for f in feats if f["t"] >= start_s + 2.0] if "t" in feats[0] else feats[-40:]
             for n in detect.FEATURES:

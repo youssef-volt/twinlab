@@ -129,10 +129,23 @@ python3 -m twinlab onejoint
 | 1.50 | 0.2 | 189.4 | 10.8 | resid_j2 |
 ```
 
-On one joint the answer is not close: `resid_j2` reaches 49 to 189 in z while `resid_j1` never leaves
-0.2, so the feature is specific rather than inert and the detector would catch this fault on the
-strength of it alone. That is the case the matrix should carry, and adding it as a committed family
-means regenerating the detection and isolation results, so it is queued rather than half done.
+Swap the fault to joint 1 with the same severities and the same five noise seeds:
+
+```bash
+python3 -m twinlab onejoint --joint 1
+```
+```
+| severity | resid_j1 | resid_j2 | track_err | leads |
+| --- | --- | --- | --- | --- |
+| 1.15 | 52.7 | 0.5 | 4.6 | resid_j1 |
+| 1.25 | 94.4 | 0.5 | 4.7 | resid_j1 |
+| 1.50 | 200.2 | 0.5 | 4.9 | resid_j1 |
+```
+
+The leading feature flips with the affected joint at all three severities. For these simulations,
+the other joint's mean peak stays below one z unit. These are averages of post-fault peaks, not
+per-run isolation decisions or alarm delays. The committed detection and isolation matrices still
+use faults applied to both joints; this probe does not score joint-level diagnosis in the full matrix.
 
 The detector is a tradeoff, not a pass mark, and the curve is in `results/curve.json`:
 
@@ -237,7 +250,7 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 26 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 27 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
 python3 tools/run_matrix.py --merge               # merge only, from the per-family files

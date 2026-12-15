@@ -68,11 +68,13 @@ def cmd_attribute(args: argparse.Namespace) -> None:
 
 def cmd_onejoint(args: argparse.Namespace) -> None:
     """A bearing fault on one joint only: which residual leads, which the matrix cannot show."""
-    rows = bench.one_joint_bearing(severities=tuple(args.severity), seeds=tuple(range(101, 101 + args.seeds)))
+    rows = bench.one_joint_bearing(severities=tuple(args.severity),
+                                  seeds=tuple(range(101, 101 + args.seeds)), joint=args.joint)
     if args.json:
         print(json.dumps(rows, indent=1))
         return
-    print("A bearing fault on joint 2 only, peak z after the fault, %d seeds an operating point:" % args.seeds)
+    print("Bearing fault on joint %d only: mean peak z after the fault, %d seeds per setting."
+          % (args.joint, args.seeds))
     print()
     print("| severity | resid_j1 | resid_j2 | track_err | leads |")
     print("| --- | --- | --- | --- | --- |")
@@ -80,9 +82,8 @@ def cmd_onejoint(args: argparse.Namespace) -> None:
         print("| %.2f | %.1f | %.1f | %.1f | %s |"
               % (r["severity"], r["resid_j1"], r["resid_j2"], r["track_err"], r["leads"]))
     print()
-    print("The committed matrix applies bearing friction to both joints, which raises both residuals "
-          "and cannot say which joint it was. On one joint the answer is not close: resid_j2 carries "
-          "the fault and resid_j1 never moves, so the feature is specific rather than inert.")
+    print("The committed bearing family applies friction to both joints. This probe changes only "
+          "the selected joint and does not update the detection or isolation matrices.")
 
 
 def cmd_control(args: argparse.Namespace) -> None:
@@ -186,6 +187,7 @@ def main() -> None:
     m.set_defaults(func=cmd_margins)
 
     oj = sub.add_parser("onejoint", help="a bearing fault on one joint only, and which residual leads")
+    oj.add_argument("--joint", type=int, choices=(1, 2), default=2)
     oj.add_argument("--severity", type=float, nargs="+", default=[1.15, 1.25, 1.50])
     oj.add_argument("--seeds", type=int, default=5)
     oj.add_argument("--json", action="store_true")
