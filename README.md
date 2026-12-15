@@ -23,27 +23,27 @@ test suite, cell by cell, so a hand-edited count or delay fails rather than agei
 | payload overload | 20/20, 3.44 s | 20/20, 3.11 s | 20/20, 3.05 s |
 | encoder bias | 0/20 | 0/20 | 0/20 |
 
-Healthy control: **0 alarms in 6.0 minutes** of cell time. Isolation on 250 held-out runs:
+Healthy control: **0 alarms in 24.0 minutes** of cell time. Isolation on 250 held-out runs:
 **100%** of the faults that are caught are named correctly (per-family confusion matrix below).
 
-Zero observed is not a zero rate, and the control is thinner than that line makes it sound. Twelve
-runs of 30 s is six minutes of cell time; zero alarms in six minutes at 95% confidence only excludes
-a false-alarm rate above **0.50 per minute**, one every two minutes:
+Zero observed is not a zero rate, and the control is thinner than that line makes it sound. Forty-eight
+runs of 30 s is twenty-four minutes of cell time; zero alarms in twenty-four minutes at 95% confidence
+only excludes a false-alarm rate above **0.12 per minute**, one every eight minutes:
 
 ```
 threshold          4.76 (the calibrated one)
-healthy control    12 runs, 6.0 minutes, 0 alarms
+healthy control    48 runs, 24.0 minutes, 0 alarms
 measured           0.00 false alarms per minute
-95% upper bound    0.50 per minute, one every 2.0 minutes
+95% upper bound    0.12 per minute, one every 8.0 minutes
 ```
 
 That bound is far more permissive than any detection delay in the table above, so this control rules
 out a detector that fires constantly; it does not establish that a false alarm is rarer than a real
 one. `python3 -m twinlab control` prints the bound, and `detect.false_alarm_upper` is where the
 statistic lives: for zero events it is -ln(1 - confidence) / minutes, and for a positive count it uses
-the Wilson-Hilferty approximation to the chi-square quantile. A control long enough to say something
-about rare false alarms would need hours of healthy cell time, which is the honest reason this one
-does not.
+the Wilson-Hilferty approximation to the chi-square quantile. Twenty-four minutes is what a minute of
+CPU buys; a control long enough to settle rare false alarms would need hours of healthy cell time,
+which is the honest reason this one does not.
 
 ```bash
 python3 -m twinlab bench        # the matrix above, ~4 min, writes results/detection.json
@@ -126,7 +126,9 @@ The word "measured" is doing the work in that table, and this is the trap in eve
 from 3.5 upwards the false-alarm count is zero, so the column is a bound, not a measurement. Eight
 healthy runs of 30 s is four minutes, and zero alarms in four minutes at 95% confidence only excludes
 a rate above 0.75 per minute. So "3.5 catches more at the same false-alarm rate" is true and weaker
-than it sounds - both are simply below the resolution of the control. The shipped threshold of 4.76
+than it sounds - both are simply below the resolution of the control. (The control section runs the
+healthy set for twenty-four minutes instead of these four, which is where its 0.12 per minute comes
+from; the sweep here keeps its own eight seeds so the whole curve stays cheap.) The shipped threshold of 4.76
 sits above the region where that happens: the first threshold at which the false alarms are actually
 counted is 3.0, at 39.8 per minute.
 
@@ -189,9 +191,10 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   reference, which this cell does not have.
 * **Belt slip below about 4% is inside the measurement noise** of a single sample and only appears
   in the window average at twice that.
-* **The healthy control is six minutes.** Zero false alarms in six minutes bounds the rate at
-  0.50 per minute at 95%, not at zero. A false alarm every two minutes would be consistent with this
-  control, so it does not settle rare false alarms; that needs hours of healthy cell time.
+* **The healthy control is twenty-four minutes.** Zero false alarms in twenty-four minutes bounds the
+  rate at 0.12 per minute at 95%, not at zero: a false alarm every eight minutes would still be
+  consistent with it. That is three times tighter than the six-minute control this repository shipped
+  first, and it still does not settle rare false alarms, which needs hours of healthy cell time.
 * **Isolation is 100% by a hair on two families.** The margin table in `twinlab margins` shows
   bearing friction and payload overload separated by about 0.009, so the score is real but the room
   is not; a different mounting or a lighter payload could flip it. The other three families have a
@@ -213,9 +216,10 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 ```bash
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
-python3 tests/test_twinlab.py                     # 23 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 25 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
-python3 tools/run_matrix.py --merge               # merge the resumable per-family runs
+python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
+python3 tools/run_matrix.py --merge               # merge only, from the per-family files
 python3 tools/make_figures.py                     # figures from the committed results
 python3 tools/parity_check.py                     # node: the browser twin vs the Python twin
 python3 tools/fallback_check.py           # the replay fallback, with the engine broken

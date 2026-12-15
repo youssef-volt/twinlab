@@ -326,6 +326,19 @@ def test_the_readme_states_the_control_bound_and_not_just_zero():
     assert "**0 alarms in %.1f minutes**" % healthy["minutes"] in text
 
 
+
+def test_the_healthy_control_is_long_enough_to_be_worth_reporting():
+    """A six-minute control only excludes a rate this detector would never have had anyway."""
+    import json
+    from twinlab.detect import false_alarm_upper
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "healthy.json")) as fh:
+        healthy = json.load(fh)
+    assert healthy["runs"] >= 40, healthy["runs"]
+    assert healthy["minutes"] >= 20.0, healthy["minutes"]
+    bound = false_alarm_upper(0, healthy["minutes"])
+    assert bound < 0.2, bound
+
 def test_the_isolation_margin_separates_the_two_near_collinear_families():
     """100% accuracy and a margin of 0.003 are both true; the margin is the one that warns."""
     import json

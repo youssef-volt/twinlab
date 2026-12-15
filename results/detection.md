@@ -16,4 +16,4 @@
 | encoder bias | moderate | 0/20 | - |
 | encoder bias | severe | 0/20 | - |
 
-Healthy control at the nearest measured threshold (5.00; calibrated 4.76): 0 alarms in 6.0 minutes of cell time (0.00 per minute).
+Healthy control at the nearest measured threshold (5.00; calibrated 4.76): 0 alarms in 24.0 minutes of cell time (0.00 per minute).
