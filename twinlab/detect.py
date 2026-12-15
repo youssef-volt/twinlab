@@ -189,7 +189,7 @@ def false_alarm_upper(alarms: int, minutes: float, confidence: float = 0.95) -> 
 
     Zero observed alarms is not a zero rate. With no events in `minutes` of cell time, the
     one-sided `confidence` upper bound for a Poisson rate is -ln(1 - confidence) / minutes, which
-    at 95% and twenty-four minutes is 0.12 per minute: the control rules out a noisy detector, not a
+    at 95% and thirty-six minutes is 0.08 per minute: the control rules out a noisy detector, not a
     rare one. For a positive count the bound uses the Wilson-Hilferty approximation to the chi-square
     quantile, which is within a few percent of the exact value for counts above about five.
     """

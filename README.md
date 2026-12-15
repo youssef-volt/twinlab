@@ -23,18 +23,18 @@ test suite, cell by cell, so a hand-edited count or delay fails rather than agei
 | payload overload | 20/20, 3.44 s | 20/20, 3.11 s | 20/20, 3.05 s |
 | encoder bias | 0/20 | 0/20 | 0/20 |
 
-Healthy control: **0 alarms in 24.0 minutes** of cell time. Isolation on 250 held-out runs:
+Healthy control: **0 alarms in 36.0 minutes** of cell time. Isolation on 250 held-out runs:
 **100%** of the faults that are caught are named correctly (per-family confusion matrix below).
 
-Zero observed is not a zero rate, and the control is thinner than that line makes it sound. Forty-eight
-runs of 30 s is twenty-four minutes of cell time; zero alarms in twenty-four minutes at 95% confidence
-only excludes a false-alarm rate above **0.12 per minute**, one every eight minutes:
+Zero observed is not a zero rate, and the control is thinner than that line makes it sound.
+Seventy-two runs of 30 s is thirty-six minutes of cell time; zero alarms in thirty-six minutes at 95%
+confidence only excludes a false-alarm rate above **0.08 per minute**, one every twelve minutes:
 
 ```
 threshold          4.76 (the calibrated one)
-healthy control    48 runs, 24.0 minutes, 0 alarms
+healthy control    72 runs, 36.0 minutes, 0 alarms
 measured           0.00 false alarms per minute
-95% upper bound    0.12 per minute, one every 8.0 minutes
+95% upper bound    0.08 per minute, one every 12.0 minutes
 ```
 
 That bound is far more permissive than any detection delay in the table above, so this control rules
@@ -160,7 +160,7 @@ from 3.5 upwards the false-alarm count is zero, so the column is a bound, not a 
 healthy runs of 30 s is four minutes, and zero alarms in four minutes at 95% confidence only excludes
 a rate above 0.75 per minute. So "3.5 catches more at the same false-alarm rate" is true and weaker
 than it sounds - both are simply below the resolution of the control. (The control section runs the
-healthy set for twenty-four minutes instead of these four, which is where its 0.12 per minute comes
+healthy set for thirty-six minutes instead of these four, which is where its 0.08 per minute comes
 from; the sweep here keeps its own eight seeds so the whole curve stays cheap.) The shipped threshold of 4.76
 sits above the region where that happens: the first threshold at which the false alarms are actually
 counted is 3.0, at 39.8 per minute.
@@ -224,9 +224,9 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   reference, which this cell does not have.
 * **Belt slip below about 4% is inside the measurement noise** of a single sample and only appears
   in the window average at twice that.
-* **The healthy control is twenty-four minutes.** Zero false alarms in twenty-four minutes bounds the
-  rate at 0.12 per minute at 95%, not at zero: a false alarm every eight minutes would still be
-  consistent with it. That is three times tighter than the six-minute control this repository shipped
+* **The healthy control is thirty-six minutes.** Zero false alarms in thirty-six minutes bounds the
+  rate at 0.08 per minute at 95%, not at zero: a false alarm every twelve minutes would still be
+  consistent with it. That is four times tighter than the six-minute control this repository shipped
   first, and it still does not settle rare false alarms, which needs hours of healthy cell time.
 * **Isolation is 100% by a hair on two families.** The margin table in `twinlab margins` shows
   bearing friction and payload overload separated by about 0.009, so the score is real but the room

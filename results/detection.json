@@ -117,50 +117,8 @@
   ]
  },
  "healthy": {
-  "runs": 48,
-  "minutes": 24.0,
-  "rows": [
-   {
-    "threshold": 2.0,
-    "alarms": 24180,
-    "false_alarms_per_min": 1007.5
-   },
-   {
-    "threshold": 2.5,
-    "alarms": 4587,
-    "false_alarms_per_min": 191.125
-   },
-   {
-    "threshold": 3.0,
-    "alarms": 976,
-    "false_alarms_per_min": 40.666666666666664
-   },
-   {
-    "threshold": 3.5,
-    "alarms": 0,
-    "false_alarms_per_min": 0.0
-   },
-   {
-    "threshold": 4.0,
-    "alarms": 0,
-    "false_alarms_per_min": 0.0
-   },
-   {
-    "threshold": 4.5,
-    "alarms": 0,
-    "false_alarms_per_min": 0.0
-   },
-   {
-    "threshold": 5.0,
-    "alarms": 0,
-    "false_alarms_per_min": 0.0
-   },
-   {
-    "threshold": 6.0,
-    "alarms": 0,
-    "false_alarms_per_min": 0.0
-   }
-  ]
+  "runs": 72,
+  "minutes": 36.0
  },
  "cases": [
   {

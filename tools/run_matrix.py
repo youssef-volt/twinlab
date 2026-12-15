@@ -26,7 +26,7 @@ CALIBRATION_SEEDS = tuple(range(1, 9))
 # 48 healthy runs of 30 s: the control is the binding limit on what this tool can say about
 # false alarms, so it is worth the extra minute of CPU rather than a bound that excludes
 # only a rate this detector would never have anyway
-HEALTHY_SEEDS = tuple(range(21, 69))
+HEALTHY_SEEDS = tuple(range(21, 93))
 CASE_SEEDS = tuple(range(101, 121))
 THRESHOLDS = (2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0)
 

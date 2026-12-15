@@ -1,21 +1,21 @@
 {
- "runs": 48,
- "minutes": 24.0,
+ "runs": 72,
+ "minutes": 36.0,
  "rows": [
   {
    "threshold": 2.0,
-   "alarms": 24180,
-   "false_alarms_per_min": 1007.5
+   "alarms": 35581,
+   "false_alarms_per_min": 988.3611111111111
   },
   {
    "threshold": 2.5,
-   "alarms": 4587,
-   "false_alarms_per_min": 191.125
+   "alarms": 6899,
+   "false_alarms_per_min": 191.63888888888889
   },
   {
    "threshold": 3.0,
-   "alarms": 976,
-   "false_alarms_per_min": 40.666666666666664
+   "alarms": 1466,
+   "false_alarms_per_min": 40.72222222222222
   },
   {
    "threshold": 3.5,
