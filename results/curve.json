@@ -10,6 +10,7 @@
   {
    "threshold": 2.0,
    "false_alarms_per_min": 947.0,
+   "false_alarm_upper_per_min": 972.7034903929716,
    "detection_rate": 1.0,
    "median_delay_s": 0.0,
    "per_family_median_s": {
@@ -23,6 +24,7 @@
   {
    "threshold": 2.5,
    "false_alarms_per_min": 190.0,
+   "false_alarm_upper_per_min": 201.7341162480119,
    "detection_rate": 1.0,
    "median_delay_s": 0.05000000000000071,
    "per_family_median_s": {
@@ -36,6 +38,7 @@
   {
    "threshold": 3.0,
    "false_alarms_per_min": 39.75,
+   "false_alarm_upper_per_min": 45.33954961337419,
    "detection_rate": 1.0,
    "median_delay_s": 0.13000000000000078,
    "per_family_median_s": {
@@ -49,6 +52,7 @@
   {
    "threshold": 3.5,
    "false_alarms_per_min": 0.0,
+   "false_alarm_upper_per_min": 0.7489330683884975,
    "detection_rate": 0.8666666666666667,
    "median_delay_s": 2.9000000000000004,
    "per_family_median_s": {
@@ -62,6 +66,7 @@
   {
    "threshold": 4.0,
    "false_alarms_per_min": 0.0,
+   "false_alarm_upper_per_min": 0.7489330683884975,
    "detection_rate": 0.8,
    "median_delay_s": 2.9000000000000004,
    "per_family_median_s": {
@@ -75,6 +80,7 @@
   {
    "threshold": 4.5,
    "false_alarms_per_min": 0.0,
+   "false_alarm_upper_per_min": 0.7489330683884975,
    "detection_rate": 0.7333333333333333,
    "median_delay_s": 2.9000000000000004,
    "per_family_median_s": {
@@ -87,6 +93,7 @@
   {
    "threshold": 5.0,
    "false_alarms_per_min": 0.0,
+   "false_alarm_upper_per_min": 0.7489330683884975,
    "detection_rate": 0.7333333333333333,
    "median_delay_s": 2.9000000000000004,
    "per_family_median_s": {
@@ -99,6 +106,7 @@
   {
    "threshold": 6.0,
    "false_alarms_per_min": 0.0,
+   "false_alarm_upper_per_min": 0.7489330683884975,
    "detection_rate": 0.7333333333333333,
    "median_delay_s": 2.9000000000000004,
    "per_family_median_s": {
@@ -111,6 +119,7 @@
   {
    "threshold": 8.0,
    "false_alarms_per_min": 0.0,
+   "false_alarm_upper_per_min": 0.7489330683884975,
    "detection_rate": 0.6666666666666666,
    "median_delay_s": 2.9000000000000004,
    "per_family_median_s": {

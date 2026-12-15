@@ -114,10 +114,21 @@ the six has no evidence behind it on these cases, and that the matrix is missing
 fault that would give `resid_j2` a case to win. The first version of this section said all three were
 "carried by the others", which the peak column shows is too strong for two of them.
 
-The detector is a tradeoff, not a pass mark. At the shipped threshold of 4.76 it catches 73% of the
-fault cases with no false alarm in the healthy runs it was measured on; at 3.5 it catches 87% at the
-same measured false-alarm rate, and at 3.0 it catches everything at about 40 false alarms a minute.
-The shipped value is the calibrated one, and the curve is in `results/curve.json`.
+The detector is a tradeoff, not a pass mark, and the curve is in `results/curve.json`:
+
+| threshold | fault cases caught | false alarms, measured | 95% upper bound |
+| --- | --- | --- | --- |
+| 3.0 | 100% | 39.8 per minute | 45.3 per minute |
+| 3.5 | 87% | 0 in 4.0 minutes | 0.75 per minute |
+| 4.76 (shipped) | 73% | 0 in 4.0 minutes | 0.75 per minute |
+
+The word "measured" is doing the work in that table, and this is the trap in every threshold sweep:
+from 3.5 upwards the false-alarm count is zero, so the column is a bound, not a measurement. Eight
+healthy runs of 30 s is four minutes, and zero alarms in four minutes at 95% confidence only excludes
+a rate above 0.75 per minute. So "3.5 catches more at the same false-alarm rate" is true and weaker
+than it sounds - both are simply below the resolution of the control. The shipped threshold of 4.76
+sits above the region where that happens: the first threshold at which the false alarms are actually
+counted is 3.0, at 39.8 per minute.
 
 ### 100% is two different numbers
 

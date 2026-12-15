@@ -57,6 +57,8 @@ def main() -> None:
         rows.append({
             "threshold": th,
             "false_alarms_per_min": alarms / minutes,
+            # zero alarms in four minutes is not a zero rate: carry the one-sided bound with it
+            "false_alarm_upper_per_min": detect.false_alarm_upper(alarms, minutes),
             "detection_rate": caught / total,
             "median_delay_s": float(np.median([d for v in per_family.values() for d in v]))
             if per_family else None,

@@ -369,6 +369,30 @@ def test_the_readme_quotes_the_margins_it_measured():
         assert "%14.4f" % row["median_margin"] in text, (name, row["median_margin"])
 
 
+def test_the_curve_carries_the_bound_and_the_readme_quotes_it():
+    """A zero in the false-alarm column is a bound, not a measurement; check both the file and the page."""
+    import json
+    from twinlab.detect import false_alarm_upper
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "curve.json")) as fh:
+        doc = json.load(fh)
+    minutes = doc["runs"]["minutes"]
+    for row in doc["rows"]:
+        assert "false_alarm_upper_per_min" in row, row
+        alarms = int(round(row["false_alarms_per_min"] * minutes))
+        want = false_alarm_upper(alarms, minutes)
+        assert abs(row["false_alarm_upper_per_min"] - want) < 1e-9, (row["threshold"], row, want)
+        assert row["false_alarm_upper_per_min"] >= row["false_alarms_per_min"]
+    text = open(os.path.join(root, "README.md")).read()
+    zero = [r for r in doc["rows"] if r["false_alarms_per_min"] == 0.0]
+    assert zero, "the curve should have a zero-false-alarm region"
+    bound = zero[0]["false_alarm_upper_per_min"]
+    assert "| 3.5 | 87%% | 0 in %.1f minutes | %.2f per minute |" % (minutes, bound) in text, bound
+    measured = [r for r in doc["rows"] if r["threshold"] == 3.0][0]
+    assert "| 3.0 | 100%% | %.1f per minute | %.1f per minute |" % (
+        measured["false_alarms_per_min"], measured["false_alarm_upper_per_min"]) in text
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
