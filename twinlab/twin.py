@@ -66,7 +66,7 @@ class Twin:
 
     def __init__(self, fault: Fault | None = None, sensors: Sensors | None = None,
                  belt_tau_s: float = 0.0, backlash_rad: float = 0.0,
-                 backlash_start_s: float = 0.0) -> None:
+                 backlash_start_s: float = 0.0, scan_s: float = 0.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -77,6 +77,12 @@ class Twin:
         self.backlash_rad = float(backlash_rad)
         #: when the gap appears, so a run can start with a healthy gearbox and lose it at ``start_s``
         self.backlash_start_s = float(backlash_start_s)
+        #: the controller's own scan period, s: a PLC computes a torque once per scan and holds it.
+        #: Zero means the controller runs at the integration step, which is what the rest of the
+        #: package does and what no real drive does.
+        self.scan_s = float(scan_s)
+        self._tau_held = None
+        self._scan_count = 0
         self.belt_rate = BELT_SPEED
         self._nominal = Fault()
         self.sensors = sensors or Sensors()
@@ -182,7 +188,14 @@ class Twin:
 
     def _step_physics(self) -> None:
         payload = self.part_mass if self.holding else 0.0
-        tau = self._control()
+        if self.scan_s > 0.0:
+            per_scan = max(1, int(round(self.scan_s / DT)))
+            if self._tau_held is None or self._scan_count % per_scan == 0:
+                self._tau_held = self._control()
+            self._scan_count += 1
+            tau = self._tau_held
+        else:
+            tau = self._control()
         qdd = np.linalg.solve(m.mass_matrix(self.q, payload),
                               tau - m.coriolis(self.q, self.qd, payload)
                               - m.gravity(self.q, payload)

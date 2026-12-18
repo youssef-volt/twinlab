@@ -345,6 +345,35 @@ separate question and it is not measured here: it needs the calibrated threshold
 matrix, and the honest thing to say is that the plant now has the gap and the detector has not been
 asked about it.
 
+## What a scan cycle costs, and what the cycle-time number cannot see
+
+The Limits list the PLC scan cycle among the things the plant does not have. A real controller computes
+a torque once per scan and holds it until the next, which is dead time no tuning removes, so
+`Twin(scan_s=...)` freezes the command for the scan period:
+
+```bash
+python3 -c "from twinlab import bench; print(bench.scan_markdown(bench.scan_case()))"
+```
+```
+| controller scan | median cycle | peak tracking error | healthy runs that alarmed |
+| ---: | ---: | ---: | ---: |
+| 0 ms | 2.760 s | 1.20 deg | 0 of 2 |
+| 5 ms | 2.760 s | 1.20 deg | 0 of 2 |
+| 20 ms | 2.760 s | 14.94 deg | 2 of 2 |
+| 50 ms | 2.760 s | 128.98 deg | 2 of 2 |
+```
+
+Two columns tell the story. The median cycle time does not move at all - 2.760 s at every scan period,
+because the cycle is set by the phase durations and not by how well the joints follow them. The peak
+tracking error goes from 1.20 degrees to 14.94 at a 20 ms scan and to 129 at 50 ms, where the loop is
+close to losing the joints outright.
+
+So a cell can run a scan cycle an order of magnitude too slow for its own loop and still report the
+same throughput. That is why the last column matters more than the second: a healthy cell on a 20 ms
+scan alarms every time, on both seeds, because the tracking error the scan creates is exactly what the
+detector reads as a fault. The scan period is not a detail of the control hardware - it is the
+difference between a cell the detector can monitor and one it cannot.
+
 ## What the detector makes of a gap in the gearbox
 
 The tracking-error section says what lost motion costs the motion. Whether the detector catches it is
@@ -382,7 +411,9 @@ the encoder bias needs an independent position reference is the same statement f
   plausible values for a small workcell, not measurements. The twin is not validated against
   hardware.
 * **The plant is deliberately simple.** Two revolute joints, a belt, a vacuum gripper. No part
-  dynamics, no vision, no PLC scan cycle. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
+  dynamics, no vision. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+  section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
+  cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
   degrees plus 0.96 of half the gap from 0.2 degrees to 2, and the detector catches the gap in 1.4 to
   2.2 seconds but names it encoder bias every time, because a gap and a bias leave the same tracking
@@ -440,7 +471,7 @@ the encoder bias needs an independent position reference is the same statement f
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 38 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 40 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable

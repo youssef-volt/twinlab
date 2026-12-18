@@ -244,6 +244,49 @@ def backlash_markdown(rows):
     return "\n".join(lines)
 
 
+def scan_case(scans_s=(0.0, 0.005, 0.02, 0.05), seeds=(11, 12), duration_s=30.0, start_s=10.0,
+              baseline=None):
+    """What a controller that runs on a scan cycle costs, and whether the detector notices.
+
+    The plant has no PLC: the controller runs at the integration step, once a millisecond. A real one
+    computes a torque once per scan and holds it until the next, which is dead time the loop cannot
+    tune out. The Limits list the scan cycle as an absence; this prices it, on the cycle time the
+    integrator cares about and on the tracking error it does not.
+    """
+    if baseline is None:
+        with open(os.path.join(RES, "baseline.json")) as fh:
+            b = json.load(fh)
+        baseline = detect.Baseline(mean=b["mean"], std=b["std"], threshold=b["threshold"],
+                                   persist_frames=b["persist_frames"])
+    rows = []
+    for scan in scans_s:
+        cycles, peaks, alarmed = [], [], 0
+        for seed in seeds:
+            frames = tw.Twin(sensors=tw.Sensors(seed=seed), scan_s=scan).run(duration_s)
+            cyc = [f["cycle_s"] for f in frames if f["cycle_s"]]
+            if cyc:
+                cycles.append(float(np.median(cyc)))
+            peaks.append(float(np.abs(np.array([np.subtract(f["q"], f["q_cmd"])
+                                                for f in frames])).max()))
+            if [a for a in detect.alarm_times(detect.features(frames), baseline) if a >= start_s]:
+                alarmed += 1
+        rows.append({"scan_s": scan, "median_cycle_s": float(np.median(cycles)) if cycles else None,
+                     "peak_track_deg": math.degrees(float(np.median(peaks))),
+                     "runs_alarmed": alarmed, "runs": len(seeds)})
+    return rows
+
+
+def scan_markdown(rows):
+    lines = ["| controller scan | median cycle | peak tracking error | healthy runs that alarmed |",
+             "| ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        lines.append("| %.0f ms | %s | %.2f deg | %d of %d |" % (
+            1000.0 * r["scan_s"],
+            ("%.3f s" % r["median_cycle_s"]) if r["median_cycle_s"] is not None else "-",
+            r["peak_track_deg"], r["runs_alarmed"], r["runs"]))
+    return "\n".join(lines)
+
+
 def backlash_case(backlash_deg=(0.0, 0.5, 1.0, 2.0), seeds=(121, 122, 123, 124),
                   duration_s=30.0, start_s=FAULT_START_S, baseline=None):
     """Does the calibrated detector see lost motion, and what does it call it?

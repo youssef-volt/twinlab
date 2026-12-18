@@ -468,6 +468,22 @@ def test_the_readme_quotes_the_backlash_detection_table():
     assert bench.backlash_case_markdown(bench.backlash_case()).splitlines()[2] in text
 
 
+def test_a_slow_scan_leaves_the_cycle_time_alone_and_wrecks_the_tracking():
+    from twinlab import bench
+    rows = bench.scan_case(scans_s=(0.0, 0.02), seeds=(11,), duration_s=20.0)
+    fast, slow = rows
+    assert abs(fast["median_cycle_s"] - slow["median_cycle_s"]) < 1e-6, rows
+    assert slow["peak_track_deg"] > 5.0 * fast["peak_track_deg"], rows
+    assert slow["runs_alarmed"] == slow["runs"], rows
+
+
+def test_the_readme_quotes_the_scan_table():
+    from twinlab import bench
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "README.md")).read()
+    assert bench.scan_markdown(bench.scan_case()).splitlines()[2] in text
+
+
 def main(argv=None):
     """Run every check, or one slice of them: ``--part 2/4`` runs the second quarter.
 
