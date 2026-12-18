@@ -220,9 +220,9 @@ residual torque  =  d_mass * payload_regressor(q, qd, qdd)  +  d_friction * fric
 The first is the derivative of the joint torque with respect to the part's mass - the gravity and
 inertial torque one extra kilogram of part would add at that configuration and speed - and it is
 what a heavy part pushes. The second is the Coulomb friction term, which is what a bearing fault
-scales. Over a cycle the two are nearly orthogonal, and the condition number of the fit says so: 1.7
-on every case, so the two numbers are measured independently rather than traded off against each
-other. The telemetry carries joint position only, so speed and acceleration are differentiated from
+scales. Over a cycle the two are nearly orthogonal, and the condition number of the fit says so:
+1.70 to 2.00 across the 300 runs, so the two numbers are measured independently rather than traded
+off against each other. The telemetry carries joint position only, so speed and acceleration are differentiated from
 the same encoder stream the dashboard draws, with two 90 ms moving averages to keep 0.2 mrad of
 encoder noise out of the second difference.
 
@@ -254,8 +254,9 @@ Each payload row recovers what the case set: +0.0349 kg against +0.0350 at 1.1x,
 1.15, -0.0064 at 1.5 - because the extra friction makes the joint lag, and the lag changes the
 acceleration the payload regressor is evaluated at; their friction scale comes back at 0.144, 0.239
 and 0.478 against the 0.15, 0.25 and 0.50 that were set. Belt slip, vacuum leak and encoder bias
-leave the current untouched by construction, and the estimate reads what a healthy cell reads,
--0.0002 kg, on all nine of those rows.
+leave the current untouched by construction, and the estimate reads what a healthy cell reads:
+-0.0002 kg on eight of those nine rows and -0.0006 on the ninth, the severe leak, which costs grasps
+and leaves as few as 32 frames to fit where a clean run gives 1824.
 
 Then the question the margin table asked, on the same 250 held-out runs, the six shipped features
 against the same six plus this estimate as a seventh:
@@ -272,7 +273,7 @@ against the same six plus this estimate as a seventh:
 
 Accuracy stays 100% on those runs with the seventh feature in, and every family keeps its calls. The
 pair that was separated by 0.009 opens to 0.88, and the worst call in the matrix goes from 0.0027 to
-0.4177. The other four families give up between 0.002 and 0.021 of margin, which is what adding a
+0.4177. The other four families give up between 0.0015 and 0.021 of margin, which is what adding a
 feature to a cosine match does when the new axis is noise for them.
 
 Two things this does not do. It does not change the shipped detector: the seven-feature column is a
