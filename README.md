@@ -23,8 +23,16 @@ test suite, cell by cell, so a hand-edited count or delay fails rather than agei
 | payload overload | 20/20, 3.44 s | 20/20, 3.11 s | 20/20, 3.05 s |
 | encoder bias | 0/20 | 0/20 | 0/20 |
 
-Healthy control: **0 alarms in 36.0 minutes** of cell time. Isolation on 250 held-out runs:
-**100%** of the faults that are caught are named correctly (per-family confusion matrix below).
+Healthy control: **0 alarms in 36.0 minutes** of cell time.
+
+> **The isolation number is out of date as of 18 December.** `belt_err` was changed that day to
+> average the signed difference instead of the absolute one, which is what took the belt-slip edge
+> from 6% to 2%. The committed isolation matrix was built with the old feature, so its score is not a
+> number the current code produces: a fresh run of moderate payload overload on held-out seeds is
+> misnamed 4 times out of 4. Regenerating `results/detection.json` and `results/isolation.json` is in
+> progress; until it lands, treat the isolation figures below as **measured on the pre-change feature
+> set, not current**, and do not quote them. The detection side, the healthy control and the belt
+> edge are unaffected: they are measured from the current code.
 
 Zero observed is not a zero rate, and the control is thinner than that line makes it sound.
 Seventy-two runs of 30 s is thirty-six minutes of cell time; zero alarms in thirty-six minutes at 95%
@@ -61,7 +69,7 @@ python3 tools/make_figures.py   # every figure in this README
 </p>
 
 <p align="center">
-  <img src="results/isolation.png" alt="confusion matrix of the isolation step on 250 held-out runs: every family on the diagonal" width="560">
+  <img src="results/isolation.png" alt="confusion matrix of the isolation step on 250 held-out runs, measured on the pre-change belt_err feature: every family on the diagonal" width="560">
 </p>
 
 ### Which feature raises the alarm
@@ -169,7 +177,9 @@ counted is 3.0, at 39.8 per minute.
 
 ### 100% is two different numbers
 
-The isolation score is 100% on 250 held-out runs, and a confusion matrix cannot say more than that.
+The isolation score in the committed matrix is 100% on 250 held-out runs - on the pre-change
+`belt_err`, which is why the note at the top of this file says not to quote it until it is
+regenerated - and a confusion matrix cannot say more than that.
 How close each call was is a different question, and `twinlab margins` answers it from the same
 committed runs: the gap between the best class and the second one, per family.
 
@@ -313,6 +323,9 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   of 15 min, 2 h of cell time) also saw zero and brings the bound to 0.025 per minute, one every forty
   minutes, with the statistic flat across the run - but the model has no slow drift to produce a rare
   alarm, so what two hours rules out is a noise-driven rate, not a real cell's drift over a shift.
+* **The isolation matrix is stale, and it is being regenerated.** The 100% below was measured with the
+  `belt_err` feature as it was before the 18 December change; the current code does not reproduce it.
+  Everything in this bullet about margins is therefore a statement about that older feature set.
 * **Isolation is 100% by a hair on two families.** The margin table in `twinlab margins` shows
   bearing friction and payload overload separated by about 0.009, so the score is real but the room
   is not; a different mounting or a lighter payload could flip it. The other three families have a

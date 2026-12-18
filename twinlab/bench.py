@@ -13,7 +13,7 @@ import os
 
 import numpy as np
 
-from . import detect, twin as tw
+from . import detect, isolate, twin as tw
 
 RES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 
@@ -202,6 +202,70 @@ def to_markdown(rep: dict[str, Any]) -> str:
 BELT_TAUS = (0.0, 0.5, 1.0, 3.0)
 #: the slip the belt-edge section puts at the detector's edge, as a belt scale
 COMPLIANCE_SLIP = 0.985
+
+
+#: the noise a different machine's sensors would add, as a multiple of this cell's
+CROSS_CELL_NOISE = 2.0
+
+
+def cross_cell(noise_scale=CROSS_CELL_NOISE, seeds=(111, 112, 113, 114), duration_s=30.0,
+               start_s=FAULT_START_S, baseline=None):
+    """Train the isolator on this cell and score it on a cell whose sensors are noisier.
+
+    The Limits say isolation accuracy is an upper bound because the faults come from the same model
+    the detector uses, and that the confusion matrix is on held-out seeds rather than a different
+    cell. This makes the cell different in the one way that needs no new model: every sensor is
+    ``noise_scale`` times as noisy. One severity per family, four seeds each, so it is a check on the
+    direction and the size of the drop rather than a second confusion matrix.
+    """
+    if baseline is None:
+        with open(os.path.join(RES, "baseline.json")) as fh:
+            b = json.load(fh)
+        baseline = detect.Baseline(mean=b["mean"], std=b["std"], threshold=b["threshold"],
+                                   persist_frames=b["persist_frames"])
+    with open(os.path.join(RES, "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    # the same split the shipped confusion matrix uses: train on the first ten seeds of each family,
+    # so the cross-cell seeds are held out here too
+    by_class: dict[str, list[dict]] = {}
+    for v in vectors:
+        by_class.setdefault(v["family"], []).append(v)
+    train_set = []
+    for members in by_class.values():
+        train_set.extend(sorted(members, key=lambda m: m["seed"])[:10])
+    model = isolate.train(train_set, baseline)
+    rows = []
+    for case in CASES:
+        if case.severity != "moderate":
+            continue
+        hits = 0
+        for seed in seeds:
+            sensors = tw.Sensors(seed=seed,
+                                 encoder_noise_rad=2.0e-4 * noise_scale,
+                                 current_noise_a=0.03 * noise_scale,
+                                 vacuum_noise_kpa=0.4 * noise_scale,
+                                 belt_noise_mps=0.004 * noise_scale)
+            frames = tw.Twin(fault=case.fault(start_s), sensors=sensors).run(duration_s)
+            feats = detect.features(frames)
+            # the same window the shipped vectors use: the two seconds after the fault has settled
+            post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= start_s + 2.0]
+            mean = {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES}
+            called = model.predict(mean)
+            hits += int(called == case.family)
+        rows.append({"family": case.family, "severity": case.severity, "runs": len(seeds),
+                     "correct": hits})
+    total = sum(r["runs"] for r in rows)
+    correct = sum(r["correct"] for r in rows)
+    return {"noise_scale": noise_scale, "rows": rows, "runs": total, "correct": correct,
+            "accuracy": correct / total if total else None}
+
+
+def cross_cell_markdown(rep):
+    out = ["| family | runs | named correctly |", "| --- | ---: | ---: |"]
+    for r in rep["rows"]:
+        out.append("| %s | %d | %d |" % (r["family"], r["runs"], r["correct"]))
+    out.append("| **all** | **%d** | **%d** |" % (rep["runs"], rep["correct"]))
+    return "\n".join(out)
 
 
 def compliance_case(seeds=(21, 22, 23), duration_s=60.0, start_s=10.0, baseline=None):
