@@ -526,5 +526,20 @@ def test_the_readme_states_the_number_of_tests_this_file_runs():
     assert stated is not None, "the reproduce block does not state a count"
     assert int(stated.group(1)) == len(here), (stated.group(1), len(here))
 
+
+def test_the_cross_cell_run_is_the_one_the_readme_quotes():
+    """Same cell scores full marks; 1.5x the sensor noise costs the encoder-bias family."""
+    from twinlab import bench
+    same = bench.cross_cell(noise_scale=1.0)
+    worse = bench.cross_cell(noise_scale=1.5)
+    assert same["correct"] == same["runs"], same
+    assert worse["correct"] < same["correct"], (worse["correct"], same["correct"])
+    bias = next(r for r in worse["rows"] if r["family"] == "encoder bias")
+    assert bias["correct"] == 0, bias
+    text = " ".join(open(os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "README.md")).read().split())
+    assert "What happens on a cell that is not this one" in text
+    assert "1.5x the sensor noise costs a" in text
+
 if __name__ == "__main__":
     main()
