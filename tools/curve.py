@@ -21,24 +21,54 @@ FAULT_START_S = 10.0
 HEALTHY_SEEDS = tuple(range(41, 49))
 CASE_SEEDS = tuple(range(201, 206))
 THRESHOLDS = (2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 8.0)
+#: runs still allowed in this call; None means no limit
+BUDGET: list = [None]
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max-runs", type=int, default=18,
+                    help="run at most this many uncached runs, then stop (0 = no limit)")
+    args = ap.parse_args()
+    BUDGET[0] = None if args.max_runs == 0 else [args.max_runs]
     with open(os.path.join(RES, "baseline.json")) as fh:
         payload = json.load(fh)
     base = detect.Baseline(mean=payload["mean"], std=payload["std"],
                            threshold=payload["threshold"],
                            persist_frames=payload["persist_frames"])
 
-    healthy = [detect.features(tw.Twin(sensors=tw.Sensors(seed=s)).run(DURATION_S))
-               for s in HEALTHY_SEEDS]
+    # features are cached per run: this is 83 runs of 30 s of cell time, which does not fit inside
+    # one call, so the sweep resumes where it stopped
+    cache = os.path.join(RES, "partial")
+    os.makedirs(cache, exist_ok=True)
+    budget = BUDGET[0]
+
+    def cached(key: str, produce):
+        path = os.path.join(cache, "curve__%s.json" % key)
+        if os.path.exists(path):
+            with open(path) as fh:
+                return json.load(fh)
+        if budget is not None and budget[0] <= 0:
+            raise SystemExit("budget spent: run again to continue the sweep")
+        value = produce()
+        if budget is not None:
+            budget[0] -= 1
+        with open(path, "w") as fh:
+            json.dump(value, fh)
+        return value
+
+    healthy = [cached("healthy_%d" % s, lambda s=s: detect.features(
+        tw.Twin(sensors=tw.Sensors(seed=s)).run(DURATION_S))) for s in HEALTHY_SEEDS]
     minutes = len(HEALTHY_SEEDS) * DURATION_S / 60.0
 
     series = []
     for case in bench.CASES:
         for seed in CASE_SEEDS:
-            frames = tw.Twin(fault=case.fault(FAULT_START_S), sensors=tw.Sensors(seed=seed)).run(DURATION_S)
-            series.append((case.family, case.severity, detect.features(frames)))
+            key = "%s_%s_%d" % (case.family.replace(" ", "_"), case.severity, seed)
+            feats = cached(key, lambda case=case, seed=seed: detect.features(
+                tw.Twin(fault=case.fault(FAULT_START_S), sensors=tw.Sensors(seed=seed)).run(DURATION_S)))
+            series.append((case.family, case.severity, feats))
 
     rows = []
     for th in THRESHOLDS:

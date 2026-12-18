@@ -226,9 +226,9 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   bias leaves both the tracking error and the twin residual. It needs an independent position
   reference, which this cell does not have.
 * **Belt slip below about 2% is invisible to this detector.** A sweep of the belt scale on ten seeds
-  the matrix never used (`results/belt_edge.json`, `tools/belt_edge.py`) catches none at 0.5% or 1%,
-  four of ten at 1.5% (median 8.5 s when it does), and all ten at 2% with a median delay of 3.0 s, so
-  the edge sits between 1 and 2%. The repository shipped a 6% edge first, and the reason it was that
+  the matrix never used (`results/belt_edge.json`, `tools/belt_edge.py`) catches none at 0.5%, none
+  at 1%, 4 of 10 at 1.5% (median 8.5 s when it does), 10 of 10 at 2% (median delay 3.0 s) and 10 of
+  10 at 4% (median delay 2.0 s), so the edge sits between 1 and 2%. The repository shipped a 6% edge first, and the reason it was that
   coarse is in the feature: `belt_err` averaged the absolute difference, so 4 mm/s of belt noise
   rectified into a 3.2 mm/s bias that a real slip had to climb over. It now averages the signed
   difference and takes the absolute value afterwards, and its standard-deviation floor came down from

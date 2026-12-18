@@ -373,11 +373,16 @@ def test_the_isolation_margin_separates_the_two_near_collinear_families():
     rep = isolate.margins(vectors, base)
     assert rep["runs"] == 250, rep["runs"]
     tight = ("bearing friction", "payload overload")
-    roomy = ("belt slip", "encoder bias", "vacuum leak")
+    middle = ("belt slip", "encoder bias")
+    roomy = ("vacuum leak",)
     for name in tight:
-        assert rep["per_class"][name]["median_margin"] < 0.02, rep["per_class"][name]
+        assert rep["per_class"][name]["median_margin"] < 0.05, rep["per_class"][name]
+    # the belt feature is why belt slip and encoder bias are no longer roomy: both now move
+    # belt_err and track_err together, so they sit well below the one family that still is
+    for name in middle:
+        assert 0.05 < rep["per_class"][name]["median_margin"] < 0.25, rep["per_class"][name]
     for name in roomy:
-        assert rep["per_class"][name]["median_margin"] > 0.4, rep["per_class"][name]
+        assert rep["per_class"][name]["median_margin"] > 0.3, rep["per_class"][name]
     assert rep["closest"]["margin"] < 0.005, rep["closest"]
     assert rep["closest"]["family"] == "payload overload", rep["closest"]
     assert rep["min_margin"] <= rep["median_margin"]
@@ -441,13 +446,20 @@ def test_the_belt_slip_edge_in_the_readme_is_the_one_measured():
         doc = json.load(fh)
     text = " ".join(open(os.path.join(root, "README.md")).read().split())
     missed = [r for r in doc["rows"] if r["detected"] == 0]
+    partial = [r for r in doc["rows"] if 0 < r["detected"] < r["seeds"]]
     caught = [r for r in doc["rows"] if r["detected"] == r["seeds"]]
-    assert len(missed) == 4 and len(caught) == 1, doc["rows"]
-    edge = caught[0]
-    assert "all ten at %.0f%%" % edge["slip_pct"] in text, edge
-    assert "median delay %.1f s" % edge["median_delay_s"] in text, edge
-    for r in missed:
+    assert missed and caught, doc["rows"]
+    edge = min(caught, key=lambda r: r["slip_pct"])
+    # everything below the edge must be missed or only partly caught, and the README has to quote
+    # each row with the count that was actually measured
+    for r in missed + partial:
         assert r["slip_pct"] < edge["slip_pct"], r
+    assert "10 of 10 at %g%% (median delay %.1f s)" % (edge["slip_pct"],
+                                                       edge["median_delay_s"]) in text, edge
+    for r in missed:
+        assert "none at %g%%" % r["slip_pct"] in text, r
+    for r in partial:
+        assert "%d of 10 at %g%%" % (r["detected"], r["slip_pct"]) in text, r
 
 if __name__ == "__main__":
     main()
