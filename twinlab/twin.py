@@ -65,12 +65,15 @@ class Twin:
     """The cell. Construct it, then call :meth:`run` for a stream of telemetry frames."""
 
     def __init__(self, fault: Fault | None = None, sensors: Sensors | None = None,
-                 belt_tau_s: float = 0.0) -> None:
+                 belt_tau_s: float = 0.0, backlash_rad: float = 0.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
         #: a compliant belt does not look like slip to a detector that reads the pulley.
         self.belt_tau_s = float(belt_tau_s)
+        #: lost motion in the joint, radians of total gap: the joint transmits nothing until the
+        #: command has crossed half the gap, which is what a gearbox or a belt tooth does
+        self.backlash_rad = float(backlash_rad)
         self.belt_rate = BELT_SPEED
         self._nominal = Fault()
         self.sensors = sensors or Sensors()
@@ -167,7 +170,11 @@ class Twin:
         inertia = np.diag(m.mass_matrix(self.q, self.part_mass if self.holding else 0.0))
         kp = inertia * wn ** 2
         kd = 2.0 * 0.9 * np.sqrt(inertia * kp)
-        tau = kp * (self.q_cmd - self.q) + kd * (self.qd_cmd - self.qd) + m.gravity(self.q_cmd)
+        err = self.q_cmd - self.q
+        if self.backlash_rad:
+            half = 0.5 * self.backlash_rad
+            err = np.sign(err) * np.maximum(np.abs(err) - half, 0.0)
+        tau = kp * err + kd * (self.qd_cmd - self.qd) + m.gravity(self.q_cmd)
         return np.clip(tau, -m.TAU_MAX, m.TAU_MAX)
 
     def _step_physics(self) -> None:

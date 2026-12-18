@@ -313,13 +313,47 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   <img src="results/demo_live.png" alt="the live dashboard in its alarm state: the arm drawn in red, currents against the model, and the diagnostic statistic above the threshold" width="900">
 </p>
 
+## What lost motion in the joints costs the tracking error
+
+The cell has no backlash: the joint goes where the torque takes it. A real gearbox, or a belt tooth,
+has a gap, and inside that gap the joint transmits nothing - so the joint sits half a gap behind the
+command in whichever direction it last moved. `Twin(backlash_rad=...)` puts the gap in, as a dead zone
+on the tracking error, and `bench.backlash_sweep` measures what it costs:
+
+```bash
+python3 -c "from twinlab import bench; print(bench.backlash_markdown(bench.backlash_sweep()))"
+```
+```
+| joint backlash | peak tracking error | rms tracking error | peak over half the gap |
+| ---: | ---: | ---: | ---: |
+| 0.0 deg | 1.21 deg | 0.441 deg | 0.00 |
+| 0.2 deg | 1.30 deg | 0.499 deg | 0.95 |
+| 0.5 deg | 1.44 deg | 0.590 deg | 0.95 |
+| 1.0 deg | 1.69 deg | 0.750 deg | 0.96 |
+| 2.0 deg | 2.17 deg | 1.066 deg | 0.96 |
+```
+
+The law is as simple as the model: the peak tracking error is the healthy cell's 1.21 degrees plus
+half the gap, and the last column shows it - 0.95 to 0.96 of half the gap at every size, from a fifth
+of a degree to two. The rms error roughly doubles at two degrees, because the joint spends the whole
+move a gap behind rather than only its peak.
+
+This is the opposite of the encoder bias in the Limits: that one leaves no trace in the tracking error
+at all, because the controller drives the measured joint to the command. Backlash leaves a trace
+because it is real motion that did not happen. Whether the detector turns it into an alarm is a
+separate question and it is not measured here: it needs the calibrated threshold and the isolation
+matrix, and the honest thing to say is that the plant now has the gap and the detector has not been
+asked about it.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
   plausible values for a small workcell, not measurements. The twin is not validated against
   hardware.
-* **The plant is deliberately simple.** Two revolute joints, a belt, a vacuum gripper. No backlash,
-  no part dynamics, no vision, no PLC scan cycle. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
+* **The plant is deliberately simple.** Two revolute joints, a belt, a vacuum gripper. No part
+  dynamics, no vision, no PLC scan cycle. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
+  absence, and the section above prices it: the peak tracking error is the healthy cell's 1.21 degrees
+  plus 0.96 of half the gap, from 0.2 degrees to 2. Its effect on the detector is not measured. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
   rather than an absence, and it is measured in the section above: every column is flat, because the
   belt is already at speed when a run starts and a 1.5% surface-speed error over a part's short
   travel is tenths of a millimetre against a 0.4 mm encoder floor. That is a statement about this
@@ -372,7 +406,8 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 33 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 36 tests, no pytest needed
+python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
 python3 tools/run_matrix.py --merge               # merge only, from the per-family files

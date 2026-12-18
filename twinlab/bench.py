@@ -9,11 +9,13 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 import json
+import math
 import os
 
 import numpy as np
 
 from . import detect, isolate, twin as tw
+from . import twin
 
 RES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 
@@ -206,6 +208,40 @@ COMPLIANCE_SLIP = 0.985
 
 #: the noise a different machine's sensors would add, as a multiple of this cell's
 CROSS_CELL_NOISE = 2.0
+
+
+def backlash_sweep(backlash_deg=(0.0, 0.2, 0.5, 1.0, 2.0), seeds=range(4), duration_s=12.0):
+    """What lost motion in the joints costs the tracking error.
+
+    The cell has no backlash: the joint goes where the torque takes it. A real gearbox or belt tooth
+    has a gap, and inside that gap the joint transmits nothing, so the joint sits half a gap behind
+    the command in whichever direction it last moved. This adds the gap to the plant and measures the
+    peak tracking error, which is the number a designer would feel.
+    """
+    rows = []
+    for b in backlash_deg:
+        peaks, rms = [], []
+        for seed in seeds:
+            fr = twin.Twin(sensors=twin.Sensors(seed=1000 + seed),
+                           backlash_rad=math.radians(b)).run(duration_s)
+            err = np.array([np.subtract(f["q"], f["q_cmd"]) for f in fr])
+            peaks.append(float(np.abs(err).max()))
+            rms.append(float(np.sqrt((err ** 2).mean())))
+        rows.append({"backlash_deg": b, "peak_deg": math.degrees(float(np.median(peaks))),
+                     "rms_deg": math.degrees(float(np.median(rms))),
+                     "peak_over_half_gap": (math.degrees(float(np.median(peaks))) - 0.0) / max(b, 1e-9)})
+    return rows
+
+
+def backlash_markdown(rows):
+    lines = ["| joint backlash | peak tracking error | rms tracking error | peak over half the gap |",
+             "| ---: | ---: | ---: | ---: |"]
+    base = rows[0]["peak_deg"]
+    for r in rows:
+        lines.append("| %.1f deg | %.2f deg | %.3f deg | %.2f |" % (
+            r["backlash_deg"], r["peak_deg"], r["rms_deg"],
+            (r["peak_deg"] - base) / max(0.5 * r["backlash_deg"], 1e-9)))
+    return "\n".join(lines)
 
 
 def cross_cell(noise_scale=CROSS_CELL_NOISE, seeds=(111, 112, 113, 114), duration_s=30.0,

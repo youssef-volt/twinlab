@@ -427,8 +427,44 @@ def test_the_curve_carries_the_bound_and_the_readme_quotes_it():
         measured["false_alarms_per_min"], measured["false_alarm_upper_per_min"]) in text
 
 
-def main():
+def test_backlash_costs_half_the_gap_and_nothing_more():
+    from twinlab import bench
+    rows = bench.backlash_sweep(backlash_deg=(0.0, 1.0), seeds=range(2), duration_s=8.0)
+    assert rows[0]["backlash_deg"] == 0.0
+    rise = rows[1]["peak_deg"] - rows[0]["peak_deg"]
+    # the joint sits half a gap behind, so the peak rises by half the gap, within a tenth of it
+    assert abs(rise - 0.5) < 0.1, (rise, rows)
+
+
+def test_backlash_never_makes_the_joint_lead_the_command():
+    from twinlab import twin
+    fr = twin.Twin(sensors=twin.Sensors(seed=7), backlash_rad=math.radians(2.0)).run(8.0)
+    # a dead zone can only make the joint lag: the error keeps the sign of the command it lags
+    err = np.array([np.subtract(f["q"], f["q_cmd"]) for f in fr])
+    assert np.abs(err).max() < math.radians(4.0), np.degrees(np.abs(err).max())
+
+
+def test_the_readme_quotes_the_backlash_table():
+    from twinlab import bench
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "README.md")).read()
+    assert bench.backlash_markdown(bench.backlash_sweep()).splitlines()[2] in text
+
+
+def main(argv=None):
+    """Run every check, or one slice of them: ``--part 2/4`` runs the second quarter.
+
+    The suite takes about a minute and a half, which is longer than one command window on the machine
+    that runs it. The slices come from the same sorted list every run, so running all of them runs
+    every check exactly once.
+    """
+    argv = sys.argv[1:] if argv is None else argv
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    if "--part" in argv:
+        k, n = (int(x) for x in argv[argv.index("--part") + 1].split("/"))
+        if not 1 <= k <= n:
+            raise SystemExit("--part takes k/n with 1 <= k <= n")
+        tests = tests[k - 1::n]
     for t in tests:
         t()
         print("ok  %s" % t.__name__)
