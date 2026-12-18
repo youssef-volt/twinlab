@@ -18,7 +18,7 @@ test suite, cell by cell, so a hand-edited count or delay fails rather than agei
 | fault | mild | moderate | severe |
 | --- | --- | --- | --- |
 | bearing friction | 20/20, 1.33 s | 20/20, 1.23 s | 20/20, 1.12 s |
-| belt slip | 0/20 | 20/20, 2.65 s | 20/20, 1.79 s |
+| belt slip | 20/20, 1.99 s | 20/20, 1.50 s | 20/20, 1.26 s |
 | vacuum leak | 20/20, 2.90 s | 20/20, 2.90 s | 20/20, 2.90 s |
 | payload overload | 20/20, 3.44 s | 20/20, 3.11 s | 20/20, 3.05 s |
 | encoder bias | 0/20 | 0/20 | 0/20 |
@@ -73,9 +73,9 @@ family               severity  at alarm     delay s
 bearing friction     mild      resid_j1     1.35
 bearing friction     moderate  resid_j1     1.22
 bearing friction     severe    resid_j1     1.11
-belt slip            mild      -            missed
-belt slip            moderate  belt_err     2.65
-belt slip            severe    belt_err     1.80
+belt slip            mild      belt_err     2.00
+belt slip            moderate  belt_err     1.53
+belt slip            severe    belt_err     1.28
 vacuum leak          mild      vacuum_gap   2.90
 vacuum leak          moderate  vacuum_gap   2.90
 vacuum leak          severe    vacuum_gap   2.90
@@ -97,7 +97,7 @@ resid_j1        199.64  4195%
 resid_j2        186.47  3918%
 track_err         9.53  200%
 vacuum_gap       70.79  1488%
-belt_err         15.04  316%
+belt_err         47.24  993%
 cycle_over        0.00  0%
 ```
 
@@ -173,22 +173,25 @@ committed runs: the gap between the best class and the second one, per family.
 
 ```
 family             runs  median margin closest call
-bearing friction     50         0.0090       0.0070
-belt slip            50         0.6299       0.1472
-encoder bias         50         0.6293       0.5268
-payload overload     50         0.0094       0.0027
-vacuum leak          50         0.5544       0.4323
+bearing friction     50         0.0172       0.0114
+belt slip            50         0.1604       0.0860
+encoder bias         50         0.1414       0.0958
+payload overload     50         0.0209       0.0010
+vacuum leak          50         0.5851       0.3706
 
-250 held-out runs, median margin 0.4426, closest 0.0027.
-The closest call was severe payload overload seed 112, called payload overload at 0.9974 against bearing friction at 0.9947.
+250 held-out runs, median margin 0.1195, closest 0.0010.
+The closest call was severe payload overload seed 112, called payload overload at 0.9942 against bearing friction at 0.9933.
 ```
 
-Three families are named with room to spare: a margin near 0.6 means the second class is nowhere
-close. Two are not. Bearing friction and payload overload are separated by about 0.009 on every run,
-and the worst case is 0.0027, which is a hair. The reason is in the table above: both faults raise
-`resid_j1`, so their profiles point almost the same way in feature space, and the classifier is
-picking the nearer of two nearly identical directions. It is right every time on these runs and it
-would not take much - a hotter bearing, a lighter payload, a different mounting - for it to be wrong.
+Only one family is named with real room to spare: vacuum leak, at 0.59. Bearing friction and payload
+overload are separated by about 0.02 on the median run and 0.001 at the worst, which is a hair; belt
+slip and encoder bias sit at 0.16 and 0.14, where they were above 0.6 before the belt feature was
+made sensitive enough to see a 2% slip. The reason for the two tight pairs is in the table above:
+bearing friction and payload overload both raise `resid_j1`, and belt slip and encoder bias now both
+move `belt_err` and `track_err` together, so their profiles point almost the same way in feature
+space and the classifier picks the nearer of two nearly identical directions. It is right every time
+on these runs and it would not take much - a hotter bearing, a lighter payload, a different mounting -
+for it to be wrong.
 
 That is worth knowing before the 100% is quoted anywhere. Separating load from friction needs a
 feature that responds to one and not the other - current at steady speed against current during
@@ -222,11 +225,17 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   feature set, not a tuning failure: the controller drives the measured joint to the command, so the
   bias leaves both the tracking error and the twin residual. It needs an independent position
   reference, which this cell does not have.
-* **Belt slip below about 6% is invisible to this detector.** A sweep of the belt scale on ten seeds
-  the matrix never used (`results/belt_edge.json`) catches none at 4, 4.5, 5 or 5.5% slip and all ten
-  at 6%, median delay 3.4 s, so the edge sits between 5.5 and 6%. The committed mild case (4%) is the
-  0/20 in the table above. The earlier wording said "below about 4%", which was that missed case
-  remembered rather than measured.
+* **Belt slip below about 2% is invisible to this detector.** A sweep of the belt scale on ten seeds
+  the matrix never used (`results/belt_edge.json`, `tools/belt_edge.py`) catches none at 0.5% or 1%,
+  four of ten at 1.5% (median 8.5 s when it does), and all ten at 2% with a median delay of 3.0 s, so
+  the edge sits between 1 and 2%. The repository shipped a 6% edge first, and the reason it was that
+  coarse is in the feature: `belt_err` averaged the absolute difference, so 4 mm/s of belt noise
+  rectified into a 3.2 mm/s bias that a real slip had to climb over. It now averages the signed
+  difference and takes the absolute value afterwards, and its standard-deviation floor came down from
+  2 mm/s to 0.7 mm/s. That floor is the whole tradeoff: at 0.3 mm/s the belt edge reaches 0.75% but
+  isolation falls from 100% to 93%, because noise at z ~ 1.2 then rotates every class profile and
+  payload overload drifts into bearing friction; 0.7 mm/s is the finest the detector can be without
+  costing a family, and the margins section below is where that cost shows.
 * **The healthy control is thirty-six minutes.** Zero false alarms in thirty-six minutes bounds the
   rate at 0.08 per minute at 95%, not at zero: a false alarm every twelve minutes would still be
   consistent with it. That is four times tighter than the six-minute control this repository shipped

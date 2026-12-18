@@ -315,8 +315,10 @@
         this._vac.push(Math.max(0.0, f.vacuum_kpa - VACUUM_ON_KPA));
       }
       if (f.cycle_s !== null) this._cycle = f.cycle_s;
+      // signed: the belt offset is stationary, so the noise averages out before the absolute
+      // value is taken (rectifying first turns 4 mm/s of noise into a 3.2 mm/s bias)
       this._raw.push([f.resid_lp[0], f.resid_lp[1], Math.sqrt(this._trk),
-                      Math.abs(f.belt_mps - f.belt_cmd)]);
+                      f.belt_mps - f.belt_cmd]);
       if (this._raw.length > Math.floor(WINDOW_S * SENSOR_HZ)) this._raw.shift();
       if (this._vac.length > Math.floor(WINDOW_S * SENSOR_HZ)) this._vac.shift();
       const m = [0, 0, 0, 0];
@@ -325,7 +327,7 @@
       const over = (this.cycleBaseline === null || this._cycle <= 0.0) ? 0.0
         : Math.max(0.0, this._cycle - this.cycleBaseline);
       return {resid_j1: m[0] / n, resid_j2: m[1] / n, track_err: m[2] / n,
-              belt_err: m[3] / n,
+              belt_err: Math.abs(m[3] / n),
               vacuum_gap: this._vac.length ? Math.max.apply(null, this._vac) : 0.0,
               cycle_over: over};
     }

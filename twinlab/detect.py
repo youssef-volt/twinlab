@@ -32,7 +32,7 @@ FEATURES: tuple[str, ...] = ("resid_j1", "resid_j2", "track_err", "vacuum_gap", 
 #: smallest standard deviation each feature may have, in its own units
 STD_FLOOR: dict[str, float] = {
     "resid_j1": 2.0e-3, "resid_j2": 2.0e-3, "track_err": 5.0e-4,
-    "vacuum_gap": 0.5, "belt_err": 2.0e-3, "cycle_over": 2.0e-2,
+    "vacuum_gap": 0.5, "belt_err": 7.0e-4, "cycle_over": 2.0e-2,
 }
 
 #: how long the windowed z must stay above the threshold before the detector fires, s
@@ -79,9 +79,13 @@ class FeatureExtractor:
             "resid_j1": float(frame["resid_lp"][0]),
             "resid_j2": float(frame["resid_lp"][1]),
             "track_err": float(np.sqrt(self._trk)),
-            "belt_err": abs(float(frame["belt_mps"]) - float(frame["belt_cmd"])),
+            # signed: the belt offset is stationary, so the noise has to average out before the
+            # absolute value is taken. Rectifying first turns the sensor noise into a bias of
+            # E|N(0, 4 mm/s)| = 3.2 mm/s that a real slip then has to climb over.
+            "belt_err": float(frame["belt_mps"]) - float(frame["belt_cmd"]),
         })
         out = {name: float(np.mean([r[name] for r in self._raw])) for name in self._raw[0]}
+        out["belt_err"] = abs(out["belt_err"])
         out["vacuum_gap"] = max(self._vac) if self._vac else 0.0
         out["cycle_over"] = (0.0 if self.cycle_baseline is None or self._cycle <= 0.0
                              else max(0.0, self._cycle - self.cycle_baseline))

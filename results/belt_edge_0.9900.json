@@ -1,0 +1,7 @@
+{
+ "belt_scale": 0.99,
+ "slip_pct": 1.0,
+ "seeds": 10,
+ "detected": 0,
+ "median_delay_s": null
+}

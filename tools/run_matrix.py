@@ -52,15 +52,32 @@ def as_baseline(payload: dict) -> detect.Baseline:
                            persist_frames=payload["persist_frames"])
 
 
-def healthy_curve(base: detect.Baseline) -> dict:
+def healthy_curve(base: detect.Baseline, max_runs: int | None = None) -> dict:
     path = os.path.join(RES, "healthy.json")
     if os.path.exists(path):
         with open(path) as fh:
             return json.load(fh)
     minutes = len(HEALTHY_SEEDS) * DURATION_S / 60.0
-    # one pass over the healthy seeds, then every threshold is scored on the same features
-    runs = [detect.features(tw.Twin(sensors=tw.Sensors(seed=s)).run(DURATION_S))
-            for s in HEALTHY_SEEDS]
+    # one pass over the healthy seeds, then every threshold is scored on the same features.
+    # Each run is cached, so a control that outlasts one call can resume.
+    os.makedirs(PARTIAL, exist_ok=True)
+    todo = [s for s in HEALTHY_SEEDS
+            if not os.path.exists(os.path.join(PARTIAL, "healthy__%d.json" % s))]
+    if max_runs is not None:
+        todo = todo[:max_runs]
+    for seed in todo:
+        feats = detect.features(tw.Twin(sensors=tw.Sensors(seed=seed)).run(DURATION_S))
+        with open(os.path.join(PARTIAL, "healthy__%d.json" % seed), "w") as fh:
+            json.dump(feats, fh)
+    if any(not os.path.exists(os.path.join(PARTIAL, "healthy__%d.json" % s))
+           for s in HEALTHY_SEEDS):
+        raise SystemExit("healthy control not finished: %d runs still missing"
+                         % sum(not os.path.exists(os.path.join(PARTIAL, "healthy__%d.json" % s))
+                               for s in HEALTHY_SEEDS))
+    runs = []
+    for seed in HEALTHY_SEEDS:
+        with open(os.path.join(PARTIAL, "healthy__%d.json" % seed)) as fh:
+            runs.append(json.load(fh))
     rows = []
     for th in THRESHOLDS:
         probe = detect.Baseline(mean=base.mean, std=base.std, threshold=th,
@@ -74,7 +91,36 @@ def healthy_curve(base: detect.Baseline) -> dict:
     return payload
 
 
-def family_cases(family: str, base: detect.Baseline) -> dict:
+PARTIAL = os.path.join(RES, "partial")
+
+
+def _seed_path(family: str, severity: str, seed: int) -> str:
+    return os.path.join(PARTIAL, "%s__%s__%d.json"
+                        % (family.replace(" ", "_"), severity, seed))
+
+
+def run_one(base: detect.Baseline, family: str, severity: str, seed: int) -> dict:
+    """One seed of one case, cached so a matrix that outlasts one call can resume."""
+    path = _seed_path(family, severity, seed)
+    if os.path.exists(path):
+        with open(path) as fh:
+            return json.load(fh)
+    case = next(c for c in bench.CASES if c.family == family and c.severity == severity)
+    frames = tw.Twin(fault=case.fault(FAULT_START_S),
+                     sensors=tw.Sensors(seed=seed)).run(DURATION_S)
+    feats = detect.features(frames)
+    post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= FAULT_START_S + 2.0]
+    row = {"seed": seed,
+           "delay": detect.detect_delay(feats, base, FAULT_START_S),
+           "mean": {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES},
+           "max_z": {n: float(max(base.z(n, f[n]) for f in post)) for n in detect.FEATURES}}
+    os.makedirs(PARTIAL, exist_ok=True)
+    with open(path, "w") as fh:
+        json.dump(row, fh, indent=1)
+    return row
+
+
+def family_cases(family: str, base: detect.Baseline, max_seeds: int | None = None) -> dict:
     path = os.path.join(RES, "cases_%s.json" % family.replace(" ", "_"))
     if os.path.exists(path):
         with open(path) as fh:
@@ -83,17 +129,18 @@ def family_cases(family: str, base: detect.Baseline) -> dict:
     out = []
     for case in cases:
         delays, vectors = [], []
-        for seed in CASE_SEEDS:
-            frames = tw.Twin(fault=case.fault(FAULT_START_S),
-                             sensors=tw.Sensors(seed=seed)).run(DURATION_S)
-            feats = detect.features(frames)
-            delays.append(detect.detect_delay(feats, base, FAULT_START_S))
-            post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= FAULT_START_S + 2.0]
-            vectors.append({"seed": seed,
-                            "mean": {n: float(np.mean([f[n] for f in post]))
-                                     for n in detect.FEATURES},
-                            "max_z": {n: float(max(base.z(n, f[n]) for f in post))
-                                      for n in detect.FEATURES}})
+        missing = [s for s in CASE_SEEDS
+                   if not os.path.exists(_seed_path(family, case.severity, s))]
+        todo = missing if max_seeds is None else missing[:max_seeds]
+        for seed in todo:
+            run_one(base, family, case.severity, seed)
+        rows = [run_one(base, family, case.severity, s) for s in CASE_SEEDS]
+        for row in rows:
+            delays.append(row["delay"])
+            vectors.append({"seed": row["seed"], "mean": row["mean"], "max_z": row["max_z"]})
+        if any(d is None for d in delays) and missing and max_seeds is not None:
+            raise SystemExit("family %s not finished: %d seeds still missing"
+                             % (family, len(missing) - len(todo)))
         caught = [d for d in delays if d is not None]
         out.append({"family": case.family, "severity": case.severity,
                     "params": case.params, "seeds": len(delays), "detected": len(caught),
@@ -140,6 +187,10 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--merge", action="store_true")
     p.add_argument("--family", default=None, help="run one family and stop")
+    p.add_argument("--max-seeds", type=int, default=None,
+                   help="run at most this many missing seeds per case, then stop")
+    p.add_argument("--max-runs", type=int, default=None,
+                   help="run at most this many missing healthy runs, then stop")
     args = p.parse_args()
     base = baseline()
     if args.merge:
@@ -148,10 +199,10 @@ def main() -> None:
         print("merged %d cases, %d feature vectors" % (len(out["cases"]), len(out["vectors"])))
         return
     if args.family:
-        payload = family_cases(args.family, as_baseline(base))
+        payload = family_cases(args.family, as_baseline(base), args.max_seeds)
         print("family %s: %d cases done" % (args.family, len(payload["cases"])))
         return
-    healthy = healthy_curve(as_baseline(base))
+    healthy = healthy_curve(as_baseline(base), args.max_runs)
     print("healthy curve done")
     out = merge(base, healthy)
     print("merged %d cases" % len(out["cases"]))

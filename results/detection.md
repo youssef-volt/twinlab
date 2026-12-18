@@ -3,9 +3,9 @@
 | bearing friction | mild | 20/20 | 1.33 s |
 | bearing friction | moderate | 20/20 | 1.23 s |
 | bearing friction | severe | 20/20 | 1.12 s |
-| belt slip | mild | 0/20 | - |
-| belt slip | moderate | 20/20 | 2.65 s |
-| belt slip | severe | 20/20 | 1.79 s |
+| belt slip | mild | 20/20 | 1.99 s |
+| belt slip | moderate | 20/20 | 1.50 s |
+| belt slip | severe | 20/20 | 1.26 s |
 | vacuum leak | mild | 20/20 | 2.90 s |
 | vacuum leak | moderate | 20/20 | 2.90 s |
 | vacuum leak | severe | 20/20 | 2.90 s |
