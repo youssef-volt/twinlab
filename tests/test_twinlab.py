@@ -461,5 +461,44 @@ def test_the_belt_slip_edge_in_the_readme_is_the_one_measured():
     for r in partial:
         assert "%d of 10 at %g%%" % (r["detected"], r["slip_pct"]) in text, r
 
+
+def test_the_long_healthy_control_is_the_one_the_readme_quotes():
+    """Two hours of cell time, zero alarms, and the bound the README prints for it."""
+    import json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "healthy_long.json")) as fh:
+        long = json.load(fh)
+    assert long["runs"], long
+    assert abs(long["minutes"] - sum(r["duration_s"] for r in long["runs"].values()) / 60.0) < 1e-9
+    assert long["alarms"] == sum(r["alarms"] for r in long["runs"].values())
+    bound = detect.false_alarm_upper(long["alarms"], long["minutes"])
+    assert abs(long["upper_95_per_min"] - bound) < 1e-12, (long["upper_95_per_min"], bound)
+    assert long["minutes"] >= 120.0, long["minutes"]
+    # the long control has to be a tighter bound than the shipped one, or it buys nothing
+    with open(os.path.join(root, "results", "healthy.json")) as fh:
+        shipped = json.load(fh)
+    with open(os.path.join(root, "results", "baseline.json")) as fh:
+        threshold = json.load(fh)["threshold"]
+    rows = sorted(shipped["rows"], key=lambda r: r["threshold"])
+    row = next((r for r in rows if r["threshold"] >= threshold), rows[-1])
+    assert bound < detect.false_alarm_upper(row["alarms"], shipped["minutes"])
+    text = " ".join(open(os.path.join(root, "README.md")).read().split())
+    quoted = "%.4f per minute (one every %.1f minutes)" % (bound, 1.0 / bound)
+    assert quoted in text, quoted
+    assert "| 2 h, long control | 8 x 15 min | 0 |" in text
+
+
+def test_the_long_healthy_run_is_stationary_and_stays_under_the_threshold():
+    """The 2 h run is only worth its length if the healthy statistic is not climbing towards alarm."""
+    import json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "healthy_long.json")) as fh:
+        long = json.load(fh)
+    drift = long["drift"]
+    peaks = drift["quarter_max"]
+    assert len(peaks) == 4
+    assert max(peaks) < drift["threshold"] * 0.75, (peaks, drift["threshold"])
+    assert peaks[-1] <= peaks[0] * 1.05, peaks
+
 if __name__ == "__main__":
     main()

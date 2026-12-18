@@ -41,14 +41,16 @@ That bound is far more permissive than any detection delay in the table above, s
 out a detector that fires constantly; it does not establish that a false alarm is rarer than a real
 one. `python3 -m twinlab control` prints the bound, and `detect.false_alarm_upper` is where the
 statistic lives: for zero events it is -ln(1 - confidence) / minutes, and for a positive count it uses
-the Wilson-Hilferty approximation to the chi-square quantile. Twenty-four minutes is what a minute of
-CPU buys; a control long enough to settle rare false alarms would need hours of healthy cell time,
-which is the honest reason this one does not.
+the Wilson-Hilferty approximation to the chi-square quantile. Twenty-four minutes of cell time is what
+a minute of CPU buys at this step size, and a control that settles a rarer alarm needs hours: the
+long control below runs two hours of the same cell and brings the bound to one every forty minutes,
+still without seeing an alarm.
 
 ```bash
 python3 -m twinlab bench        # the matrix above, ~4 min, writes results/detection.json
 python3 -m twinlab attribute    # which feature raises each alarm
 python3 -m twinlab control      # what the healthy control rules out
+python3 tools/healthy_hours.py  # the long healthy control, about a minute per 15 min run
 python3 -m twinlab margins      # how close each isolation call was
 python3 tools/curve.py          # the threshold sweep, writes results/curve.json
 python3 tools/make_figures.py   # every figure in this README
@@ -198,6 +200,38 @@ feature that responds to one and not the other - current at steady speed against
 acceleration is the obvious candidate - and this cell does not compute one. The margin table is how
 you would know whether adding it worked.
 
+### Hours, not minutes, of healthy cell time
+
+The healthy control is 72 runs of 30 s - thirty-six minutes of cell time - and zero alarms in it
+bounds the false-alarm rate at 0.08 per minute, one every twelve minutes. That is a statement about a
+noisy detector, not a rare one. The bound only tightens by running the cell for longer, so
+`tools/healthy_hours.py` runs the same cell at fifteen minutes per run with the calibration left
+exactly as it shipped:
+
+```bash
+python3 tools/healthy_hours.py --seeds 21 22 23 24 25 26 27 28
+```
+```
+8 runs of 900 s: 120 minutes (2.0 h) of healthy cell time, 0 alarms, 0.0000 per minute, 95% upper bound 0.0250 per minute (one every 40.1 minutes)
+```
+
+| healthy cell time | runs | alarms | 95% upper bound |
+| --- | --- | --- | --- |
+| 36 min, shipped control | 72 x 30 s | 0 | 0.08 per minute, one every 12 min |
+| 2 h, long control | 8 x 15 min | 0 | 0.025 per minute, one every 40 min |
+
+Two hours of quiet is worth more than the count, and `--drift-seed 21` says why it is worth more: the
+sustained statistic averaged 1.63, 1.68, 1.73 and 1.72 over the four quarters of that run, and its
+peak in each quarter was 3.19, 3.18, 3.17 and 3.17 against a threshold of 4.76. So the healthy cell
+sits at about two thirds of the alarm level and does not climb towards it: the margin is a property of
+the cell, not of a lucky half-minute.
+
+What that does not buy is the last Limits entry. The model has no slow drift in it to find - no
+thermal state, no belt wear, constant friction - so two hours of it are two hours of the same
+stationary noise, and what the long control tightens is the noise-driven false-alarm rate. A real
+cell's drift over hours is still unmodelled, and that is the part thirty-six minutes never could have
+settled.
+
 ## Demo
 
 `demo/index.html` is one self-contained file, no server and no network calls: it runs the twin live
@@ -236,10 +270,13 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   isolation falls from 100% to 93%, because noise at z ~ 1.2 then rotates every class profile and
   payload overload drifts into bearing friction; 0.7 mm/s is the finest the detector can be without
   costing a family, and the margins section below is where that cost shows.
-* **The healthy control is thirty-six minutes.** Zero false alarms in thirty-six minutes bounds the
-  rate at 0.08 per minute at 95%, not at zero: a false alarm every twelve minutes would still be
-  consistent with it. That is four times tighter than the six-minute control this repository shipped
-  first, and it still does not settle rare false alarms, which needs hours of healthy cell time.
+* **The healthy control is thirty-six minutes, and two hours is still not a zero.** Zero false
+  alarms in thirty-six minutes bounds the rate at 0.08 per minute at 95%, not at zero: a false alarm
+  every twelve minutes would still be consistent with it. That is four times tighter than the
+  six-minute control this repository shipped first. The long control (`tools/healthy_hours.py`, 8 runs
+  of 15 min, 2 h of cell time) also saw zero and brings the bound to 0.025 per minute, one every forty
+  minutes, with the statistic flat across the run - but the model has no slow drift to produce a rare
+  alarm, so what two hours rules out is a noise-driven rate, not a real cell's drift over a shift.
 * **Isolation is 100% by a hair on two families.** The margin table in `twinlab margins` shows
   bearing friction and payload overload separated by about 0.009, so the score is real but the room
   is not; a different mounting or a lighter payload could flip it. The other three families have a

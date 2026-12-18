@@ -1,0 +1,78 @@
+{
+ "duration_s": 900.0,
+ "seeds": [
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28
+ ],
+ "runs": {
+  "21": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  },
+  "22": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  },
+  "23": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  },
+  "24": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  },
+  "25": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  },
+  "26": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  },
+  "27": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  },
+  "28": {
+   "duration_s": 900.0,
+   "alarms": 0,
+   "times_s": []
+  }
+ },
+ "minutes": 120.0,
+ "hours": 2.0,
+ "alarms": 0,
+ "measured_per_min": 0.0,
+ "upper_95_per_min": 0.024964435612949917,
+ "upper_95_period_min": 40.0569840834401,
+ "threshold": 4.7592777251147815,
+ "drift": {
+  "seed": 21,
+  "quarter_mean": [
+   1.6329015716494841,
+   1.6834660759135192,
+   1.7307623237580754,
+   1.7247609847821024
+  ],
+  "quarter_max": [
+   3.1856487170738683,
+   3.184752012255168,
+   3.169944956137597,
+   3.1710994929238443
+  ],
+  "threshold": 4.7592777251147815
+ }
+}
