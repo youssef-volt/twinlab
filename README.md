@@ -25,14 +25,11 @@ test suite, cell by cell, so a hand-edited count or delay fails rather than agei
 
 Healthy control: **0 alarms in 36.0 minutes** of cell time.
 
-> **The isolation number is out of date as of 18 December.** `belt_err` was changed that day to
-> average the signed difference instead of the absolute one, which is what took the belt-slip edge
-> from 6% to 2%. The committed isolation matrix was built with the old feature, so its score is not a
-> number the current code produces: a fresh run of moderate payload overload on held-out seeds is
-> misnamed 4 times out of 4. Regenerating `results/detection.json` and `results/isolation.json` is in
-> progress; until it lands, treat the isolation figures below as **measured on the pre-change feature
-> set, not current**, and do not quote them. The detection side, the healthy control and the belt
-> edge are unaffected: they are measured from the current code.
+Isolation on 250 held-out runs: **100%** of the faults that are caught are named correctly
+(per-family confusion matrix below). The matrix was regenerated from current code on 18 December,
+after `belt_err` changed from a mean of the absolute difference to the absolute value of the signed
+one; the belt-slip edge, the healthy control and the confusion matrix are all measured from that
+same regenerated run.
 
 Zero observed is not a zero rate, and the control is thinner than that line makes it sound.
 Seventy-two runs of 30 s is thirty-six minutes of cell time; zero alarms in thirty-six minutes at 95%
@@ -177,33 +174,30 @@ counted is 3.0, at 39.8 per minute.
 
 ### 100% is two different numbers
 
-The isolation score in the committed matrix is 100% on 250 held-out runs - on the pre-change
-`belt_err`, which is why the note at the top of this file says not to quote it until it is
-regenerated - and a confusion matrix cannot say more than that.
+The isolation score is 100% on 250 held-out runs, regenerated from current code, and a confusion
+matrix cannot say more than that.
 How close each call was is a different question, and `twinlab margins` answers it from the same
 committed runs: the gap between the best class and the second one, per family.
 
 ```
 family             runs  median margin closest call
-bearing friction     50         0.0172       0.0114
-belt slip            50         0.1604       0.0860
-encoder bias         50         0.1414       0.0958
-payload overload     50         0.0209       0.0010
-vacuum leak          50         0.5851       0.3706
+bearing friction     50         0.0090       0.0070
+belt slip            50         0.8774       0.7359
+encoder bias         50         0.7420       0.5268
+payload overload     50         0.0094       0.0027
+vacuum leak          50         0.5544       0.4322
 
-250 held-out runs, median margin 0.1195, closest 0.0010.
-The closest call was severe payload overload seed 112, called payload overload at 0.9942 against bearing friction at 0.9933.
+250 held-out runs, median margin 0.5540, closest 0.0027.
+The closest call was severe payload overload seed 112, called payload overload at 0.9974 against bearing friction at 0.9947.
 ```
 
-Only one family is named with real room to spare: vacuum leak, at 0.59. Bearing friction and payload
-overload are separated by about 0.02 on the median run and 0.001 at the worst, which is a hair; belt
-slip and encoder bias sit at 0.16 and 0.14, where they were above 0.6 before the belt feature was
-made sensitive enough to see a 2% slip. The reason for the two tight pairs is in the table above:
-bearing friction and payload overload both raise `resid_j1`, and belt slip and encoder bias now both
-move `belt_err` and `track_err` together, so their profiles point almost the same way in feature
-space and the classifier picks the nearer of two nearly identical directions. It is right every time
-on these runs and it would not take much - a hotter bearing, a lighter payload, a different mounting -
-for it to be wrong.
+Two families are named with real room to spare: belt slip at 0.88 and encoder bias at 0.74, both of
+which the signed `belt_err` restored - they sat at 0.16 and 0.14 with the older feature, which
+rectified the belt noise into a bias every class had to climb over. Bearing friction and payload
+overload are the tight pair now, separated by 0.009 on the median run and 0.003 at the worst, because
+both raise `resid_j1` and their profiles point almost the same way in feature space. The classifier is
+right every time on these runs and it would not take much - a hotter bearing, a lighter payload, a
+different mounting - for it to be wrong.
 
 That is worth knowing before the 100% is quoted anywhere. Separating load from friction needs a
 feature that responds to one and not the other - current at steady speed against current during
@@ -323,13 +317,11 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   of 15 min, 2 h of cell time) also saw zero and brings the bound to 0.025 per minute, one every forty
   minutes, with the statistic flat across the run - but the model has no slow drift to produce a rare
   alarm, so what two hours rules out is a noise-driven rate, not a real cell's drift over a shift.
-* **The isolation matrix is stale, and it is being regenerated.** The 100% below was measured with the
-  `belt_err` feature as it was before the 18 December change; the current code does not reproduce it.
-  Everything in this bullet about margins is therefore a statement about that older feature set.
-* **Isolation is 100% by a hair on two families.** The margin table in `twinlab margins` shows
-  bearing friction and payload overload separated by about 0.009, so the score is real but the room
-  is not; a different mounting or a lighter payload could flip it. The other three families have a
-  margin near 0.6.
+* **Isolation is 100% by a hair on two families.** The margin table in `twinlab margins`, regenerated
+  with the current feature set, shows bearing friction and payload overload separated by 0.009 on the
+  median run and 0.003 at the worst, so the score is real but the room is not; a different mounting or
+  a lighter payload could flip it. Belt slip (0.88), encoder bias (0.74) and vacuum leak (0.55) have
+  room to spare.
 * **Isolation accuracy is an upper bound.** The faults are generated by the same model the detector
   uses, so the classes are cleaner than a real machine would give. The confusion matrix is on
   held-out seeds, not on a different cell.

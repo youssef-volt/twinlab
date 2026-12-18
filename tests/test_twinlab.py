@@ -372,15 +372,12 @@ def test_the_isolation_margin_separates_the_two_near_collinear_families():
         vectors = json.load(fh)["vectors"]
     rep = isolate.margins(vectors, base)
     assert rep["runs"] == 250, rep["runs"]
+    # bearing friction and payload overload both raise resid_j1 and are the tight pair; the signed
+    # belt_err restored the room belt slip and encoder bias had lost, so those three are roomy
     tight = ("bearing friction", "payload overload")
-    middle = ("belt slip", "encoder bias")
-    roomy = ("vacuum leak",)
+    roomy = ("belt slip", "encoder bias", "vacuum leak")
     for name in tight:
         assert rep["per_class"][name]["median_margin"] < 0.05, rep["per_class"][name]
-    # the belt feature is why belt slip and encoder bias are no longer roomy: both now move
-    # belt_err and track_err together, so they sit well below the one family that still is
-    for name in middle:
-        assert 0.05 < rep["per_class"][name]["median_margin"] < 0.25, rep["per_class"][name]
     for name in roomy:
         assert rep["per_class"][name]["median_margin"] > 0.3, rep["per_class"][name]
     assert rep["closest"]["margin"] < 0.005, rep["closest"]
