@@ -244,6 +244,64 @@ def backlash_markdown(rows):
     return "\n".join(lines)
 
 
+def backlash_case(backlash_deg=(0.0, 0.5, 1.0, 2.0), seeds=(121, 122, 123, 124),
+                  duration_s=30.0, start_s=FAULT_START_S, baseline=None):
+    """Does the calibrated detector see lost motion, and what does it call it?
+
+    The section on backlash prices what the gap costs the tracking error. Whether the detector fires
+    on it is a different question and needs the shipped baseline and the shipped classifier rather
+    than a fresh calibration: the cell is healthy apart from the gap, so a detector that fires is
+    reporting a real change in the cell, and one that does not is blind to a mechanical fault that
+    leaves a tracking error behind.
+    """
+    if baseline is None:
+        with open(os.path.join(RES, "baseline.json")) as fh:
+            b = json.load(fh)
+        baseline = detect.Baseline(mean=b["mean"], std=b["std"], threshold=b["threshold"],
+                                   persist_frames=b["persist_frames"])
+    with open(os.path.join(RES, "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    by_class: dict[str, list[dict]] = {}
+    for v in vectors:
+        by_class.setdefault(v["family"], []).append(v)
+    train_set = []
+    for members in by_class.values():
+        train_set.extend(sorted(members, key=lambda m: m["seed"])[:10])
+    model = isolate.train(train_set, baseline)
+    rows = []
+    for b_deg in backlash_deg:
+        alarmed, delays, called, winners = 0, [], [], []
+        for seed in seeds:
+            frames = tw.Twin(sensors=tw.Sensors(seed=seed),
+                             backlash_rad=math.radians(b_deg),
+                             backlash_start_s=start_s).run(duration_s)
+            feats = detect.features(frames)
+            alarms = [a for a in detect.alarm_times(feats, baseline) if a >= start_s]
+            if alarms:
+                alarmed += 1
+                delays.append(alarms[0] - start_s)
+            post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= start_s + 2.0]
+            mean = {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES}
+            called.append(model.predict(mean))
+            dom = detect.dominant(post, baseline)
+            winners.append(max(set(dom), key=dom.count) if dom else "-")
+        rows.append({"backlash_deg": b_deg, "runs": len(seeds), "runs_alarmed": alarmed,
+                     "median_delay_s": float(np.median(delays)) if delays else None,
+                     "calls": sorted(set(called)), "dominant": sorted(set(winners))})
+    return rows
+
+
+def backlash_case_markdown(rows):
+    out = ["| joint backlash | runs that alarmed | median delay | named as | loudest feature |",
+           "| ---: | ---: | ---: | --- | --- |"]
+    for r in rows:
+        out.append("| %.1f deg | %d of %d | %s | %s | %s |" % (
+            r["backlash_deg"], r["runs_alarmed"], r["runs"],
+            ("%.1f s" % r["median_delay_s"]) if r["median_delay_s"] is not None else "-",
+            ", ".join(r["calls"]) or "-", ", ".join(r["dominant"]) or "-"))
+    return "\n".join(out)
+
+
 def cross_cell(noise_scale=CROSS_CELL_NOISE, seeds=(111, 112, 113, 114), duration_s=30.0,
                start_s=FAULT_START_S, baseline=None):
     """Train the isolator on this cell and score it on a cell whose sensors are noisier.

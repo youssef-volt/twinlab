@@ -345,6 +345,37 @@ separate question and it is not measured here: it needs the calibrated threshold
 matrix, and the honest thing to say is that the plant now has the gap and the detector has not been
 asked about it.
 
+## What the detector makes of a gap in the gearbox
+
+The tracking-error section says what lost motion costs the motion. Whether the detector catches it is
+a separate question, and it needs the shipped baseline and the shipped classifier rather than a fresh
+calibration: the cell is healthy apart from the gap, so an alarm is a real change being reported. The
+gap is switched on at ten seconds, the way the fault families are, so the delay means something.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.backlash_case_markdown(bench.backlash_case()))"
+```
+```
+| joint backlash | runs that alarmed | median delay | named as | loudest feature |
+| ---: | ---: | ---: | --- | --- |
+| 0.0 deg | 0 of 4 | - | encoder bias | track_err |
+| 0.5 deg | 4 of 4 | 2.2 s | encoder bias | track_err |
+| 1.0 deg | 4 of 4 | 1.9 s | encoder bias | track_err |
+| 2.0 deg | 4 of 4 | 1.4 s | encoder bias | track_err |
+```
+
+Two things in that table matter. The first is that it is caught, and quickly: 1.4 to 2.2 seconds,
+sooner the bigger the gap, and not at all on the gapless cell - which is the same four seeds, so the
+false-alarm count is four runs and not a rate. The second is that it is **called the wrong thing**.
+Every run, at every gap, is named encoder bias.
+
+That is not a tuning accident, it is the geometry of the feature set: a gap leaves the joint behind
+the command, so the loudest feature is the tracking error, and so does an encoder bias - the bias
+shifts the measurement the controller drives to, which puts the same signature in the residual. The
+classifier separates them by their other features, and on a gap that has no other features there is
+nothing to separate. So a mechanical fault arrives as a sensor fault, and the Limits entry that says
+the encoder bias needs an independent position reference is the same statement from the other side.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -352,8 +383,11 @@ asked about it.
   hardware.
 * **The plant is deliberately simple.** Two revolute joints, a belt, a vacuum gripper. No part
   dynamics, no vision, no PLC scan cycle. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
-  absence, and the section above prices it: the peak tracking error is the healthy cell's 1.21 degrees
-  plus 0.96 of half the gap, from 0.2 degrees to 2. Its effect on the detector is not measured. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
+  absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
+  degrees plus 0.96 of half the gap from 0.2 degrees to 2, and the detector catches the gap in 1.4 to
+  2.2 seconds but names it encoder bias every time, because a gap and a bias leave the same tracking
+  error and the gap leaves nothing else. A gap in a different place - in the belt rather than the
+  joint - is not modelled. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
   rather than an absence, and it is measured in the section above: every column is flat, because the
   belt is already at speed when a run starts and a 1.5% surface-speed error over a part's short
   travel is tenths of a millimetre against a 0.4 mm encoder floor. That is a statement about this
@@ -406,7 +440,7 @@ asked about it.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 36 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 38 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable

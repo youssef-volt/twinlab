@@ -65,7 +65,8 @@ class Twin:
     """The cell. Construct it, then call :meth:`run` for a stream of telemetry frames."""
 
     def __init__(self, fault: Fault | None = None, sensors: Sensors | None = None,
-                 belt_tau_s: float = 0.0, backlash_rad: float = 0.0) -> None:
+                 belt_tau_s: float = 0.0, backlash_rad: float = 0.0,
+                 backlash_start_s: float = 0.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -74,6 +75,8 @@ class Twin:
         #: lost motion in the joint, radians of total gap: the joint transmits nothing until the
         #: command has crossed half the gap, which is what a gearbox or a belt tooth does
         self.backlash_rad = float(backlash_rad)
+        #: when the gap appears, so a run can start with a healthy gearbox and lose it at ``start_s``
+        self.backlash_start_s = float(backlash_start_s)
         self.belt_rate = BELT_SPEED
         self._nominal = Fault()
         self.sensors = sensors or Sensors()
@@ -171,7 +174,7 @@ class Twin:
         kp = inertia * wn ** 2
         kd = 2.0 * 0.9 * np.sqrt(inertia * kp)
         err = self.q_cmd - self.q
-        if self.backlash_rad:
+        if self.backlash_rad and self.t >= self.backlash_start_s:
             half = 0.5 * self.backlash_rad
             err = np.sign(err) * np.maximum(np.abs(err) - half, 0.0)
         tau = kp * err + kd * (self.qd_cmd - self.qd) + m.gravity(self.q_cmd)

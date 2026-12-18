@@ -451,6 +451,23 @@ def test_the_readme_quotes_the_backlash_table():
     assert bench.backlash_markdown(bench.backlash_sweep()).splitlines()[2] in text
 
 
+def test_the_detector_catches_a_gap_and_calls_it_encoder_bias():
+    from twinlab import bench
+    rows = bench.backlash_case(backlash_deg=(0.0, 2.0), seeds=(121, 122), duration_s=20.0)
+    clean, gap = rows
+    assert clean["runs_alarmed"] == 0, clean
+    assert gap["runs_alarmed"] == gap["runs"], gap
+    assert gap["calls"] == ["encoder bias"], gap["calls"]
+    assert gap["dominant"] == ["track_err"], gap["dominant"]
+
+
+def test_the_readme_quotes_the_backlash_detection_table():
+    from twinlab import bench
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "README.md")).read()
+    assert bench.backlash_case_markdown(bench.backlash_case()).splitlines()[2] in text
+
+
 def main(argv=None):
     """Run every check, or one slice of them: ``--part 2/4`` runs the second quarter.
 
