@@ -3,7 +3,7 @@ import argparse
 import json
 import os
 
-from . import bench, detect, twin as tw
+from . import bench, detect, isolate, loadsep, twin as tw
 
 
 def cmd_bench(args: argparse.Namespace) -> None:
@@ -164,6 +164,46 @@ def cmd_simulate(args: argparse.Namespace) -> None:
                  out["max_current_a"]))
 
 
+def cmd_loadsep(args: argparse.Namespace) -> None:
+    """Does the current say how heavy the part is, and does that separate load from friction?"""
+    seeds = tuple(range(101, 101 + args.seeds))
+    rep = loadsep.sweep(seeds=seeds)
+    if args.write:
+        os.makedirs(args.results, exist_ok=True)
+        with open(os.path.join(args.results, "loadsep.json"), "w") as fh:
+            json.dump(rep, fh, indent=1)
+    if args.json:
+        print(json.dumps({"summary": loadsep.summary(rep),
+                          "healthy": loadsep.healthy_floor(rep)}, indent=1))
+        return
+    print(loadsep.markdown(rep))
+    floor = loadsep.healthy_floor(rep)
+    print("")
+    print("The healthy floor is what a cell with nothing wrong with it reads: a part-mass estimate "
+          "within %+.4f to %+.4f kg of zero over %d runs." %
+          (floor["dm_min"], floor["dm_max"], floor["runs"]))
+    if not args.no_margin:
+        with open(os.path.join(args.results, "baseline.json")) as fh:
+            payload = json.load(fh)
+        base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                               threshold=payload["threshold"],
+                               persist_frames=payload["persist_frames"])
+        vec = loadsep.vectors(rep)
+        base7 = loadsep.seventh_baseline(rep, base)
+        six = isolate.margins(vec, base)
+        seven = isolate.margins(vec, base7, features=detect.FEATURES + (loadsep.SEVENTH,))
+        print("")
+        print("Held-out isolation, same runs, with and without the mass estimate:")
+        print("%-20s %10s %10s" % ("family", "six", "seven"))
+        for name in sorted(six["per_class"]):
+            a = six["per_class"][name]["median_margin"]
+            b = seven["per_class"][name]["median_margin"]
+            print("%-20s %10.4f %10.4f" % (name, a, b))
+        print("%-20s %10.4f %10.4f" % ("all 250 runs", six["median_margin"],
+                                       seven["median_margin"]))
+        print("%-20s %10.4f %10.4f" % ("closest call", six["min_margin"], seven["min_margin"]))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="twinlab", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -197,6 +237,14 @@ def main() -> None:
     c.add_argument("--results", default="results")
     c.add_argument("--json", action="store_true")
     c.set_defaults(func=cmd_control)
+
+    ls = sub.add_parser("loadsep", help="does the current say how heavy the part is?")
+    ls.add_argument("--results", default="results")
+    ls.add_argument("--seeds", type=int, default=20)
+    ls.add_argument("--write", action="store_true")
+    ls.add_argument("--no-margin", action="store_true")
+    ls.add_argument("--json", action="store_true")
+    ls.set_defaults(func=cmd_loadsep)
 
     s = sub.add_parser("simulate", help="run the cell for a while, optionally with a fault")
     s.add_argument("--seconds", type=float, default=20.0)

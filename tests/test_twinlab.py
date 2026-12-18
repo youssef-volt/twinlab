@@ -610,5 +610,71 @@ def test_the_cross_cell_run_is_the_one_the_readme_quotes():
     assert "What happens on a cell that is not this one" in text
     assert "1.5x the sensor noise costs a" in text
 
+def test_the_mass_estimate_reads_the_part_and_not_the_bearing():
+    """A payload comes back in kilograms; a bearing fault must not look like one."""
+    from twinlab import loadsep
+    heavy = tw.Twin(fault=tw.Fault(name="payload", start_s=10.0, payload_scale=1.25),
+                    sensors=tw.Sensors(seed=7)).run(20.0)
+    e = loadsep.estimate(heavy, 10.0)
+    truth = tw.PART_MASS * 0.25
+    assert abs(e["dm_kg"] - truth) < 0.05 * truth, (e["dm_kg"], truth)
+    assert abs(e["d_friction"]) < 0.01, e["d_friction"]
+    stiff = tw.Twin(fault=tw.Fault(name="bearing", start_s=10.0, bearing=1.25),
+                    sensors=tw.Sensors(seed=7)).run(20.0)
+    e = loadsep.estimate(stiff, 10.0)
+    assert abs(e["d_friction"] - 0.25) < 0.03, e["d_friction"]
+    assert abs(e["dm_kg"]) < 0.01, e["dm_kg"]
+    # the two regressors have to be measurably independent, or this is one number twice
+    assert e["cond"] < 5.0, e["cond"]
+
+
+def test_the_readme_quotes_the_loadsep_table_it_measured():
+    """Every cell of the mass/bearing table, against results/loadsep.json - not its header."""
+    import json
+    from twinlab import loadsep
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "loadsep.json")) as fh:
+        rep = json.load(fh)
+    assert len(rep["cases"]) == 300, len(rep["cases"])
+    assert len(rep["healthy"]) == 8, len(rep["healthy"])
+    text = open(os.path.join(root, "README.md")).read()
+    for line in loadsep.markdown(rep).splitlines():
+        assert line in text, line
+    floor = loadsep.healthy_floor(rep)
+    assert "part mass %+.4f kg (range %+.4f to %+.4f)" % (
+        floor["dm_median"], floor["dm_min"], floor["dm_max"]) in text
+
+
+def test_the_mass_estimate_widens_the_tight_isolation_margin():
+    """The README's six-vs-seven table, recomputed from the saved runs it came from."""
+    import json
+    from twinlab import detect, isolate, loadsep
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "baseline.json")) as fh:
+        payload = json.load(fh)
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    with open(os.path.join(root, "results", "loadsep.json")) as fh:
+        rep = json.load(fh)
+    vec = loadsep.vectors(rep)
+    assert len(vec) == 300, len(vec)
+    six = isolate.margins(vec, base)
+    seven = isolate.margins(vec, loadsep.seventh_baseline(rep, base),
+                            features=detect.FEATURES + (loadsep.SEVENTH,))
+    assert six["min_margin"] < 0.01, six["min_margin"]
+    assert seven["min_margin"] > 0.4, seven["min_margin"]
+    for family in ("bearing friction", "payload overload"):
+        assert six["per_class"][family]["median_margin"] < 0.02
+        assert seven["per_class"][family]["median_margin"] > 0.8
+    text = open(os.path.join(root, "README.md")).read()
+    for name, row in seven["per_class"].items():
+        line = "| %s | %.4f | %.4f |" % (name, six["per_class"][name]["median_margin"],
+                                         row["median_margin"])
+        assert line in text, line
+    assert "| all 250 runs | %.4f | %.4f |" % (six["median_margin"], seven["median_margin"]) in text
+    assert "| closest call | %.4f | %.4f |" % (six["min_margin"], seven["min_margin"]) in text
+
+
 if __name__ == "__main__":
     main()

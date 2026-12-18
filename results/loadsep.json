@@ -1,0 +1,6065 @@
+{
+ "healthy": [
+  {
+   "seed": 21,
+   "dm_kg": -0.00020382279454772534,
+   "d_friction": -0.0009388151557309432,
+   "rms_nm": 0.0285700641047116,
+   "cond": 1.7425792465009136
+  },
+  {
+   "seed": 22,
+   "dm_kg": 8.410461534603973e-05,
+   "d_friction": 0.0010354165017263058,
+   "rms_nm": 0.028723137848311334,
+   "cond": 1.7441372974355134
+  },
+  {
+   "seed": 23,
+   "dm_kg": 0.00033050504096313467,
+   "d_friction": 0.00036396677188886225,
+   "rms_nm": 0.02870096212368233,
+   "cond": 1.7435179227808968
+  },
+  {
+   "seed": 24,
+   "dm_kg": 0.0007067596982783586,
+   "d_friction": -0.00041777620293576554,
+   "rms_nm": 0.029078545238835317,
+   "cond": 1.7446137280584995
+  },
+  {
+   "seed": 25,
+   "dm_kg": 8.523512491914169e-05,
+   "d_friction": -0.0014339543238504184,
+   "rms_nm": 0.02899558845455123,
+   "cond": 1.7436575034945125
+  },
+  {
+   "seed": 26,
+   "dm_kg": -0.0003518835859772427,
+   "d_friction": 0.0010589279498377745,
+   "rms_nm": 0.029003511001185985,
+   "cond": 1.742329010625508
+  },
+  {
+   "seed": 27,
+   "dm_kg": 7.454925592173891e-05,
+   "d_friction": -0.0008710314475811172,
+   "rms_nm": 0.028089112182347116,
+   "cond": 1.7424311599401698
+  },
+  {
+   "seed": 28,
+   "dm_kg": -0.00013418718045087098,
+   "d_friction": 0.00033127705305616373,
+   "rms_nm": 0.02947765011998948,
+   "cond": 1.7432472723292192
+  }
+ ],
+ "cases": [
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 101,
+   "dm_kg": -0.00145,
+   "d_friction": 0.1441,
+   "rms_nm": 0.0399,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125897,
+    "resid_j2": 0.117466,
+    "track_err": 0.009296,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 102,
+   "dm_kg": -0.00146,
+   "d_friction": 0.1438,
+   "rms_nm": 0.0384,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.124061,
+    "resid_j2": 0.117219,
+    "track_err": 0.009291,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 103,
+   "dm_kg": -0.00172,
+   "d_friction": 0.1449,
+   "rms_nm": 0.0396,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125806,
+    "resid_j2": 0.118491,
+    "track_err": 0.009292,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 104,
+   "dm_kg": -0.00267,
+   "d_friction": 0.1445,
+   "rms_nm": 0.0394,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.126606,
+    "resid_j2": 0.117206,
+    "track_err": 0.009288,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 105,
+   "dm_kg": -0.00148,
+   "d_friction": 0.1438,
+   "rms_nm": 0.0391,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.126778,
+    "resid_j2": 0.117861,
+    "track_err": 0.009295,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 106,
+   "dm_kg": -0.00117,
+   "d_friction": 0.143,
+   "rms_nm": 0.039,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125478,
+    "resid_j2": 0.117067,
+    "track_err": 0.009285,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 107,
+   "dm_kg": -0.00181,
+   "d_friction": 0.1434,
+   "rms_nm": 0.0397,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.124772,
+    "resid_j2": 0.117367,
+    "track_err": 0.009289,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 108,
+   "dm_kg": -0.00128,
+   "d_friction": 0.1437,
+   "rms_nm": 0.0388,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125005,
+    "resid_j2": 0.118181,
+    "track_err": 0.009296,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 109,
+   "dm_kg": -0.00222,
+   "d_friction": 0.1444,
+   "rms_nm": 0.0395,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.126162,
+    "resid_j2": 0.120048,
+    "track_err": 0.0093,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 110,
+   "dm_kg": -0.00213,
+   "d_friction": 0.1425,
+   "rms_nm": 0.04,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125399,
+    "resid_j2": 0.116432,
+    "track_err": 0.009291,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 111,
+   "dm_kg": -0.00158,
+   "d_friction": 0.1438,
+   "rms_nm": 0.0393,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125105,
+    "resid_j2": 0.118591,
+    "track_err": 0.009288,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 112,
+   "dm_kg": -0.00242,
+   "d_friction": 0.1449,
+   "rms_nm": 0.0392,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.12578,
+    "resid_j2": 0.117978,
+    "track_err": 0.009292,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 113,
+   "dm_kg": -0.00175,
+   "d_friction": 0.1438,
+   "rms_nm": 0.0388,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125441,
+    "resid_j2": 0.119257,
+    "track_err": 0.009295,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 114,
+   "dm_kg": -0.0021,
+   "d_friction": 0.1407,
+   "rms_nm": 0.0392,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.12522,
+    "resid_j2": 0.117887,
+    "track_err": 0.00929,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 115,
+   "dm_kg": -0.00192,
+   "d_friction": 0.1434,
+   "rms_nm": 0.039,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.124468,
+    "resid_j2": 0.118064,
+    "track_err": 0.0093,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 116,
+   "dm_kg": -0.00191,
+   "d_friction": 0.1447,
+   "rms_nm": 0.0394,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.126618,
+    "resid_j2": 0.118366,
+    "track_err": 0.009293,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 117,
+   "dm_kg": -0.00221,
+   "d_friction": 0.1419,
+   "rms_nm": 0.0406,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.126055,
+    "resid_j2": 0.117615,
+    "track_err": 0.009293,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 118,
+   "dm_kg": -0.00176,
+   "d_friction": 0.1422,
+   "rms_nm": 0.0392,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.12399,
+    "resid_j2": 0.117975,
+    "track_err": 0.009299,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 119,
+   "dm_kg": -0.00211,
+   "d_friction": 0.1446,
+   "rms_nm": 0.0393,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125809,
+    "resid_j2": 0.117915,
+    "track_err": 0.00929,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "mild",
+   "seed": 120,
+   "dm_kg": -0.00202,
+   "d_friction": 0.1436,
+   "rms_nm": 0.0393,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.15,
+   "mean": {
+    "resid_j1": 0.125656,
+    "resid_j2": 0.117229,
+    "track_err": 0.009293,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 101,
+   "dm_kg": -0.0027,
+   "d_friction": 0.2396,
+   "rms_nm": 0.0536,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.209043,
+    "resid_j2": 0.195808,
+    "track_err": 0.009913,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 102,
+   "dm_kg": -0.00269,
+   "d_friction": 0.2393,
+   "rms_nm": 0.0524,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.207022,
+    "resid_j2": 0.195592,
+    "track_err": 0.009909,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 103,
+   "dm_kg": -0.00296,
+   "d_friction": 0.2404,
+   "rms_nm": 0.0536,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208839,
+    "resid_j2": 0.196896,
+    "track_err": 0.009909,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 104,
+   "dm_kg": -0.0039,
+   "d_friction": 0.2399,
+   "rms_nm": 0.0534,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.209633,
+    "resid_j2": 0.195621,
+    "track_err": 0.009906,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 105,
+   "dm_kg": -0.00276,
+   "d_friction": 0.2393,
+   "rms_nm": 0.0531,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.209973,
+    "resid_j2": 0.196272,
+    "track_err": 0.009913,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 106,
+   "dm_kg": -0.00242,
+   "d_friction": 0.2384,
+   "rms_nm": 0.0531,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208572,
+    "resid_j2": 0.19564,
+    "track_err": 0.009903,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 107,
+   "dm_kg": -0.00302,
+   "d_friction": 0.2388,
+   "rms_nm": 0.0535,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.207646,
+    "resid_j2": 0.195721,
+    "track_err": 0.009906,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 108,
+   "dm_kg": -0.00251,
+   "d_friction": 0.2391,
+   "rms_nm": 0.0528,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208106,
+    "resid_j2": 0.196553,
+    "track_err": 0.009914,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 109,
+   "dm_kg": -0.00347,
+   "d_friction": 0.2398,
+   "rms_nm": 0.0534,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.209096,
+    "resid_j2": 0.198568,
+    "track_err": 0.009917,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 110,
+   "dm_kg": -0.0034,
+   "d_friction": 0.2379,
+   "rms_nm": 0.0542,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208632,
+    "resid_j2": 0.194848,
+    "track_err": 0.009908,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 111,
+   "dm_kg": -0.00281,
+   "d_friction": 0.2393,
+   "rms_nm": 0.0533,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208199,
+    "resid_j2": 0.197062,
+    "track_err": 0.009906,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 112,
+   "dm_kg": -0.00366,
+   "d_friction": 0.2404,
+   "rms_nm": 0.0533,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.2088,
+    "resid_j2": 0.19641,
+    "track_err": 0.009909,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 113,
+   "dm_kg": -0.003,
+   "d_friction": 0.2392,
+   "rms_nm": 0.0529,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208588,
+    "resid_j2": 0.197659,
+    "track_err": 0.009912,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 114,
+   "dm_kg": -0.00334,
+   "d_friction": 0.2361,
+   "rms_nm": 0.0531,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.20828,
+    "resid_j2": 0.19637,
+    "track_err": 0.009908,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 115,
+   "dm_kg": -0.00316,
+   "d_friction": 0.2389,
+   "rms_nm": 0.0532,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.207552,
+    "resid_j2": 0.196525,
+    "track_err": 0.009917,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 116,
+   "dm_kg": -0.00314,
+   "d_friction": 0.2401,
+   "rms_nm": 0.0532,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.2097,
+    "resid_j2": 0.196799,
+    "track_err": 0.009911,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 117,
+   "dm_kg": -0.00345,
+   "d_friction": 0.2374,
+   "rms_nm": 0.0546,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.209071,
+    "resid_j2": 0.196091,
+    "track_err": 0.00991,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 118,
+   "dm_kg": -0.00297,
+   "d_friction": 0.2376,
+   "rms_nm": 0.0533,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.207031,
+    "resid_j2": 0.196359,
+    "track_err": 0.009917,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 119,
+   "dm_kg": -0.00334,
+   "d_friction": 0.2401,
+   "rms_nm": 0.0533,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208925,
+    "resid_j2": 0.196286,
+    "track_err": 0.009908,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "moderate",
+   "seed": 120,
+   "dm_kg": -0.00326,
+   "d_friction": 0.239,
+   "rms_nm": 0.0532,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.25,
+   "mean": {
+    "resid_j1": 0.208852,
+    "resid_j2": 0.195639,
+    "track_err": 0.009911,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 101,
+   "dm_kg": -0.00605,
+   "d_friction": 0.4781,
+   "rms_nm": 0.0956,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419744,
+    "resid_j2": 0.394026,
+    "track_err": 0.011498,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 102,
+   "dm_kg": -0.00602,
+   "d_friction": 0.4778,
+   "rms_nm": 0.0946,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.417701,
+    "resid_j2": 0.393751,
+    "track_err": 0.011495,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 103,
+   "dm_kg": -0.00632,
+   "d_friction": 0.4789,
+   "rms_nm": 0.0958,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419708,
+    "resid_j2": 0.395126,
+    "track_err": 0.011495,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 104,
+   "dm_kg": -0.00722,
+   "d_friction": 0.4784,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.42027,
+    "resid_j2": 0.393843,
+    "track_err": 0.011492,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 105,
+   "dm_kg": -0.00618,
+   "d_friction": 0.4777,
+   "rms_nm": 0.0957,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.420794,
+    "resid_j2": 0.394294,
+    "track_err": 0.011499,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 106,
+   "dm_kg": -0.00578,
+   "d_friction": 0.4771,
+   "rms_nm": 0.0956,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419298,
+    "resid_j2": 0.393717,
+    "track_err": 0.011489,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 107,
+   "dm_kg": -0.0063,
+   "d_friction": 0.4773,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.418082,
+    "resid_j2": 0.393944,
+    "track_err": 0.011492,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 108,
+   "dm_kg": -0.00583,
+   "d_friction": 0.4774,
+   "rms_nm": 0.0953,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.418736,
+    "resid_j2": 0.394688,
+    "track_err": 0.011499,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 109,
+   "dm_kg": -0.00683,
+   "d_friction": 0.4781,
+   "rms_nm": 0.0958,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419723,
+    "resid_j2": 0.396882,
+    "track_err": 0.011503,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 110,
+   "dm_kg": -0.00678,
+   "d_friction": 0.4763,
+   "rms_nm": 0.0967,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419391,
+    "resid_j2": 0.393017,
+    "track_err": 0.011494,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 111,
+   "dm_kg": -0.00611,
+   "d_friction": 0.4778,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.418923,
+    "resid_j2": 0.395316,
+    "track_err": 0.011491,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 112,
+   "dm_kg": -0.00699,
+   "d_friction": 0.479,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419425,
+    "resid_j2": 0.394584,
+    "track_err": 0.011494,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 113,
+   "dm_kg": -0.00634,
+   "d_friction": 0.4775,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419323,
+    "resid_j2": 0.395784,
+    "track_err": 0.011498,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 114,
+   "dm_kg": -0.00668,
+   "d_friction": 0.4744,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.418867,
+    "resid_j2": 0.394634,
+    "track_err": 0.011494,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 115,
+   "dm_kg": -0.00648,
+   "d_friction": 0.4772,
+   "rms_nm": 0.0958,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.418302,
+    "resid_j2": 0.394521,
+    "track_err": 0.011502,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 116,
+   "dm_kg": -0.00645,
+   "d_friction": 0.4785,
+   "rms_nm": 0.0952,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.420395,
+    "resid_j2": 0.394839,
+    "track_err": 0.011496,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 117,
+   "dm_kg": -0.00677,
+   "d_friction": 0.4759,
+   "rms_nm": 0.0967,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419529,
+    "resid_j2": 0.394409,
+    "track_err": 0.011495,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 118,
+   "dm_kg": -0.00623,
+   "d_friction": 0.4761,
+   "rms_nm": 0.0957,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.417619,
+    "resid_j2": 0.394484,
+    "track_err": 0.011502,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 119,
+   "dm_kg": -0.00666,
+   "d_friction": 0.4786,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419616,
+    "resid_j2": 0.394434,
+    "track_err": 0.011494,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "bearing friction",
+   "severity": "severe",
+   "seed": 120,
+   "dm_kg": -0.00659,
+   "d_friction": 0.4774,
+   "rms_nm": 0.0955,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.5,
+   "mean": {
+    "resid_j1": 0.419669,
+    "resid_j2": 0.393646,
+    "track_err": 0.011497,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008401,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.008782,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.008396,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.008784,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008397,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.008864,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 104,
+   "dm_kg": -0.00097,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008392,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.009032,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.0084,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.008821,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.00839,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.008877,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.008394,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.008775,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008402,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.008835,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 109,
+   "dm_kg": -0.00049,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008405,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.008795,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.008396,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.008773,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.008394,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.008811,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008397,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.008695,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.0084,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00877,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008395,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.008633,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008405,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.008878,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008398,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.00894,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008398,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.008778,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.008404,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.008839,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.008395,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00864,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "mild",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008398,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.008726,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008401,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.017557,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.008396,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.017559,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008397,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.017639,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 104,
+   "dm_kg": -0.00097,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008392,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.017807,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.0084,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.017596,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.00839,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.017652,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.008394,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.01755,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008402,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.01761,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 109,
+   "dm_kg": -0.00049,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008405,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.01757,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.008396,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.017548,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.008394,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.017586,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008397,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.01747,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.0084,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.017545,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008395,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.017408,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008405,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.017653,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008398,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.017715,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008398,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.017553,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.008404,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.017614,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.008395,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.017415,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "moderate",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008398,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.017502,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008401,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.032913,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.008396,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.032915,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008397,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.032995,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 104,
+   "dm_kg": -0.00097,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008392,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.033163,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.0084,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.032952,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.00839,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.033009,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.008394,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.032906,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008402,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.032966,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 109,
+   "dm_kg": -0.00049,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008405,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.032927,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.008396,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.032905,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.008394,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.032943,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008397,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.032826,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.0084,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.032901,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008395,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.032765,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008405,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.033009,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008398,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.033071,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008398,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.03291,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.008404,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.03297,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.008395,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.032771,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "belt slip",
+   "severity": "severe",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008398,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.032858,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008401,
+    "vacuum_gap": 7.628434,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.008396,
+    "vacuum_gap": 8.303098,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008397,
+    "vacuum_gap": 7.546669,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 104,
+   "dm_kg": -0.00097,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008392,
+    "vacuum_gap": 7.692138,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.0084,
+    "vacuum_gap": 7.577474,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.00839,
+    "vacuum_gap": 8.13,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.008394,
+    "vacuum_gap": 7.455791,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008402,
+    "vacuum_gap": 7.863776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 109,
+   "dm_kg": -0.00049,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008405,
+    "vacuum_gap": 8.01,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.008396,
+    "vacuum_gap": 7.401966,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.008394,
+    "vacuum_gap": 7.886507,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008397,
+    "vacuum_gap": 7.35719,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.0084,
+    "vacuum_gap": 7.465142,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008395,
+    "vacuum_gap": 7.602393,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008405,
+    "vacuum_gap": 7.573853,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008398,
+    "vacuum_gap": 7.478767,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008398,
+    "vacuum_gap": 7.810478,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.008404,
+    "vacuum_gap": 7.92,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.008395,
+    "vacuum_gap": 7.576113,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "mild",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008398,
+    "vacuum_gap": 7.559778,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008401,
+    "vacuum_gap": 13.528629,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.008396,
+    "vacuum_gap": 14.183098,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008397,
+    "vacuum_gap": 13.444037,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 104,
+   "dm_kg": -0.00097,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008392,
+    "vacuum_gap": 13.593487,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.0084,
+    "vacuum_gap": 13.45487,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.00839,
+    "vacuum_gap": 14.01,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.008394,
+    "vacuum_gap": 13.346324,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008402,
+    "vacuum_gap": 13.735625,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 109,
+   "dm_kg": -0.00049,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008405,
+    "vacuum_gap": 13.89,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.008396,
+    "vacuum_gap": 13.287946,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.008394,
+    "vacuum_gap": 13.767607,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008397,
+    "vacuum_gap": 13.237729,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.0084,
+    "vacuum_gap": 13.353354,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008395,
+    "vacuum_gap": 13.5099,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008405,
+    "vacuum_gap": 13.465186,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008398,
+    "vacuum_gap": 13.401421,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008398,
+    "vacuum_gap": 13.689906,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.008404,
+    "vacuum_gap": 13.8,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.008395,
+    "vacuum_gap": 13.483137,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "moderate",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008398,
+    "vacuum_gap": 13.441022,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 101,
+   "dm_kg": 0.00222,
+   "d_friction": -0.0089,
+   "rms_nm": 0.0205,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.005213,
+    "vacuum_gap": 36.840272,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 102,
+   "dm_kg": 9e-05,
+   "d_friction": -0.0011,
+   "rms_nm": 0.0269,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.005213,
+    "vacuum_gap": 37.32,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 103,
+   "dm_kg": 0.00955,
+   "d_friction": 0.0154,
+   "rms_nm": 0.0289,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.005211,
+    "vacuum_gap": 37.028734,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 104,
+   "dm_kg": 0.00076,
+   "d_friction": 0.0116,
+   "rms_nm": 0.0246,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.005209,
+    "vacuum_gap": 36.988629,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 105,
+   "dm_kg": 0.00148,
+   "d_friction": -0.0009,
+   "rms_nm": 0.0282,
+   "cond": 1.9,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.005203,
+    "vacuum_gap": 37.273692,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 106,
+   "dm_kg": -0.00109,
+   "d_friction": -0.008,
+   "rms_nm": 0.0173,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.0052,
+    "vacuum_gap": 37.54,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 107,
+   "dm_kg": 0.00844,
+   "d_friction": 0.0268,
+   "rms_nm": 0.0302,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.005208,
+    "vacuum_gap": 36.979695,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 108,
+   "dm_kg": -0.00096,
+   "d_friction": 0.0017,
+   "rms_nm": 0.0319,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.005206,
+    "vacuum_gap": 37.07422,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 109,
+   "dm_kg": 0.00218,
+   "d_friction": 0.017,
+   "rms_nm": 0.0323,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.005209,
+    "vacuum_gap": 37.418418,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 110,
+   "dm_kg": -0.0054,
+   "d_friction": 0.0072,
+   "rms_nm": 0.0242,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.005212,
+    "vacuum_gap": 37.066746,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 111,
+   "dm_kg": -0.00471,
+   "d_friction": -0.0073,
+   "rms_nm": 0.0306,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.005207,
+    "vacuum_gap": 37.589967,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 112,
+   "dm_kg": -0.00591,
+   "d_friction": -0.0167,
+   "rms_nm": 0.0268,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.005208,
+    "vacuum_gap": 37.121277,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 113,
+   "dm_kg": -0.00607,
+   "d_friction": -0.0058,
+   "rms_nm": 0.0302,
+   "cond": 1.9,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.005211,
+    "vacuum_gap": 36.954603,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 114,
+   "dm_kg": -0.00689,
+   "d_friction": -0.0144,
+   "rms_nm": 0.0294,
+   "cond": 1.9,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.005209,
+    "vacuum_gap": 37.003165,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 115,
+   "dm_kg": 0.00078,
+   "d_friction": 0.0101,
+   "rms_nm": 0.0314,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.005209,
+    "vacuum_gap": 36.960816,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 116,
+   "dm_kg": -0.00016,
+   "d_friction": 0.0134,
+   "rms_nm": 0.0227,
+   "cond": 1.9,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.005215,
+    "vacuum_gap": 37.06,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 117,
+   "dm_kg": -0.0041,
+   "d_friction": -0.0191,
+   "rms_nm": 0.0311,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.005214,
+    "vacuum_gap": 37.14,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 118,
+   "dm_kg": -0.00107,
+   "d_friction": -0.0033,
+   "rms_nm": 0.0258,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.005212,
+    "vacuum_gap": 37.33422,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 119,
+   "dm_kg": -0.00138,
+   "d_friction": -0.0174,
+   "rms_nm": 0.0333,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.00521,
+    "vacuum_gap": 37.220711,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "vacuum leak",
+   "severity": "severe",
+   "seed": 120,
+   "dm_kg": 0.00472,
+   "d_friction": 0.0109,
+   "rms_nm": 0.0298,
+   "cond": 2.0,
+   "samples": 32,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.005206,
+    "vacuum_gap": 37.165675,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 101,
+   "dm_kg": 0.03535,
+   "d_friction": 0.0011,
+   "rms_nm": 0.0311,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035599,
+    "resid_j2": 0.037442,
+    "track_err": 0.008355,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 102,
+   "dm_kg": 0.03535,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035247,
+    "resid_j2": 0.037501,
+    "track_err": 0.008351,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 103,
+   "dm_kg": 0.03509,
+   "d_friction": 0.0019,
+   "rms_nm": 0.0295,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035028,
+    "resid_j2": 0.037908,
+    "track_err": 0.008352,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 104,
+   "dm_kg": 0.0341,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0299,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.033948,
+    "resid_j2": 0.037554,
+    "track_err": 0.008347,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 105,
+   "dm_kg": 0.03538,
+   "d_friction": 0.0007,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035179,
+    "resid_j2": 0.037255,
+    "track_err": 0.008355,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 106,
+   "dm_kg": 0.03565,
+   "d_friction": -0.0001,
+   "rms_nm": 0.0298,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035403,
+    "resid_j2": 0.036984,
+    "track_err": 0.008345,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 107,
+   "dm_kg": 0.03495,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035693,
+    "resid_j2": 0.037408,
+    "track_err": 0.008348,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 108,
+   "dm_kg": 0.0355,
+   "d_friction": 0.0007,
+   "rms_nm": 0.0298,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.034836,
+    "resid_j2": 0.037651,
+    "track_err": 0.008357,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 109,
+   "dm_kg": 0.03459,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0301,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035091,
+    "resid_j2": 0.036785,
+    "track_err": 0.00836,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 110,
+   "dm_kg": 0.03473,
+   "d_friction": -0.0005,
+   "rms_nm": 0.0303,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035366,
+    "resid_j2": 0.037815,
+    "track_err": 0.008351,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 111,
+   "dm_kg": 0.03522,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0303,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035199,
+    "resid_j2": 0.037599,
+    "track_err": 0.008348,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 112,
+   "dm_kg": 0.03438,
+   "d_friction": 0.0018,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.03569,
+    "resid_j2": 0.036712,
+    "track_err": 0.008352,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 113,
+   "dm_kg": 0.03508,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.034985,
+    "resid_j2": 0.037703,
+    "track_err": 0.008354,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 114,
+   "dm_kg": 0.0347,
+   "d_friction": -0.0022,
+   "rms_nm": 0.0299,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035587,
+    "resid_j2": 0.037481,
+    "track_err": 0.00835,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 115,
+   "dm_kg": 0.03488,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035484,
+    "resid_j2": 0.037617,
+    "track_err": 0.00836,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 116,
+   "dm_kg": 0.03487,
+   "d_friction": 0.0017,
+   "rms_nm": 0.0303,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035474,
+    "resid_j2": 0.037316,
+    "track_err": 0.008352,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 117,
+   "dm_kg": 0.03458,
+   "d_friction": -0.0011,
+   "rms_nm": 0.0303,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035617,
+    "resid_j2": 0.037163,
+    "track_err": 0.008353,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 118,
+   "dm_kg": 0.035,
+   "d_friction": -0.0008,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.034894,
+    "resid_j2": 0.037741,
+    "track_err": 0.008358,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 119,
+   "dm_kg": 0.03469,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.035103,
+    "resid_j2": 0.037337,
+    "track_err": 0.008349,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "mild",
+   "seed": 120,
+   "dm_kg": 0.03478,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0301,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.035,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.034572,
+    "resid_j2": 0.037391,
+    "track_err": 0.008352,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 101,
+   "dm_kg": 0.07042,
+   "d_friction": 0.0013,
+   "rms_nm": 0.0336,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053425,
+    "resid_j2": 0.058418,
+    "track_err": 0.008326,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 102,
+   "dm_kg": 0.07041,
+   "d_friction": 0.001,
+   "rms_nm": 0.0318,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053132,
+    "resid_j2": 0.058453,
+    "track_err": 0.008321,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 103,
+   "dm_kg": 0.07016,
+   "d_friction": 0.0021,
+   "rms_nm": 0.032,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.052993,
+    "resid_j2": 0.058797,
+    "track_err": 0.008323,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 104,
+   "dm_kg": 0.06917,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0327,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.051823,
+    "resid_j2": 0.058513,
+    "track_err": 0.008317,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 105,
+   "dm_kg": 0.07045,
+   "d_friction": 0.0009,
+   "rms_nm": 0.0328,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053081,
+    "resid_j2": 0.058058,
+    "track_err": 0.008325,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 106,
+   "dm_kg": 0.07072,
+   "d_friction": 0.0001,
+   "rms_nm": 0.0326,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053193,
+    "resid_j2": 0.057827,
+    "track_err": 0.008315,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 107,
+   "dm_kg": 0.07001,
+   "d_friction": 0.0007,
+   "rms_nm": 0.0327,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053595,
+    "resid_j2": 0.058158,
+    "track_err": 0.008318,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 108,
+   "dm_kg": 0.07057,
+   "d_friction": 0.0009,
+   "rms_nm": 0.0326,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.052598,
+    "resid_j2": 0.058515,
+    "track_err": 0.008327,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 109,
+   "dm_kg": 0.06965,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0326,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.052844,
+    "resid_j2": 0.057651,
+    "track_err": 0.00833,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 110,
+   "dm_kg": 0.0698,
+   "d_friction": -0.0003,
+   "rms_nm": 0.033,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053286,
+    "resid_j2": 0.058606,
+    "track_err": 0.008321,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 111,
+   "dm_kg": 0.07029,
+   "d_friction": 0.0011,
+   "rms_nm": 0.033,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053058,
+    "resid_j2": 0.058407,
+    "track_err": 0.008318,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 112,
+   "dm_kg": 0.06944,
+   "d_friction": 0.002,
+   "rms_nm": 0.032,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053542,
+    "resid_j2": 0.057681,
+    "track_err": 0.008322,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 113,
+   "dm_kg": 0.07014,
+   "d_friction": 0.0011,
+   "rms_nm": 0.032,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.052824,
+    "resid_j2": 0.058659,
+    "track_err": 0.008324,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 114,
+   "dm_kg": 0.06977,
+   "d_friction": -0.002,
+   "rms_nm": 0.0323,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053508,
+    "resid_j2": 0.058495,
+    "track_err": 0.00832,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 115,
+   "dm_kg": 0.06995,
+   "d_friction": 0.0007,
+   "rms_nm": 0.0321,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053493,
+    "resid_j2": 0.058357,
+    "track_err": 0.008331,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 116,
+   "dm_kg": 0.06993,
+   "d_friction": 0.0019,
+   "rms_nm": 0.0329,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053249,
+    "resid_j2": 0.058184,
+    "track_err": 0.008322,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 117,
+   "dm_kg": 0.06964,
+   "d_friction": -0.0009,
+   "rms_nm": 0.0328,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.053359,
+    "resid_j2": 0.057964,
+    "track_err": 0.008323,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 118,
+   "dm_kg": 0.07007,
+   "d_friction": -0.0006,
+   "rms_nm": 0.0321,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.052817,
+    "resid_j2": 0.058636,
+    "track_err": 0.008328,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 119,
+   "dm_kg": 0.06976,
+   "d_friction": 0.0018,
+   "rms_nm": 0.0321,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.052841,
+    "resid_j2": 0.058297,
+    "track_err": 0.008319,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "moderate",
+   "seed": 120,
+   "dm_kg": 0.06985,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0327,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.07,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.052352,
+    "resid_j2": 0.058296,
+    "track_err": 0.008322,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 101,
+   "dm_kg": 0.14054,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0421,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090474,
+    "resid_j2": 0.100967,
+    "track_err": 0.008307,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 102,
+   "dm_kg": 0.14054,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0405,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090049,
+    "resid_j2": 0.100966,
+    "track_err": 0.008302,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 103,
+   "dm_kg": 0.14028,
+   "d_friction": 0.0025,
+   "rms_nm": 0.0406,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090007,
+    "resid_j2": 0.101368,
+    "track_err": 0.008304,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 104,
+   "dm_kg": 0.13929,
+   "d_friction": 0.002,
+   "rms_nm": 0.0418,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.088778,
+    "resid_j2": 0.101127,
+    "track_err": 0.008298,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 105,
+   "dm_kg": 0.14058,
+   "d_friction": 0.0013,
+   "rms_nm": 0.0417,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090099,
+    "resid_j2": 0.10049,
+    "track_err": 0.008306,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 106,
+   "dm_kg": 0.14084,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0416,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090128,
+    "resid_j2": 0.10039,
+    "track_err": 0.008297,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 107,
+   "dm_kg": 0.14013,
+   "d_friction": 0.0011,
+   "rms_nm": 0.0413,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090722,
+    "resid_j2": 0.100577,
+    "track_err": 0.008299,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 108,
+   "dm_kg": 0.14069,
+   "d_friction": 0.0013,
+   "rms_nm": 0.0416,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.08953,
+    "resid_j2": 0.100959,
+    "track_err": 0.008309,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 109,
+   "dm_kg": 0.13976,
+   "d_friction": 0.002,
+   "rms_nm": 0.0411,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.08992,
+    "resid_j2": 0.100237,
+    "track_err": 0.008311,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 110,
+   "dm_kg": 0.13993,
+   "d_friction": 0.0001,
+   "rms_nm": 0.042,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090378,
+    "resid_j2": 0.101055,
+    "track_err": 0.008301,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 111,
+   "dm_kg": 0.14042,
+   "d_friction": 0.0015,
+   "rms_nm": 0.042,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090266,
+    "resid_j2": 0.100952,
+    "track_err": 0.008299,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 112,
+   "dm_kg": 0.13957,
+   "d_friction": 0.0024,
+   "rms_nm": 0.0408,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.09048,
+    "resid_j2": 0.100258,
+    "track_err": 0.008304,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 113,
+   "dm_kg": 0.14026,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0407,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.089834,
+    "resid_j2": 0.101135,
+    "track_err": 0.008306,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 114,
+   "dm_kg": 0.1399,
+   "d_friction": -0.0016,
+   "rms_nm": 0.041,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090613,
+    "resid_j2": 0.101051,
+    "track_err": 0.008302,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 115,
+   "dm_kg": 0.14007,
+   "d_friction": 0.0011,
+   "rms_nm": 0.0411,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090529,
+    "resid_j2": 0.100861,
+    "track_err": 0.008312,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 116,
+   "dm_kg": 0.14005,
+   "d_friction": 0.0024,
+   "rms_nm": 0.0417,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090232,
+    "resid_j2": 0.100531,
+    "track_err": 0.008302,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 117,
+   "dm_kg": 0.13977,
+   "d_friction": -0.0005,
+   "rms_nm": 0.0413,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.090439,
+    "resid_j2": 0.100549,
+    "track_err": 0.008304,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 118,
+   "dm_kg": 0.14019,
+   "d_friction": -0.0002,
+   "rms_nm": 0.0409,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.089946,
+    "resid_j2": 0.101177,
+    "track_err": 0.008309,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 119,
+   "dm_kg": 0.13989,
+   "d_friction": 0.0022,
+   "rms_nm": 0.0408,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.089845,
+    "resid_j2": 0.100857,
+    "track_err": 0.008299,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "payload overload",
+   "severity": "severe",
+   "seed": 120,
+   "dm_kg": 0.13997,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0413,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.14,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.089363,
+    "resid_j2": 0.100738,
+    "track_err": 0.008303,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008484,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.00848,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008481,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 104,
+   "dm_kg": -0.00097,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008476,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.008483,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.008474,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.008477,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008486,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 109,
+   "dm_kg": -0.00048,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008488,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.00848,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.008477,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008481,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.008483,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008479,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008489,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008481,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008482,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.008487,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.008477,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "mild",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008481,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008607,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.008603,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008604,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 104,
+   "dm_kg": -0.00097,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008599,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.008606,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.008597,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.008599,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008609,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 109,
+   "dm_kg": -0.00048,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008611,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.008602,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.0086,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008604,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.008606,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008602,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008612,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008603,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008605,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.00861,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.0086,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "moderate",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008603,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 101,
+   "dm_kg": 0.00028,
+   "d_friction": 0.0008,
+   "rms_nm": 0.0302,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.025001,
+    "resid_j2": 0.023816,
+    "track_err": 0.008979,
+    "vacuum_gap": 2.20975,
+    "belt_err": 0.000171,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 102,
+   "dm_kg": 0.00027,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024041,
+    "resid_j2": 0.023364,
+    "track_err": 0.008974,
+    "vacuum_gap": 2.434192,
+    "belt_err": 0.000227,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 103,
+   "dm_kg": 1e-05,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023649,
+    "resid_j2": 0.024774,
+    "track_err": 0.008975,
+    "vacuum_gap": 1.831183,
+    "belt_err": 0.000261,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 104,
+   "dm_kg": -0.00098,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023545,
+    "resid_j2": 0.023685,
+    "track_err": 0.008971,
+    "vacuum_gap": 1.993443,
+    "belt_err": 0.000286,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 105,
+   "dm_kg": 0.0003,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023775,
+    "resid_j2": 0.02409,
+    "track_err": 0.008979,
+    "vacuum_gap": 1.691927,
+    "belt_err": 0.000157,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 106,
+   "dm_kg": 0.00057,
+   "d_friction": -0.0003,
+   "rms_nm": 0.0286,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023591,
+    "resid_j2": 0.023412,
+    "track_err": 0.008971,
+    "vacuum_gap": 2.25,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 107,
+   "dm_kg": -0.00012,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024132,
+    "resid_j2": 0.024136,
+    "track_err": 0.00897,
+    "vacuum_gap": 1.728717,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 108,
+   "dm_kg": 0.00043,
+   "d_friction": 0.0005,
+   "rms_nm": 0.0287,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023282,
+    "resid_j2": 0.023683,
+    "track_err": 0.008982,
+    "vacuum_gap": 1.983776,
+    "belt_err": 0.000119,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 109,
+   "dm_kg": -0.00048,
+   "d_friction": 0.0012,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024053,
+    "resid_j2": 0.024014,
+    "track_err": 0.008982,
+    "vacuum_gap": 2.13,
+    "belt_err": 0.000116,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 110,
+   "dm_kg": -0.00035,
+   "d_friction": -0.0007,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024125,
+    "resid_j2": 0.023854,
+    "track_err": 0.008973,
+    "vacuum_gap": 1.804353,
+    "belt_err": 0.000133,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 111,
+   "dm_kg": 0.00014,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0292,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024226,
+    "resid_j2": 0.023658,
+    "track_err": 0.008972,
+    "vacuum_gap": 2.009811,
+    "belt_err": 0.000108,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 112,
+   "dm_kg": -0.0007,
+   "d_friction": 0.0016,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024631,
+    "resid_j2": 0.023421,
+    "track_err": 0.008977,
+    "vacuum_gap": 1.476097,
+    "belt_err": 0.000274,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 113,
+   "dm_kg": 0.0,
+   "d_friction": 0.0006,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023694,
+    "resid_j2": 0.02387,
+    "track_err": 0.008978,
+    "vacuum_gap": 1.747179,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 114,
+   "dm_kg": -0.00038,
+   "d_friction": -0.0025,
+   "rms_nm": 0.0291,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024372,
+    "resid_j2": 0.023588,
+    "track_err": 0.008975,
+    "vacuum_gap": 1.933565,
+    "belt_err": 0.0002,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 115,
+   "dm_kg": -0.00019,
+   "d_friction": 0.0002,
+   "rms_nm": 0.0284,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023564,
+    "resid_j2": 0.024191,
+    "track_err": 0.008984,
+    "vacuum_gap": 1.689284,
+    "belt_err": 0.000195,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 116,
+   "dm_kg": -0.0002,
+   "d_friction": 0.0015,
+   "rms_nm": 0.0294,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024306,
+    "resid_j2": 0.024275,
+    "track_err": 0.008974,
+    "vacuum_gap": 2.28,
+    "belt_err": 0.000232,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 117,
+   "dm_kg": -0.0005,
+   "d_friction": -0.0014,
+   "rms_nm": 0.0296,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024409,
+    "resid_j2": 0.023972,
+    "track_err": 0.008975,
+    "vacuum_gap": 1.931044,
+    "belt_err": 0.000129,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 118,
+   "dm_kg": -7e-05,
+   "d_friction": -0.001,
+   "rms_nm": 0.0285,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.02346,
+    "resid_j2": 0.024035,
+    "track_err": 0.008981,
+    "vacuum_gap": 2.04,
+    "belt_err": 0.000218,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 119,
+   "dm_kg": -0.00039,
+   "d_friction": 0.0014,
+   "rms_nm": 0.0288,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.024231,
+    "resid_j2": 0.023607,
+    "track_err": 0.00897,
+    "vacuum_gap": 2.24,
+    "belt_err": 0.00022,
+    "cycle_over": 0.0
+   }
+  },
+  {
+   "family": "encoder bias",
+   "severity": "severe",
+   "seed": 120,
+   "dm_kg": -0.0003,
+   "d_friction": 0.0004,
+   "rms_nm": 0.0293,
+   "cond": 1.7,
+   "samples": 1824,
+   "truth_dm_kg": 0.0,
+   "truth_d_friction": 0.0,
+   "mean": {
+    "resid_j1": 0.023861,
+    "resid_j2": 0.023704,
+    "track_err": 0.008976,
+    "vacuum_gap": 1.684686,
+    "belt_err": 0.000247,
+    "cycle_over": 0.0
+   }
+  }
+ ],
+ "seeds": 20,
+ "duration_s": 30.0,
+ "start_s": 10.0
+}

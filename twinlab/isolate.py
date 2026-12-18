@@ -31,30 +31,36 @@ class Centroids:
     base: detect.Baseline
 
     min_norm: float = 0.5
+    #: the features the profiles are built on. The shipped classifier uses all of
+    #: ``detect.FEATURES``; a probe that asks "would a seventh feature help?" passes its own tuple
+    #: and leaves the shipped one alone.
+    features: tuple[str, ...] = detect.FEATURES
 
     def predict(self, vector: dict[str, float]) -> str:
         """Name the fault for one run's feature means, or ``unnamed`` when there is no shape."""
-        x = np.array([self.base.z(n, vector[n]) for n in detect.FEATURES], dtype=float)
+        x = np.array([self.base.z(n, vector[n]) for n in self.features], dtype=float)
         norm = float(np.linalg.norm(x))
         if norm < self.min_norm:
             return "unnamed"
         return self.classes[int(np.argmax(self.centres @ x / norm))]
 
 
-def train(vectors: list[dict[str, Any]], base: detect.Baseline) -> Centroids:
+def train(vectors: list[dict[str, Any]], base: detect.Baseline,
+          features: tuple[str, ...] = detect.FEATURES) -> Centroids:
     """Fit centroids on labelled runs. ``vectors`` carry a ``family`` and a ``mean`` per feature."""
     classes = sorted({v["family"] for v in vectors})
     rows = []
     for name in classes:
         members = [v for v in vectors if v["family"] == name]
-        z = np.array([[base.z(n, m["mean"][n]) for n in detect.FEATURES] for m in members])
+        z = np.array([[base.z(n, m["mean"][n]) for n in features] for m in members])
         profile = z.mean(axis=0)
         rows.append(profile / (np.linalg.norm(profile) or 1.0))
-    return Centroids(classes=classes, centres=np.array(rows), base=base)
+    return Centroids(classes=classes, centres=np.array(rows), base=base, features=features)
 
 
 def confusion(vectors: list[dict[str, Any]], base: detect.Baseline,
-              train_seeds: int = 10) -> dict[str, Any]:
+              train_seeds: int = 10,
+              features: tuple[str, ...] = detect.FEATURES) -> dict[str, Any]:
     """Train on the first ``train_seeds`` seeds of each class, score on the rest."""
     by_class: dict[str, list[dict[str, Any]]] = {}
     for v in vectors:
@@ -64,7 +70,7 @@ def confusion(vectors: list[dict[str, Any]], base: detect.Baseline,
         members = sorted(members, key=lambda m: m["seed"])
         train_set.extend(members[:train_seeds])
         test_set.extend(members[train_seeds:])
-    model = train(train_set, base)
+    model = train(train_set, base, features)
     labels = model.classes + ["unnamed"]
     matrix = {a: {b: 0 for b in labels} for a in model.classes}
     for v in test_set:
@@ -93,7 +99,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
                  % (100 * rep["accuracy"], rep["test_runs"], rep["train_seeds_per_class"]))
     return "\n".join(lines)
 
-def margins(vectors: list[dict[str, Any]], base: detect.Baseline, train_seeds: int = 10) -> dict[str, Any]:
+def margins(vectors: list[dict[str, Any]], base: detect.Baseline, train_seeds: int = 10,
+            features: tuple[str, ...] = detect.FEATURES) -> dict[str, Any]:
     """How close each held-out call was: the gap between the best and the second class.
 
     Accuracy on its own says nothing about how much room there was. A cosine classifier that is
@@ -109,10 +116,10 @@ def margins(vectors: list[dict[str, Any]], base: detect.Baseline, train_seeds: i
         members = sorted(members, key=lambda m: m["seed"])
         train_set.extend(members[:train_seeds])
         test_set.extend(members[train_seeds:])
-    model = train(train_set, base)
+    model = train(train_set, base, features)
     rows = []
     for v in test_set:
-        x = np.array([base.z(n, v["mean"][n]) for n in detect.FEATURES], dtype=float)
+        x = np.array([base.z(n, v["mean"][n]) for n in features], dtype=float)
         norm = float(np.linalg.norm(x))
         if norm < model.min_norm:
             continue

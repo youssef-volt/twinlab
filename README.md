@@ -57,6 +57,7 @@ python3 -m twinlab attribute    # which feature raises each alarm
 python3 -m twinlab control      # what the healthy control rules out
 python3 tools/healthy_hours.py  # the long healthy control, about a minute per 15 min run
 python3 -m twinlab margins      # how close each isolation call was
+python3 -m twinlab loadsep      # does the current say how heavy the part is? (~5 min)
 python3 tools/curve.py          # the threshold sweep, writes results/curve.json
 python3 tools/make_figures.py   # every figure in this README
 ```
@@ -203,6 +204,87 @@ That is worth knowing before the 100% is quoted anywhere. Separating load from f
 feature that responds to one and not the other - current at steady speed against current during
 acceleration is the obvious candidate - and this cell does not compute one. The margin table is how
 you would know whether adding it worked.
+
+### The feature that separates load from friction, measured
+
+The section above ends by naming a candidate feature and saying the margin table is how you would
+know whether adding it worked. This is that measurement. The candidate was *current at steady speed
+against current during acceleration*, and it is computed here as a two-parameter fit rather than a
+seventh z-score: the current residual, measured minus the model's, is regressed onto two regressors
+over every frame of a run that has a part in the gripper.
+
+```
+residual torque  =  d_mass * payload_regressor(q, qd, qdd)  +  d_friction * friction_regressor(qd)
+```
+
+The first is the derivative of the joint torque with respect to the part's mass - the gravity and
+inertial torque one extra kilogram of part would add at that configuration and speed - and it is
+what a heavy part pushes. The second is the Coulomb friction term, which is what a bearing fault
+scales. Over a cycle the two are nearly orthogonal, and the condition number of the fit says so: 1.7
+on every case, so the two numbers are measured independently rather than traded off against each
+other. The telemetry carries joint position only, so speed and acceleration are differentiated from
+the same encoder stream the dashboard draws, with two 90 ms moving averages to keep 0.2 mrad of
+encoder noise out of the second difference.
+
+```bash
+python3 -m twinlab loadsep --seeds 20     # every case at every severity, ~5 min, writes results/loadsep.json
+```
+| fault | severity | part mass, kg | bearing scale |
+| --- | --- | --- | --- |
+| bearing friction | mild | -0.0019 (-0.0027 to -0.0012), set +0.0000 | +0.144 (+0.141 to +0.145), set +0.150 |
+| bearing friction | moderate | -0.0031 (-0.0039 to -0.0024), set +0.0000 | +0.239 (+0.236 to +0.240), set +0.250 |
+| bearing friction | severe | -0.0064 (-0.0072 to -0.0058), set +0.0000 | +0.478 (+0.474 to +0.479), set +0.500 |
+| belt slip | mild | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+| belt slip | moderate | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+| belt slip | severe | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+| vacuum leak | mild | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+| vacuum leak | moderate | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+| vacuum leak | severe | -0.0006 (-0.0069 to +0.0095), set +0.0000 | -0.001 (-0.019 to +0.027), set +0.000 |
+| payload overload | mild | +0.0349 (+0.0341 to +0.0357), set +0.0350 | +0.001 (-0.002 to +0.002), set +0.000 |
+| payload overload | moderate | +0.0700 (+0.0692 to +0.0707), set +0.0700 | +0.001 (-0.002 to +0.002), set +0.000 |
+| payload overload | severe | +0.1401 (+0.1393 to +0.1408), set +0.1400 | +0.001 (-0.002 to +0.003), set +0.000 |
+| encoder bias | mild | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+| encoder bias | moderate | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+| encoder bias | severe | -0.0002 (-0.0010 to +0.0006), set +0.0000 | +0.001 (-0.003 to +0.002), set +0.000 |
+
+Healthy cell, 8 runs: part mass +0.0001 kg (range -0.0004 to +0.0007), bearing scale -0.000 (range -0.001 to +0.001).
+
+Each payload row recovers what the case set: +0.0349 kg against +0.0350 at 1.1x, +0.1401 against
++0.1400 at 1.4x, worst run 0.0008 kg off. The bearing rows read slightly *negative* - -0.0019 kg at
+1.15, -0.0064 at 1.5 - because the extra friction makes the joint lag, and the lag changes the
+acceleration the payload regressor is evaluated at; their friction scale comes back at 0.144, 0.239
+and 0.478 against the 0.15, 0.25 and 0.50 that were set. Belt slip, vacuum leak and encoder bias
+leave the current untouched by construction, and the estimate reads what a healthy cell reads,
+-0.0002 kg, on all nine of those rows.
+
+Then the question the margin table asked, on the same 250 held-out runs, the six shipped features
+against the same six plus this estimate as a seventh:
+
+| family | median margin, six features | with the mass estimate |
+| --- | ---: | ---: |
+| bearing friction | 0.0090 | 0.8825 |
+| payload overload | 0.0094 | 0.8872 |
+| belt slip | 0.8775 | 0.8760 |
+| encoder bias | 0.7420 | 0.7210 |
+| vacuum leak | 0.5544 | 0.5498 |
+| all 250 runs | 0.5540 | 0.8678 |
+| closest call | 0.0027 | 0.4177 |
+
+Accuracy stays 100% on those runs with the seventh feature in, and every family keeps its calls. The
+pair that was separated by 0.009 opens to 0.88, and the worst call in the matrix goes from 0.0027 to
+0.4177. The other four families give up between 0.002 and 0.021 of margin, which is what adding a
+feature to a cosine match does when the new axis is noise for them.
+
+Two things this does not do. It does not change the shipped detector: the seven-feature column is a
+probe over saved runs, and shipping it would mean re-calibrating the baseline on healthy runs,
+regenerating every table in this README from it, and porting the feature into `demo/engine.js`,
+whose statistic is checked frame by frame against the Python twin. And it is an upper bound in the
+same way the confusion matrix is - the plant and the estimator are the same equations, and the fit
+uses the model's torque constant and friction constants. A real drive's torque constant drifts, and
+a 10% error there would put 10% on every kilogram in the table above. What survives that error is
+the separation, because it is a difference between two regressors on the same torque rather than an
+absolute weight: a scale error moves the payload column and the bearing column together, and the
+classes stay apart.
 
 ### Hours, not minutes, of healthy cell time
 
@@ -449,7 +531,9 @@ the encoder bias needs an independent position reference is the same statement f
   with the current feature set, shows bearing friction and payload overload separated by 0.009 on the
   median run and 0.003 at the worst, so the score is real but the room is not; a different mounting or
   a lighter payload could flip it. Belt slip (0.88), encoder bias (0.74) and vacuum leak (0.55) have
-  room to spare.
+  room to spare. The section above measures the feature that would fix it, and it does fix it - 0.88
+  between the pair, 0.42 at the worst call - but as a probe over saved runs, so the score this
+  repository ships is still the one with 0.009 in it.
 * **Isolation accuracy is an upper bound, and the cross-cell run prices it.** The faults are generated
   by the same model the detector uses, so the classes are cleaner than a real machine would give. The
   confusion matrix is on held-out seeds; the section above scores it on a cell whose sensors are
@@ -462,8 +546,12 @@ the encoder bias needs an independent position reference is the same statement f
   It is still one port of one model, so a mistake shared by both would not be caught.
 * **The dashboard runs at 25 Hz**, one sample per 40 ms of cell time, which is what the recorded
   telemetry uses. The twin steps internally at 1 kHz; the display decimates.
-* **One part type, one layout.** Parts differ only in mass, and the mass is a fault parameter rather
-  than something the twin estimates.
+* **One part type, one layout.** Parts differ only in mass. The mass is not estimated by the shipped
+  detector, though `twinlab loadsep` shows the current carries it: 0.0008 kg worst error over the
+  matrix, 0.0007 kg on a healthy cell, from a two-parameter fit on the residual. That is a probe and
+  not a sensor - the fit uses the model's own torque constant and friction constants, so a real
+  cell's kilograms would be scaled by how well those are known, and a common scale error would not
+  disturb the separation the section above measures.
 
 ## Reproduce it
 
@@ -471,7 +559,7 @@ the encoder bias needs an independent position reference is the same statement f
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 40 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 43 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
