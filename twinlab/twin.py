@@ -64,8 +64,14 @@ class Sensors:
 class Twin:
     """The cell. Construct it, then call :meth:`run` for a stream of telemetry frames."""
 
-    def __init__(self, fault: Fault | None = None, sensors: Sensors | None = None) -> None:
+    def __init__(self, fault: Fault | None = None, sensors: Sensors | None = None,
+                 belt_tau_s: float = 0.0) -> None:
         self.fault = fault or Fault()
+        #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
+        #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
+        #: a compliant belt does not look like slip to a detector that reads the pulley.
+        self.belt_tau_s = float(belt_tau_s)
+        self.belt_rate = BELT_SPEED
         self._nominal = Fault()
         self.sensors = sensors or Sensors()
         self.q = m.HOME.copy()
@@ -227,7 +233,13 @@ class Twin:
                 self.qd_cmd = ((self.phase_to - self.phase_from) * (6.0 * s * (1.0 - s))
                                / self.phase_dur) if 0.0 < s < 1.0 else np.zeros(2)
             self._step_physics()
-            self.part_x += BELT_SPEED * self.active().belt_scale * DT
+            target_rate = BELT_SPEED * self.active().belt_scale
+            if self.belt_tau_s > 0.0:
+                self.belt_rate += (1.0 - np.exp(-DT / self.belt_tau_s)) * (target_rate
+                                                                          - self.belt_rate)
+            else:
+                self.belt_rate = target_rate
+            self.part_x += self.belt_rate * DT
             if self.holding:
                 self.part_x = m.PICK_X
             elif self.part_x > PART_GONE_X:

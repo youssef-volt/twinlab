@@ -232,6 +232,38 @@ stationary noise, and what the long control tightens is the noise-driven false-a
 cell's drift over hours is still unmodelled, and that is the part thirty-six minutes never could have
 settled.
 
+### What the belt's own compliance costs, which is nothing here
+
+The plant has no belt compliance: the part moves at the speed the pulley is running. A real timing
+belt stretches under load, so the surface under the part takes a moment to reach the pulley's speed,
+and the pulley measurement the detector reads does not move at all. `Twin(belt_tau_s=...)` puts that
+lag back, and `bench.compliance_case` sweeps it with the cell healthy and with the 1.5% slip the belt
+edge section says is detectable:
+
+```
+| belt compliance (s) | case | runs that alarmed | median delay | median cycle |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | healthy | 0 of 3 | - | 2.76 s |
+| 0 | 1.5% slip | 3 of 3 | 4.5 s | 2.76 s |
+| 0.5 | healthy | 0 of 3 | - | 2.76 s |
+| 0.5 | 1.5% slip | 3 of 3 | 4.5 s | 2.76 s |
+| 1 | healthy | 0 of 3 | - | 2.76 s |
+| 1 | 1.5% slip | 3 of 3 | 4.5 s | 2.76 s |
+| 3 | healthy | 0 of 3 | - | 2.76 s |
+| 3 | 1.5% slip | 3 of 3 | 4.5 s | 2.76 s |
+```
+
+Every column is flat, and the reason is arithmetic rather than a failed experiment. The belt is
+already at speed when a run starts, so compliance has nothing to lag behind until the speed changes;
+when the slip starts, the lag is filtered by the belt's own time constant, but a 1.5% surface-speed
+error over the fraction of a cycle a part spends moving is a few tenths of a millimetre of arrival
+delay, against a 0.4 mm encoder noise floor and a cell that waits for the part with slack. The
+detector is not blind to it - it is reading the pulley, which compliance does not move.
+
+So this omission is free in this cell and would not be free in a different one: a longer conveyor, a
+belt doing the work of the cycle rather than feeding it, or a part-driven phase machine would all
+turn the same time constant into a real cycle-time change. The knob is there so that cell can be run.
+
 ## Demo
 
 `demo/index.html` is one self-contained file, no server and no network calls: it runs the twin live
@@ -254,7 +286,11 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
   plausible values for a small workcell, not measurements. The twin is not validated against
   hardware.
 * **The plant is deliberately simple.** Two revolute joints, a belt, a vacuum gripper. No backlash,
-  no belt compliance, no part dynamics, no vision, no PLC scan cycle.
+  no part dynamics, no vision, no PLC scan cycle. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
+  rather than an absence, and it is measured in the section above: every column is flat, because the
+  belt is already at speed when a run starts and a 1.5% surface-speed error over a part's short
+  travel is tenths of a millimetre against a 0.4 mm encoder floor. That is a statement about this
+  cell, not about compliant belts.
 * **A small encoder bias is not detected at any severity tested**, and that is a property of the
   feature set, not a tuning failure: the controller drives the measured joint to the command, so the
   bias leaves both the tracking error and the twin residual. It needs an independent position
@@ -299,7 +335,7 @@ statistic agrees to 5.7e-14. Open the file directly from a fresh clone.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 27 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 32 tests, no pytest needed
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
 python3 tools/run_matrix.py --merge               # merge only, from the per-family files

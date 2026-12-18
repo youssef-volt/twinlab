@@ -8,9 +8,14 @@ seeds for the same reason.
 from dataclasses import dataclass, replace
 from typing import Any
 
+import json
+import os
+
 import numpy as np
 
 from . import detect, twin as tw
+
+RES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 
 DURATION_S: float = 30.0
 FAULT_START_S: float = 10.0
@@ -192,3 +197,59 @@ def to_markdown(rep: dict[str, Any]) -> str:
                      % (healthy["alarms"], healthy["minutes"],
                         healthy["false_alarms_per_min"]))
     return "\n".join(lines)
+
+#: belt compliances the compliance case sweeps, seconds for the surface to reach pulley speed
+BELT_TAUS = (0.0, 0.5, 1.0, 3.0)
+#: the slip the belt-edge section puts at the detector's edge, as a belt scale
+COMPLIANCE_SLIP = 0.985
+
+
+def compliance_case(seeds=(21, 22, 23), duration_s=60.0, start_s=10.0, baseline=None):
+    """What the belt's own compliance does to this cell, if anything.
+
+    The plant has no belt compliance: the part moves at the speed the pulley is running. A real
+    timing belt stretches under load, so the surface under the part takes a moment to reach the
+    pulley's speed - and the pulley measurement, which is what the detector's ``belt_err`` reads, does
+    not move at all. This sweeps that time constant with the cell healthy and with a slip the detector
+    is known to catch, and reports what the detector did, so the Limits entry is measured rather than
+    asserted.
+    """
+    if baseline is None:
+        with open(os.path.join(RES, "baseline.json")) as fh:
+            b = json.load(fh)
+        baseline = detect.Baseline(mean=b["mean"], std=b["std"], threshold=b["threshold"],
+                                   persist_frames=b["persist_frames"])
+    rows = []
+    for tau in BELT_TAUS:
+        for label, slip in (("healthy", 1.0), ("1.5% slip", COMPLIANCE_SLIP)):
+            caught, delays, cycles = 0, [], []
+            for seed in seeds:
+                fault = None if slip == 1.0 else tw.Fault(name="belt slip", start_s=start_s,
+                                                          belt_scale=slip)
+                frames = tw.Twin(fault=fault, sensors=tw.Sensors(seed=seed),
+                                 belt_tau_s=tau).run(duration_s)
+                alarms = detect.alarm_times(detect.features(frames), baseline)
+                if alarms:
+                    caught += 1
+                    after = [a for a in alarms if a >= start_s]
+                    if after:
+                        delays.append(after[0] - start_s)
+                cyc = [f["cycle_s"] for f in frames if f["cycle_s"]]
+                if cyc:
+                    cycles.append(float(np.median(cyc)))
+            rows.append({"belt_tau_s": tau, "case": label, "runs": len(seeds),
+                         "runs_alarmed": caught,
+                         "median_delay_s": float(np.median(delays)) if delays else None,
+                         "median_cycle_s": float(np.median(cycles)) if cycles else None})
+    return rows
+
+
+def compliance_markdown(rows):
+    out = ["| belt compliance (s) | case | runs that alarmed | median delay | median cycle |",
+           "| ---: | --- | ---: | ---: | ---: |"]
+    for r in rows:
+        out.append("| %g | %s | %d of %d | %s | %s |" % (
+            r["belt_tau_s"], r["case"], r["runs_alarmed"], r["runs"],
+            "%.1f s" % r["median_delay_s"] if r["median_delay_s"] is not None else "-",
+            "%.2f s" % r["median_cycle_s"] if r["median_cycle_s"] is not None else "-"))
+    return "\n".join(out)

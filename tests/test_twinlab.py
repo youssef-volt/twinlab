@@ -500,5 +500,34 @@ def test_the_long_healthy_run_is_stationary_and_stays_under_the_threshold():
     assert max(peaks) < drift["threshold"] * 0.75, (peaks, drift["threshold"])
     assert peaks[-1] <= peaks[0] * 1.05, peaks
 
+
+def test_belt_compliance_is_a_knob_that_changes_nothing_in_this_cell():
+    """Measured, not asserted: the lag reaches neither the detector nor the cycle time here."""
+    from twinlab import bench
+    rows = bench.compliance_case(seeds=(21, 22), duration_s=40.0)
+    healthy = [r for r in rows if r["case"] == "healthy"]
+    slipped = [r for r in rows if r["case"] == "1.5% slip"]
+    assert all(r["runs_alarmed"] == 0 for r in healthy), healthy
+    assert all(r["runs_alarmed"] == r["runs"] for r in slipped), slipped
+    cycles = {r["median_cycle_s"] for r in rows}
+    delays = {r["median_delay_s"] for r in slipped}
+    assert len(cycles) == 1, cycles           # the cycle does not move with the belt's compliance
+    assert len(delays) == 1, delays           # and neither does the detection delay
+    text = " ".join(open(os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "README.md")).read().split())
+    assert "What the belt's own compliance costs, which is nothing here" in text
+
+
+def test_the_readme_states_the_number_of_tests_this_file_runs():
+    """The count went stale twice tonight, so it is checked rather than maintained by hand."""
+    import inspect
+    import re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    text = open(os.path.join(root, "README.md")).read()
+    stated = re.search(r"tests/test_twinlab\.py\s+# (\d+) tests", text)
+    here = [n for n, f in globals().items() if n.startswith("test_") and callable(f)]
+    assert stated is not None, "the reproduce block does not state a count"
+    assert int(stated.group(1)) == len(here), (stated.group(1), len(here))
+
 if __name__ == "__main__":
     main()
