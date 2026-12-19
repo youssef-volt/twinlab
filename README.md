@@ -557,7 +557,10 @@ known temperature, which is a sensor this cell does not have.
   degrees plus 0.96 of half the gap from 0.2 degrees to 2, and the detector catches the gap in 1.4 to
   2.2 seconds but names it encoder bias every time, because a gap and a bias leave the same tracking
   error and the gap leaves nothing else. A gap in a different place - in the belt rather than the
-  joint - is not modelled. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
+  joint - is not modelled, and on this cell it could not be told apart from the joint one if it were:
+  the encoder reads the joint, so lost motion anywhere between the motor and the joint reaches the
+  detector as the same deadband the controller has to cross. What would separate them is an encoder on
+  the motor, which is the usual arrangement on a belt axis and the one this cell does not have. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
   rather than an absence, and it is measured in the section above: every column is flat, because the
   belt is already at speed when a run starts and a 1.5% surface-speed error over a part's short
   travel is tenths of a millimetre against a 0.4 mm encoder floor. That is a statement about this
