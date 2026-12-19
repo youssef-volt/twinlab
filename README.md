@@ -626,9 +626,10 @@ python3 -m twinlab simulate --seconds 20          # run the cell, print the cycl
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
 python3 tests/test_twinlab.py                     # 47 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
-python3 -m twinlab bench --out results            # the detection matrix (~4 min)
+python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
-python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
+python3 tools/run_matrix.py                       # the shipped matrix: 20 seeds a case, resumable
+#                                                  # (delete results/cases_*.json and results/partial to re-simulate)
 python3 tools/run_matrix.py --merge               # merge only, from the per-family files
 python3 tools/make_figures.py                     # figures from the committed results
 python3 tools/parity_check.py                     # node: the browser twin vs the Python twin
