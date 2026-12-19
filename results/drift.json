@@ -1,0 +1,69 @@
+{
+ "case": [
+  {
+   "bearing_scale": 1.0,
+   "drift_pct": 0.0,
+   "runs": 3,
+   "runs_alarmed": 0,
+   "peak_z": 3.1548029678238643,
+   "calls": [],
+   "feature": null
+  },
+  {
+   "bearing_scale": 1.02,
+   "drift_pct": 2.0,
+   "runs": 3,
+   "runs_alarmed": 0,
+   "peak_z": 3.3997390573660136,
+   "calls": [],
+   "feature": null
+  },
+  {
+   "bearing_scale": 1.03,
+   "drift_pct": 3.0,
+   "runs": 3,
+   "runs_alarmed": 3,
+   "peak_z": 5.215413761557704,
+   "calls": [
+    "bearing friction"
+   ],
+   "feature": "resid_j1"
+  },
+  {
+   "bearing_scale": 1.05,
+   "drift_pct": 5.0,
+   "runs": 3,
+   "runs_alarmed": 3,
+   "peak_z": 11.758858200408437,
+   "calls": [
+    "bearing friction"
+   ],
+   "feature": "resid_j1"
+  }
+ ],
+ "rate": [
+  {
+   "ramp_s": 30.0,
+   "runs": 2,
+   "runs_alarmed": 2,
+   "median_alarm_s": 21.189999999999998,
+   "median_drift_at_alarm": 0.03531666666666666
+  },
+  {
+   "ramp_s": 120.0,
+   "runs": 2,
+   "runs_alarmed": 2,
+   "median_alarm_s": 76.00999999999999,
+   "median_drift_at_alarm": 0.031670833333333336
+  },
+  {
+   "ramp_s": 240.0,
+   "runs": 2,
+   "runs_alarmed": 2,
+   "median_alarm_s": 142.66,
+   "median_drift_at_alarm": 0.029720833333333335
+  }
+ ],
+ "threshold": 4.7592777251147815,
+ "ramp_total_frac": 0.05
+}

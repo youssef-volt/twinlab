@@ -155,6 +155,22 @@ def cmd_margins(args: argparse.Namespace) -> None:
         c["severity"], c["family"], c["seed"], c["predicted"], c["best"], c["runner_up"], c["second"]))
 
 
+def cmd_drift(args: argparse.Namespace) -> None:
+    """A healthy cell that creeps: how much friction rise the fixed baseline tolerates."""
+    rep = bench.drift_report(args.results)
+    case_md = bench.drift_case_markdown(rep["case"])
+    rate_md = bench.drift_rate_markdown(rep["rate"])
+    if args.write:
+        with open(os.path.join(args.results, "drift.json"), "w") as fh:
+            json.dump(rep, fh, indent=1)
+    if args.json:
+        print(json.dumps(rep, indent=1))
+        return
+    print(case_md)
+    print("")
+    print(rate_md)
+
+
 def cmd_simulate(args: argparse.Namespace) -> None:
     fault = tw.Fault(name=args.fault, start_s=args.fault_start, bearing=args.bearing,
                      belt_scale=args.belt_scale, vacuum_leak_kpa_s=args.vacuum_leak,
@@ -255,6 +271,12 @@ def main() -> None:
     ls.add_argument("--no-margin", action="store_true")
     ls.add_argument("--json", action="store_true")
     ls.set_defaults(func=cmd_loadsep)
+
+    d = sub.add_parser("drift", help="a healthy cell whose friction creeps, and what it costs")
+    d.add_argument("--results", default="results")
+    d.add_argument("--write", action="store_true")
+    d.add_argument("--json", action="store_true")
+    d.set_defaults(func=cmd_drift)
 
     s = sub.add_parser("simulate", help="run the cell for a while, optionally with a fault")
     s.add_argument("--seconds", type=float, default=20.0)

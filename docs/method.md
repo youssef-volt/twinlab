@@ -17,6 +17,15 @@ The healthy cell completes a cycle every 2.76 s with a peak motor current of 6.3
 hardware; the parameters are plausible values for a small cell, and `twinlab/model.py` is where
 they live.
 
+The plant has a knob for the cell's own creep as well as for its faults: `Twin(drift_frac=...,
+drift_ramp_s=...)` raises the Coulomb term by `drift_frac` over `drift_ramp_s` seconds and breaks
+nothing, which is what a bearing does on its way to running temperature. It defaults to zero, so
+every number in the fault matrix is unchanged, and the README's drift section is where it is priced:
+the shipped baseline tolerates +2% and alarms at +3%, and the alarm arrives at the same +3% whether
+the rise takes thirty seconds or four minutes, because no feature here is averaged over more than
+2.5 s. A creep and a step are therefore the same event to this detector once they are the same size,
+and the cell cannot tell a warm bearing from a worn one.
+
 ## Faults
 
 Five families, three severities each, all injected at a known time into the same code path:

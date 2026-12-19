@@ -66,7 +66,9 @@ class Twin:
 
     def __init__(self, fault: Fault | None = None, sensors: Sensors | None = None,
                  belt_tau_s: float = 0.0, backlash_rad: float = 0.0,
-                 backlash_start_s: float = 0.0, scan_s: float = 0.0) -> None:
+                 backlash_start_s: float = 0.0, scan_s: float = 0.0,
+                 drift_frac: float = 0.0, drift_ramp_s: float = 0.0,
+                 drift_start_s: float = 0.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -81,6 +83,13 @@ class Twin:
         #: Zero means the controller runs at the integration step, which is what the rest of the
         #: package does and what no real drive does.
         self.scan_s = float(scan_s)
+        #: a healthy cell's own slow drift: bearing friction rising by ``drift_frac`` (as a fraction
+        #: of the nominal Coulomb term) over ``drift_ramp_s``, starting at ``drift_start_s``. This is
+        #: not a fault - nothing is broken - it is the warm-up a machine does over a shift, and it is
+        #: what the fixed healthy baseline has to survive.
+        self.drift_frac = float(drift_frac)
+        self.drift_ramp_s = float(drift_ramp_s)
+        self.drift_start_s = float(drift_start_s)
         self._tau_held = None
         self._scan_count = 0
         self.belt_rate = BELT_SPEED
@@ -111,6 +120,22 @@ class Twin:
     def active(self) -> Fault:
         """The fault parameters in force now: nominal until ``start_s``, the fault after it."""
         return self.fault if self.t >= self.fault.start_s else self._nominal
+
+    def drift(self) -> float:
+        """How far the slow drift has run, as a fraction of the nominal friction: 0 to drift_frac."""
+        if self.drift_frac == 0.0 or self.t < self.drift_start_s:
+            return 0.0
+        if self.drift_ramp_s <= 0.0:
+            return self.drift_frac
+        return self.drift_frac * min(1.0, (self.t - self.drift_start_s) / self.drift_ramp_s)
+
+    def bearing_now(self):
+        """The bearing scale in force, fault and drift together: the number friction multiplies."""
+        b = self.active().bearing
+        g = 1.0 + self.drift()
+        if isinstance(b, tuple):
+            return tuple(v * g for v in b)
+        return b * g
 
     # ---- trajectory ------------------------------------------------------------
     def _goto(self, phase: str, target: np.ndarray, duration: float) -> None:
@@ -199,7 +224,7 @@ class Twin:
         qdd = np.linalg.solve(m.mass_matrix(self.q, payload),
                               tau - m.coriolis(self.q, self.qd, payload)
                               - m.gravity(self.q, payload)
-                              - m.friction(self.qd, self.active().bearing))
+                              - m.friction(self.qd, self.bearing_now()))
         self.qd = self.qd + qdd * DT
         self.q = np.clip(self.q + self.qd * DT, m.LIMITS[:, 0], m.LIMITS[:, 1])
         self.qdd = qdd
@@ -211,7 +236,7 @@ class Twin:
         q_meas[1] += self.active().encoder_bias_rad
         payload = self.part_mass if self.holding else 0.0
         i_meas = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
-                                                payload=payload, bearing=self.active().bearing))
+                                                payload=payload, bearing=self.bearing_now()))
         i_meas = i_meas + s.rng.normal(0.0, s.current_noise_a, 2)
         i_model = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
                                                 payload=PART_MASS if self.holding else 0.0,

@@ -487,6 +487,41 @@ def test_the_readme_quotes_the_scan_table():
     assert bench.scan_markdown(bench.scan_case()).splitlines()[2] in text
 
 
+def test_a_creep_is_the_bearing_fault_it_resembles():
+    """The drift knob is the friction scale, so the same rise must give the same frames as a fault."""
+    creep = tw.Twin(sensors=tw.Sensors(seed=41), drift_frac=0.05).run(15.0)
+    fault = tw.Twin(fault=tw.Fault(name="bearing friction", start_s=0.0, bearing=1.05),
+                    sensors=tw.Sensors(seed=41)).run(15.0)
+    assert [f["i"] for f in creep] == [f["i"] for f in fault]
+    rows = bench.drift_case(scales=(1.05,), seeds=(401,), duration_s=20.0)
+    # healthy the whole way, and the detector still names a bearing: that is the point of the entry
+    assert rows[0]["runs_alarmed"] == 1, rows
+    assert rows[0]["calls"] == ["bearing friction"], rows
+    assert rows[0]["feature"] in ("resid_j1", "resid_j2"), rows
+
+
+def test_the_drift_alarm_is_set_by_its_size_not_its_rate():
+    """Two ramps, one twice as long, must cross at the same amount of drift."""
+    rows = bench.drift_rate(ramps=(20.0, 40.0), seeds=(401,), tail_s=15.0)
+    assert all(r["runs_alarmed"] == 1 for r in rows), rows
+    a, b = rows[0]["median_drift_at_alarm"], rows[1]["median_drift_at_alarm"]
+    assert abs(a - b) < 0.01, rows
+    assert 0.02 < a < 0.05 and 0.02 < b < 0.05, rows
+
+
+def test_the_readme_quotes_the_drift_tables():
+    import json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "drift.json")) as fh:
+        rep = json.load(fh)
+    text = " ".join(open(os.path.join(root, "README.md")).read().split())
+    # both tables, every row: a header that matches and a row that does not is the failure this
+    # repository has shipped once already
+    for block in (bench.drift_case_markdown(rep["case"]), bench.drift_rate_markdown(rep["rate"])):
+        for line in block.splitlines():
+            assert " ".join(line.split()) in text, line
+
+
 def main(argv=None):
     """Run every check, or one slice of them: ``--part 2/4`` runs the second quarter.
 

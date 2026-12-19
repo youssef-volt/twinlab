@@ -496,6 +496,54 @@ classifier separates them by their other features, and on a gap that has no othe
 nothing to separate. So a mechanical fault arrives as a sensor fault, and the Limits entry that says
 the encoder bias needs an independent position reference is the same statement from the other side.
 
+## A healthy cell that creeps, and the three percent it tolerates
+
+Every number above is about a fault switched on at ten seconds. The other half of a detector's life is
+a cell that is working and slowly changing, and the Limits have said since the first version that this
+model has no slow drift in it - so two hours of quiet says something about a noisy detector and
+nothing about a bearing that warms up over a shift. `Twin(drift_frac=..., drift_ramp_s=...)` is that
+creep: the Coulomb term rises, by the same knob a bearing fault scales, and nothing is broken.
+
+```bash
+python3 -m twinlab drift --write
+```
+```
+| bearing friction | healthy runs that alarmed | peak z | alarmed runs named as |
+| ---: | ---: | ---: | --- |
+| +0% | 0 of 3 | 3.2 | - |
+| +2% | 0 of 3 | 3.4 | - |
+| +3% | 3 of 3 | 5.2 | bearing friction |
+| +5% | 3 of 3 | 11.8 | bearing friction |
+```
+
+The baseline is the one the repository ships, because a real line's baseline is whatever it was
+commissioned at. Two percent of extra friction on a healthy cell stays quiet. Three percent does not:
+every run alarms, on the residual, and the classifier - which is only asked once there is an alarm -
+names bearing friction. A cell that warms up gets a work order for a bearing that is not worn.
+
+How slow the creep is does not enter it:
+
+```
+| ramp to +5% | runs that alarmed | alarm at | drift at the alarm |
+| ---: | ---: | ---: | ---: |
+| 30 s | 2 of 2 | 21.2 s | +3.5% |
+| 120 s | 2 of 2 | 76.0 s | +3.2% |
+| 240 s | 2 of 2 | 142.7 s | +3.0% |
+```
+
+Eight times the ramp length, and the alarm lands at the same amount of drift every time, because no
+feature here remembers more than its 2.5 s window: a creep and a step are the same thing to this
+detector once they are the same size. That is what settles the Limits question. The tolerance is a
+size, not a rate, so a shift-length run would not have found anything the 30 s one did not - the two
+hours were never the right instrument for drift, rather than merely too short.
+
+The size is the uncomfortable part. Three percent of the Coulomb term is the whole margin, and the
+Coulomb term is a plausible value for a small workcell, not a measurement, so the margin is three
+percent of a guess. What the cell cannot do is tell this creep from a bearing actually wearing: both
+raise the same residual, and a baseline that adapted to the creep would also adapt to the wear and
+lose the slow fault the detector is best at. Separating them needs an absolute friction reference at a
+known temperature, which is a sensor this cell does not have.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -534,8 +582,14 @@ the encoder bias needs an independent position reference is the same statement f
   every twelve minutes would still be consistent with it. That is four times tighter than the
   six-minute control this repository shipped first. The long control (`tools/healthy_hours.py`, 8 runs
   of 15 min, 2 h of cell time) also saw zero and brings the bound to 0.025 per minute, one every forty
-  minutes, with the statistic flat across the run - but the model has no slow drift to produce a rare
-  alarm, so what two hours rules out is a noise-driven rate, not a real cell's drift over a shift.
+  minutes, with the statistic flat across the run - but a model with no slow drift in it can only
+  produce a noise-driven alarm, so what two hours rules out is a noise-driven rate. The drift is a
+  knob now (`Twin(drift_frac=..., drift_ramp_s=...)`) and the section above prices it: the fixed
+  baseline tolerates +2% of the Coulomb friction and alarms at +3%, every run, and the alarm lands at
+  the same +3% whether the creep takes thirty seconds or four minutes, so the question is a size and
+  not a duration. What is still unmeasured is the real machine's curve - the friction constants are
+  plausible values rather than measurements, so that +3% is three percent of a guess, and this cell
+  cannot tell a warm bearing from a worn one.
 * **The margin that was 0.009 is 0.83, and the number to distrust is the kilogram, not the call.**
   `twinlab margins` separates bearing friction and payload overload by 0.85 and 0.83 on the median
   run, and 0.4354 at the worst call, up from 0.009 and 0.0027 with the six features, because the
@@ -570,9 +624,10 @@ the encoder bias needs an independent position reference is the same statement f
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 44 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 47 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
+python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
 python3 tools/run_matrix.py --merge               # merge only, from the per-family files
 python3 tools/make_figures.py                     # figures from the committed results

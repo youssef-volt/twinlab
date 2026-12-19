@@ -464,3 +464,128 @@ def compliance_markdown(rows):
             "%.1f s" % r["median_delay_s"] if r["median_delay_s"] is not None else "-",
             "%.2f s" % r["median_cycle_s"] if r["median_cycle_s"] is not None else "-"))
     return "\n".join(out)
+
+
+#: bearing scales the drift sweep walks. None of these is a fault: the cell is healthy throughout,
+#: its friction is just higher than the baseline the detector was calibrated on
+DRIFT_SCALES: tuple[float, ...] = (1.00, 1.02, 1.03, 1.05)
+#: the total rise the rate case ramps to, and the ramp lengths it takes to get there
+DRIFT_FRAC: float = 0.05
+DRIFT_RAMPS: tuple[float, ...] = (30.0, 120.0, 240.0)
+DRIFT_SEEDS: tuple[int, ...] = (401, 402, 403)
+
+
+def _baseline(results: str = RES) -> detect.Baseline:
+    with open(os.path.join(results, "baseline.json")) as fh:
+        b = json.load(fh)
+    return detect.Baseline(mean=b["mean"], std=b["std"], threshold=b["threshold"],
+                           persist_frames=b["persist_frames"])
+
+
+def _shipped_classifier(base: detect.Baseline, results: str = RES) -> isolate.Centroids:
+    """The classifier as shipped, trained on the committed case runs."""
+    with open(os.path.join(results, "detection.json")) as fh:
+        doc = json.load(fh)
+    return isolate.train(doc["vectors"], base)
+
+
+def _drift_vector(frames: list[dict], base: detect.Baseline, start_s: float) -> dict[str, float]:
+    """The seven features the classifier reads, for one run: the six, plus the mass estimate."""
+    mean = {n: float(np.mean([f[n] for k, f in enumerate(detect.features(frames))
+                              if k / tw.SENSOR_HZ >= start_s + 2.0])) for n in detect.FEATURES}
+    mean[currentfit.NAME] = float(currentfit.estimate(frames, start_s)["dm_kg"] or 0.0)
+    return mean
+
+
+def drift_case(scales: tuple[float, ...] = DRIFT_SCALES, seeds: tuple[int, ...] = DRIFT_SEEDS,
+               duration_s: float = DURATION_S, results: str = RES,
+               model: isolate.Centroids | None = None) -> list[dict]:
+    """A healthy cell whose bearing friction sits above the baseline, and what the detector says.
+
+    The Limits say the model has no slow drift, so two hours of healthy cell time rules out a
+    noise-driven false-alarm rate and not a real cell's creep over a shift. This is the creep: the
+    friction scale rises, nothing else changes, and the cell is healthy the whole time. The
+    detector's baseline is the fixed one the repository ships, because a real line's baseline is
+    whatever it was commissioned at.
+    """
+    base = _baseline(results)
+    if model is None:
+        model = _shipped_classifier(base, results)
+    rows = []
+    for scale in scales:
+        peaks, calls, leading = [], [], []
+        for seed in seeds:
+            frames = tw.Twin(sensors=tw.Sensors(seed=seed), drift_frac=scale - 1.0).run(duration_s)
+            feats = detect.features(frames)
+            stat = detect.statistic(feats, base)
+            d = detect.dominant_feature(feats, base)
+            peaks.append(float(max(stat)) if stat else 0.0)
+            if d["alarmed"]:
+                leading.append(d["at_alarm"])
+                # what the shipped classifier says about a healthy cell that has crept up: the
+                # classifier is only consulted once there is an alarm, so it is only asked here
+                calls.append(model.predict(_drift_vector(frames, base, 0.0)))
+        rows.append({"bearing_scale": scale, "drift_pct": round(100.0 * (scale - 1.0), 1),
+                     "runs": len(seeds), "runs_alarmed": len(leading),
+                     "peak_z": float(np.median(peaks)),
+                     "calls": sorted(set(calls)),
+                     "feature": leading[0] if leading else None})
+    return rows
+
+
+def drift_case_markdown(rows) -> str:
+    out = ["| bearing friction | healthy runs that alarmed | peak z | alarmed runs named as |",
+           "| ---: | ---: | ---: | --- |"]
+    for r in rows:
+        out.append("| +%.0f%% | %d of %d | %.1f | %s |" % (
+            r["drift_pct"], r["runs_alarmed"], r["runs"], r["peak_z"],
+            ", ".join(r["calls"]) if r["calls"] else "-"))
+    return "\n".join(out)
+
+
+def drift_rate(frac: float = DRIFT_FRAC, ramps: tuple[float, ...] = DRIFT_RAMPS,
+               seeds: tuple[int, ...] = DRIFT_SEEDS[:2], results: str = RES,
+               tail_s: float = 25.0) -> list[dict]:
+    """The same total rise, reached over different times: does the alarm wait for the rate or the size?
+
+    If the detector had a memory longer than its 2.5 s feature window, a slow creep would never look
+    like a fault and the shift-length case would need its own two-hour run. If it has none, the alarm
+    fires when the drift crosses a size, whatever the ramp, and the two-hour control is irrelevant to
+    drift rather than merely insufficient for it.
+    """
+    base = _baseline(results)
+    rows = []
+    for ramp in ramps:
+        at, drift_at, alarmed = [], [], 0
+        for seed in seeds:
+            frames = tw.Twin(sensors=tw.Sensors(seed=seed), drift_frac=frac,
+                             drift_ramp_s=ramp).run(ramp + tail_s)
+            d = detect.dominant_feature(detect.features(frames), base)
+            if d["alarmed"]:
+                alarmed += 1
+                at.append(float(d["at_alarm_s"]))
+                drift_at.append(frac * min(1.0, float(d["at_alarm_s"]) / ramp))
+        rows.append({"ramp_s": ramp, "runs": len(seeds), "runs_alarmed": alarmed,
+                     "median_alarm_s": float(np.median(at)) if at else None,
+                     "median_drift_at_alarm": float(np.median(drift_at)) if drift_at else None})
+    return rows
+
+
+def drift_rate_markdown(rows) -> str:
+    out = ["| ramp to +%.0f%% | runs that alarmed | alarm at | drift at the alarm |" % (
+        100.0 * DRIFT_FRAC),
+        "| ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        out.append("| %.0f s | %d of %d | %s | %s |" % (
+            r["ramp_s"], r["runs_alarmed"], r["runs"],
+            "%.1f s" % r["median_alarm_s"] if r["median_alarm_s"] is not None else "-",
+            "+%.1f%%" % (100.0 * r["median_drift_at_alarm"])
+            if r["median_drift_at_alarm"] is not None else "-"))
+    return "\n".join(out)
+
+
+def drift_report(results: str = RES) -> dict[str, Any]:
+    """Both halves of the drift measurement, from the shipped baseline and the shipped classifier."""
+    return {"case": drift_case(results=results), "rate": drift_rate(results=results),
+            "threshold": _baseline(results).threshold,
+            "ramp_total_frac": DRIFT_FRAC}
