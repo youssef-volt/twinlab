@@ -132,15 +132,24 @@ def cmd_margins(args: argparse.Namespace) -> None:
     with open(os.path.join(args.results, "detection.json")) as fh:
         vectors = json.load(fh)["vectors"]
     rep = isolate.margins(vectors, base, train_seeds=args.train_seeds)
+    # the same runs through the six-feature classifier this repository shipped before the mass
+    # estimate joined it, so the before column is measured and not remembered
+    before = isolate.margins(vectors, base, train_seeds=args.train_seeds,
+                             features=detect.FEATURES)
     if args.json:
-        print(json.dumps(rep, indent=1))
+        print(json.dumps({"shipped": rep, "six_features": before}, indent=1))
         return
-    print("%-18s %4s %14s %12s" % ("family", "runs", "median margin", "closest call"))
+    print("%-18s %4s %14s %12s %14s" % ("family", "runs", "median margin", "closest call",
+                                        "six features"))
     for name, row in rep["per_class"].items():
-        print("%-18s %4d %14.4f %12.4f" % (name, row["n"], row["median_margin"], row["min_margin"]))
+        print("%-18s %4d %14.4f %12.4f %14.4f" % (
+            name, row["n"], row["median_margin"], row["min_margin"],
+            before["per_class"][name]["median_margin"]))
     print("")
     print("%d held-out runs, median margin %.4f, closest %.4f." % (
         rep["runs"], rep["median_margin"], rep["min_margin"]))
+    print("Six-feature classifier on the same runs: median margin %.4f, closest %.4f." % (
+        before["median_margin"], before["min_margin"]))
     c = rep["closest"]
     print("The closest call was %s %s seed %d, called %s at %.4f against %s at %.4f." % (
         c["severity"], c["family"], c["seed"], c["predicted"], c["best"], c["runner_up"], c["second"]))
@@ -189,9 +198,10 @@ def cmd_loadsep(args: argparse.Namespace) -> None:
                                threshold=payload["threshold"],
                                persist_frames=payload["persist_frames"])
         vec = loadsep.vectors(rep)
-        base7 = loadsep.seventh_baseline(rep, base)
-        six = isolate.margins(vec, base)
-        seven = isolate.margins(vec, base7, features=detect.FEATURES + (loadsep.SEVENTH,))
+        # the same committed baseline the shipped classifier uses, so the seven column here is the
+        # one `twinlab margins` reports and not a second calibration
+        six = isolate.margins(vec, base, features=detect.FEATURES)
+        seven = isolate.margins(vec, base)
         print("")
         print("Held-out isolation, same runs, with and without the mass estimate:")
         print("%-20s %10s %10s" % ("family", "six", "seven"))

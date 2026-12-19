@@ -19,7 +19,15 @@ from typing import Any
 
 import numpy as np
 
-from . import detect
+from . import currentfit, detect
+
+#: the seventh feature: the current's fit for part mass, which is what separates a heavy part from a
+#: tight bearing. It is not in ``detect.FEATURES``, so it never raises an alarm and the detector's
+#: threshold is untouched; the classifier reads it and the detector does not.
+LOAD_FEATURE: str = currentfit.NAME
+
+#: the features the shipped classifier is trained and scored on
+SHIPPED: tuple[str, ...] = detect.FEATURES + (LOAD_FEATURE,)
 
 
 @dataclass
@@ -31,10 +39,11 @@ class Centroids:
     base: detect.Baseline
 
     min_norm: float = 0.5
-    #: the features the profiles are built on. The shipped classifier uses all of
-    #: ``detect.FEATURES``; a probe that asks "would a seventh feature help?" passes its own tuple
-    #: and leaves the shipped one alone.
-    features: tuple[str, ...] = detect.FEATURES
+    #: the features the profiles are built on. The shipped classifier uses ``SHIPPED`` - the six the
+    #: detector alarms on plus the mass estimate; passing ``detect.FEATURES`` reproduces the
+    #: six-feature classifier this repository shipped before, which is what the README's before
+    #: column is.
+    features: tuple[str, ...] = SHIPPED
 
     def predict(self, vector: dict[str, float]) -> str:
         """Name the fault for one run's feature means, or ``unnamed`` when there is no shape."""
@@ -46,7 +55,7 @@ class Centroids:
 
 
 def train(vectors: list[dict[str, Any]], base: detect.Baseline,
-          features: tuple[str, ...] = detect.FEATURES) -> Centroids:
+          features: tuple[str, ...] = SHIPPED) -> Centroids:
     """Fit centroids on labelled runs. ``vectors`` carry a ``family`` and a ``mean`` per feature."""
     classes = sorted({v["family"] for v in vectors})
     rows = []
@@ -60,7 +69,7 @@ def train(vectors: list[dict[str, Any]], base: detect.Baseline,
 
 def confusion(vectors: list[dict[str, Any]], base: detect.Baseline,
               train_seeds: int = 10,
-              features: tuple[str, ...] = detect.FEATURES) -> dict[str, Any]:
+              features: tuple[str, ...] = SHIPPED) -> dict[str, Any]:
     """Train on the first ``train_seeds`` seeds of each class, score on the rest."""
     by_class: dict[str, list[dict[str, Any]]] = {}
     for v in vectors:
@@ -100,7 +109,7 @@ def to_markdown(rep: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 def margins(vectors: list[dict[str, Any]], base: detect.Baseline, train_seeds: int = 10,
-            features: tuple[str, ...] = detect.FEATURES) -> dict[str, Any]:
+            features: tuple[str, ...] = SHIPPED) -> dict[str, Any]:
     """How close each held-out call was: the gap between the best and the second class.
 
     Accuracy on its own says nothing about how much room there was. A cosine classifier that is

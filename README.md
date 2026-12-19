@@ -31,6 +31,12 @@ after `belt_err` changed from a mean of the absolute difference to the absolute 
 one; the belt-slip edge, the healthy control and the confusion matrix are all measured from that
 same regenerated run.
 
+The classifier reads seven features: the six the detector alarms on, plus the current's fit for the
+part's mass. The seventh is not in the detector's statistic, so it cannot raise an alarm and the
+threshold does not move - the matrix below is the same matrix the six-feature classifier produced,
+cell for cell. What it changes is which way a run points, and that is the only thing the classifier
+reads.
+
 Zero observed is not a zero rate, and the control is thinner than that line makes it sound.
 Seventy-two runs of 30 s is thirty-six minutes of cell time; zero alarms in thirty-six minutes at 95%
 confidence only excludes a false-alarm rate above **0.08 per minute**, one every twelve minutes:
@@ -178,32 +184,36 @@ counted is 3.0, at 39.8 per minute.
 The isolation score is 100% on 250 held-out runs, regenerated from current code, and a confusion
 matrix cannot say more than that.
 How close each call was is a different question, and `twinlab margins` answers it from the same
-committed runs: the gap between the best class and the second one, per family.
+committed runs: the gap between the best class and the second one, per family, for the shipped
+classifier and for the six-feature one it replaced.
 
 ```
-family             runs  median margin closest call
-bearing friction     50         0.0090       0.0070
-belt slip            50         0.8774       0.7359
-encoder bias         50         0.7420       0.5268
-payload overload     50         0.0094       0.0027
-vacuum leak          50         0.5544       0.4322
+family             runs  median margin closest call   six features
+bearing friction     50         0.8491       0.8331         0.0090
+belt slip            50         0.8797       0.7333         0.8774
+encoder bias         50         0.7141       0.5094         0.7420
+payload overload     50         0.8328       0.8282         0.0094
+vacuum leak          50         0.5554       0.4354         0.5544
 
-250 held-out runs, median margin 0.5540, closest 0.0027.
-The closest call was severe payload overload seed 112, called payload overload at 0.9974 against bearing friction at 0.9947.
+250 held-out runs, median margin 0.8300, closest 0.4354.
+Six-feature classifier on the same runs: median margin 0.5540, closest 0.0027.
+The closest call was mild vacuum leak seed 112, called vacuum leak at 0.9673 against encoder bias at 0.5319.
 ```
 
-Two families are named with real room to spare: belt slip at 0.88 and encoder bias at 0.74, both of
-which the signed `belt_err` restored - they sat at 0.16 and 0.14 with the older feature, which
-rectified the belt noise into a bias every class had to climb over. Bearing friction and payload
-overload are the tight pair now, separated by 0.009 on the median run and 0.003 at the worst, because
-both raise `resid_j1` and their profiles point almost the same way in feature space. The classifier is
-right every time on these runs and it would not take much - a hotter bearing, a lighter payload, a
-different mounting - for it to be wrong.
+The last column is the classifier this repository shipped before the mass estimate joined it, on the
+same 250 runs: bearing friction and payload overload separated by 0.009 on the median run and 0.0027
+at the worst, because both raise `resid_j1` and their six-feature profiles point almost the same way.
+Right every time, and one hot bearing away from being wrong. The seventh feature opens that pair to
+0.85 and 0.83 and lifts the worst call in the matrix from 0.0027 to 0.4354, and the other four
+families give up between 0.000 and 0.028 of margin, which is what adding an axis that is noise for
+them costs. Belt slip and encoder bias keep the room the signed `belt_err` restored: they sat at 0.16
+and 0.14 with the older, rectified feature, which turned the belt noise into a bias every class had
+to climb over.
 
-That is worth knowing before the 100% is quoted anywhere. Separating load from friction needs a
-feature that responds to one and not the other - current at steady speed against current during
-acceleration is the obvious candidate - and this cell does not compute one. The margin table is how
-you would know whether adding it worked.
+What the score still cannot say is anything about a machine that is not this one. The mass estimate
+is a fit on the model's own torque constant and friction constants, so a real drive's error there
+scales every kilogram in it; the separation survives that because it is a difference between two
+regressors on the same torque, and the absolute kilograms do not.
 
 ### The feature that separates load from friction, measured
 
@@ -258,32 +268,27 @@ leave the current untouched by construction, and the estimate reads what a healt
 -0.0002 kg on eight of those nine rows and -0.0006 on the ninth, the severe leak, which costs grasps
 and leaves as few as 32 frames to fit where a clean run gives 1824.
 
-Then the question the margin table asked, on the same 250 held-out runs, the six shipped features
-against the same six plus this estimate as a seventh:
+Then the question the margin table asked - does this separate the two tight families on the 250
+held-out runs - is answered in the margins section above, which is now measured with the feature in
+the shipped classifier rather than as a probe beside it: the pair goes from 0.009 to 0.83, and the
+worst call in the matrix from 0.0027 to 0.4354, with accuracy still 100% and every family keeping
+its calls.
 
-| family | median margin, six features | with the mass estimate |
-| --- | ---: | ---: |
-| bearing friction | 0.0090 | 0.8825 |
-| payload overload | 0.0094 | 0.8872 |
-| belt slip | 0.8775 | 0.8760 |
-| encoder bias | 0.7420 | 0.7210 |
-| vacuum leak | 0.5544 | 0.5498 |
-| all 250 runs | 0.5540 | 0.8678 |
-| closest call | 0.0027 | 0.4177 |
+Shipping it was cheaper than this section first predicted, which is worth writing down. The detector
+is untouched: the statistic is still the largest one-sided z over the six, the threshold is still
+4.76, and the regenerated `results/detection.json` carries the same 300 runs with the same delays
+and the same counts as the file before the change - that is the check that the seventh feature
+cannot raise an alarm, rather than a promise that it does not. The classifier's baseline for it comes
+from the same eight calibration runs as the other six (mean -0.00016 kg, standard deviation
+0.00059 kg), so the repository has one baseline rather than two. And `demo/engine.js` did not need
+the port this section used to predict: the browser twin carries the model, the state machine and the
+detector statistic, and isolation has always been Python only, so the parity check is untouched.
 
-Accuracy stays 100% on those runs with the seventh feature in, and every family keeps its calls. The
-pair that was separated by 0.009 opens to 0.88, and the worst call in the matrix goes from 0.0027 to
-0.4177. The other four families give up between 0.0015 and 0.021 of margin, which is what adding a
-feature to a cosine match does when the new axis is noise for them.
-
-Two things this does not do. It does not change the shipped detector: the seven-feature column is a
-probe over saved runs, and shipping it would mean re-calibrating the baseline on healthy runs,
-regenerating every table in this README from it, and porting the feature into `demo/engine.js`,
-whose statistic is checked frame by frame against the Python twin. And it is an upper bound in the
-same way the confusion matrix is - the plant and the estimator are the same equations, and the fit
-uses the model's torque constant and friction constants. A real drive's torque constant drifts, and
-a 10% error there would put 10% on every kilogram in the table above. What survives that error is
-the separation, because it is a difference between two regressors on the same torque rather than an
+What shipping does not change is the ceiling. The estimate is an upper bound in the same way the
+confusion matrix is - the plant and the estimator are the same equations, and the fit uses the
+model's torque constant and friction constants. A real drive's torque constant drifts, and a 10%
+error there would put 10% on every kilogram in the table above. What survives that error is the
+separation, because it is a difference between two regressors on the same torque rather than an
 absolute weight: a scale error moves the payload column and the bearing column together, and the
 classes stay apart.
 
@@ -362,7 +367,7 @@ fresh runs of the moderate severity of each family, seeds 111 to 114 - held out 
 ```
 noise x1.0 (this cell):   20 of 20 correct
 noise x1.5:               16 of 20, encoder bias 0 of 4
-noise x2.0:               15 of 20, encoder bias 0 of 4, payload overload 3 of 4
+noise x2.0:               16 of 20, encoder bias 0 of 4
 ```
 
 The control row matters as much as the others: at this cell's own noise the reconstruction scores
@@ -374,11 +379,14 @@ place: encoder bias goes from 4 of 4 to 0 of 4 and stays there. That is the fami
 was always weakest on - the Limits have said since the first version that a small encoder bias leaves
 both the tracking error and the twin residual, because the controller drives the measured joint to the
 command - so a noisier encoder is exactly the change that pushes it below the other classes. The other
-four families survive a doubling of the noise, with payload overload losing one call out of four.
+four families survive a doubling of the noise, and payload overload survives it on the strength of
+the mass estimate: the six-feature classifier lost one of its four calls at 2x, and the shipped
+seven-feature one loses none, because a noisier current still says how heavy the part is even when it
+blurs which residual is loudest.
 
 So the 100% is a statement about this cell's sensors. A drive with a noisier current sense or a
 cheaper encoder would keep four of the five diagnoses and lose the fifth, and the number to quote for
-that machine is 15 of 20 rather than 100%.
+that machine is 16 of 20 rather than 100%.
 
 ## Demo
 
@@ -528,13 +536,14 @@ the encoder bias needs an independent position reference is the same statement f
   of 15 min, 2 h of cell time) also saw zero and brings the bound to 0.025 per minute, one every forty
   minutes, with the statistic flat across the run - but the model has no slow drift to produce a rare
   alarm, so what two hours rules out is a noise-driven rate, not a real cell's drift over a shift.
-* **Isolation is 100% by a hair on two families.** The margin table in `twinlab margins`, regenerated
-  with the current feature set, shows bearing friction and payload overload separated by 0.009 on the
-  median run and 0.003 at the worst, so the score is real but the room is not; a different mounting or
-  a lighter payload could flip it. Belt slip (0.88), encoder bias (0.74) and vacuum leak (0.55) have
-  room to spare. The section above measures the feature that would fix it, and it does fix it - 0.88
-  between the pair, 0.42 at the worst call - but as a probe over saved runs, so the score this
-  repository ships is still the one with 0.009 in it.
+* **The margin that was 0.009 is 0.83, and the number to distrust is the kilogram, not the call.**
+  `twinlab margins` separates bearing friction and payload overload by 0.85 and 0.83 on the median
+  run, and 0.4354 at the worst call, up from 0.009 and 0.0027 with the six features, because the
+  classifier now reads the current's fit for the part's mass. The other four families give up between
+  0.000 and 0.028 of margin to it. What the score still cannot promise is a machine that is not this
+  one: the estimate is a fit on the model's own torque constant and friction constants, so its
+  kilograms are upper bounds, and only the separation between two faults survives a common scale
+  error.
 * **Isolation accuracy is an upper bound, and the cross-cell run prices it.** The faults are generated
   by the same model the detector uses, so the classes are cleaner than a real machine would give. The
   confusion matrix is on held-out seeds; the section above scores it on a cell whose sensors are
@@ -547,12 +556,13 @@ the encoder bias needs an independent position reference is the same statement f
   It is still one port of one model, so a mistake shared by both would not be caught.
 * **The dashboard runs at 25 Hz**, one sample per 40 ms of cell time, which is what the recorded
   telemetry uses. The twin steps internally at 1 kHz; the display decimates.
-* **One part type, one layout.** Parts differ only in mass. The mass is not estimated by the shipped
-  detector, though `twinlab loadsep` shows the current carries it: 0.0008 kg worst error over the
-  matrix, 0.0007 kg on a healthy cell, from a two-parameter fit on the residual. That is a probe and
-  not a sensor - the fit uses the model's own torque constant and friction constants, so a real
-  cell's kilograms would be scaled by how well those are known, and a common scale error would not
-  disturb the separation the section above measures.
+* **One part type, one layout.** Parts differ only in mass. The shipped *classifier* reads the mass
+  the current carries - `twinlab loadsep` measures the fit at 0.0008 kg worst error over the matrix,
+  0.0007 kg on a healthy cell - but the shipped *detector* does not, so a heavy part and a tight
+  bearing still arrive as the same alarm and are separated afterwards, by the classifier, not by the
+  threshold. The estimate is not a sensor: the fit uses the model's own torque constant and friction
+  constants, so a real cell's kilograms would be scaled by how well those are known, and a common
+  scale error would not disturb the separation the section above measures.
 
 ## Reproduce it
 
@@ -560,7 +570,7 @@ the encoder bias needs an independent position reference is the same statement f
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 43 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 44 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out results            # the detection matrix (~4 min)
 python3 tools/run_matrix.py                       # the healthy control and the case matrix, resumable
@@ -582,6 +592,7 @@ that were rejected on measurement; `docs/telemetry.md` is the frame contract.
 ```
 twinlab/model.py        geometry, IK, mass matrix, Coriolis, gravity, joint friction
 twinlab/twin.py         Fault and Sensors dataclasses, state machine, controller, Twin.run()
+twinlab/currentfit.py   the current residual fitted for part mass and bearing scale
 twinlab/detect.py       features, healthy baseline, persistence test
 twinlab/isolate.py      per-class feature profiles and the confusion matrix
 twinlab/bench.py        the fault matrix and the markdown table it writes

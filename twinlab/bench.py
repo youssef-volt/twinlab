@@ -14,7 +14,7 @@ import os
 
 import numpy as np
 
-from . import detect, isolate, twin as tw
+from . import currentfit, detect, isolate, twin as tw
 from . import twin
 
 RES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
@@ -110,6 +110,12 @@ def run_matrix(duration_s: float = DURATION_S, start_s: float = FAULT_START_S,
     """Calibrate on healthy runs, then score every case on seeds the calibration never used."""
     calibration = [_run(None, s, duration_s) for s in calibration_seeds]
     base = detect.calibrate(calibration)
+    # the isolator's seventh feature gets its healthy statistics from these same calibration runs,
+    # so its z sits on the same footing as the six. The threshold above does not move: the
+    # detector's statistic is the largest z over ``detect.FEATURES``, which does not include it.
+    stats = currentfit.healthy_stats(calibration, start_s)
+    base.mean[isolate.LOAD_FEATURE] = stats.mean
+    base.std[isolate.LOAD_FEATURE] = stats.std
 
     healthy_alarms = 0
     for s in healthy_seeds:
@@ -325,6 +331,9 @@ def backlash_case(backlash_deg=(0.0, 0.5, 1.0, 2.0), seeds=(121, 122, 123, 124),
                 delays.append(alarms[0] - start_s)
             post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= start_s + 2.0]
             mean = {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES}
+            # the shipped classifier reads the mass estimate too, so a run it is asked to name has
+            # to carry it - otherwise the probe would be scoring a classifier nobody ships
+            mean[isolate.LOAD_FEATURE] = currentfit.estimate(frames, start_s)["dm_kg"]
             called.append(model.predict(mean))
             dom = detect.dominant(post, baseline)
             winners.append(max(set(dom), key=dom.count) if dom else "-")
@@ -387,6 +396,7 @@ def cross_cell(noise_scale=CROSS_CELL_NOISE, seeds=(111, 112, 113, 114), duratio
             # the same window the shipped vectors use: the two seconds after the fault has settled
             post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= start_s + 2.0]
             mean = {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES}
+            mean[isolate.LOAD_FEATURE] = currentfit.estimate(frames, start_s)["dm_kg"]
             called = model.predict(mean)
             hits += int(called == case.family)
         rows.append({"family": case.family, "severity": case.severity, "runs": len(seeds),

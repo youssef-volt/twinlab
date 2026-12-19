@@ -17,7 +17,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from twinlab import bench, detect, twin as tw  # noqa: E402
+from twinlab import bench, currentfit, detect, isolate, twin as tw  # noqa: E402
 
 RES = os.path.join(ROOT, "results")
 DURATION_S = 30.0
@@ -35,9 +35,16 @@ def baseline() -> dict:
     path = os.path.join(RES, "baseline.json")
     if os.path.exists(path):
         with open(path) as fh:
-            return json.load(fh)
+            cached = json.load(fh)
+        # a baseline without the seventh feature's statistics cannot score the classifier this
+        # repository ships, so it is rebuilt rather than trusted
+        if isolate.LOAD_FEATURE in cached.get("std", {}):
+            return cached
     runs = [tw.Twin(sensors=tw.Sensors(seed=s)).run(DURATION_S) for s in CALIBRATION_SEEDS]
     base = detect.calibrate(runs)
+    stats = currentfit.healthy_stats(runs, FAULT_START_S)
+    base.mean[isolate.LOAD_FEATURE] = stats.mean
+    base.std[isolate.LOAD_FEATURE] = stats.std
     payload = {"mean": base.mean, "std": base.std, "threshold": base.threshold,
                "persist_frames": base.persist_frames,
                "calibration_seeds": list(CALIBRATION_SEEDS)}
@@ -104,15 +111,22 @@ def run_one(base: detect.Baseline, family: str, severity: str, seed: int) -> dic
     path = _seed_path(family, severity, seed)
     if os.path.exists(path):
         with open(path) as fh:
-            return json.load(fh)
+            row = json.load(fh)
+        # a row cached before the isolator had a seventh feature is missing it, so it is recomputed
+        if isolate.LOAD_FEATURE in row.get("mean", {}):
+            return row
     case = next(c for c in bench.CASES if c.family == family and c.severity == severity)
     frames = tw.Twin(fault=case.fault(FAULT_START_S),
                      sensors=tw.Sensors(seed=seed)).run(DURATION_S)
     feats = detect.features(frames)
     post = [f for k, f in enumerate(feats) if k / tw.SENSOR_HZ >= FAULT_START_S + 2.0]
+    # the seventh entry is not a mean of anything: it is the current fit's answer for the whole
+    # post-fault window. It lives in the same dict because that is the vector the classifier reads.
+    mean = {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES}
+    mean[isolate.LOAD_FEATURE] = currentfit.estimate(frames, FAULT_START_S)["dm_kg"]
     row = {"seed": seed,
            "delay": detect.detect_delay(feats, base, FAULT_START_S),
-           "mean": {n: float(np.mean([f[n] for f in post])) for n in detect.FEATURES},
+           "mean": mean,
            "max_z": {n: float(max(base.z(n, f[n]) for f in post)) for n in detect.FEATURES}}
     os.makedirs(PARTIAL, exist_ok=True)
     with open(path, "w") as fh:
@@ -124,7 +138,12 @@ def family_cases(family: str, base: detect.Baseline, max_seeds: int | None = Non
     path = os.path.join(RES, "cases_%s.json" % family.replace(" ", "_"))
     if os.path.exists(path):
         with open(path) as fh:
-            return json.load(fh)
+            cached = json.load(fh)
+        # a family file written before the isolator had a seventh feature carries vectors without
+        # it, so it is rebuilt from the seed rows, which are invalidated the same way
+        rows = [v for c in cached["cases"] for v in c.get("vectors", [])]
+        if rows and all(isolate.LOAD_FEATURE in v.get("mean", {}) for v in rows):
+            return cached
     cases = [c for c in bench.CASES if c.family == family]
     out = []
     for case in cases:

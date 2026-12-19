@@ -5,7 +5,8 @@
   "track_err": 0.007015948327335493,
   "vacuum_gap": 1.5527590803065645,
   "belt_err": 0.00020640429340018477,
-  "cycle_over": 0.0
+  "cycle_over": 0.0,
+  "payload_kg": -0.00016442811774765493
  },
  "std": {
   "resid_j1": 0.002,
@@ -13,7 +14,8 @@
   "track_err": 0.0005,
   "vacuum_gap": 0.5,
   "belt_err": 0.0007,
-  "cycle_over": 0.02
+  "cycle_over": 0.02,
+  "payload_kg": 0.0005866365081294348
  },
  "threshold": 4.7592777251147815,
  "persist_frames": 100,

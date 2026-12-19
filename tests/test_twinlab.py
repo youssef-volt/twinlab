@@ -138,7 +138,7 @@ def test_isolation_names_the_family_it_was_trained_on():
     train = [vector(tw.Fault(name="bearing friction", bearing=1.25)),
              vector(tw.Fault(name="belt slip", belt_scale=0.92)),
              vector(tw.Fault(name="vacuum leak", vacuum_leak_kpa_s=300.0))]
-    model = isolate.train(train, base)
+    model = isolate.train(train, base, features=detect.FEATURES)
     assert model.predict(train[0]["mean"]) == "bearing friction"
     assert model.predict(train[1]["mean"]) == "belt slip"
     assert model.predict(train[2]["mean"]) == "vacuum leak"
@@ -359,7 +359,7 @@ def test_the_healthy_control_is_long_enough_to_be_worth_reporting():
     assert bound < 0.2, bound
 
 def test_the_isolation_margin_separates_the_two_near_collinear_families():
-    """100% accuracy and a margin of 0.003 are both true; the margin is the one that warns."""
+    """100% accuracy and a margin of 0.003 were both true; the mass estimate is what opened the gap."""
     import json
     from twinlab import detect, isolate
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -371,19 +371,22 @@ def test_the_isolation_margin_separates_the_two_near_collinear_families():
     with open(os.path.join(root, "results", "detection.json")) as fh:
         vectors = json.load(fh)["vectors"]
     rep = isolate.margins(vectors, base)
+    before = isolate.margins(vectors, base, features=detect.FEATURES)
     assert rep["runs"] == 250, rep["runs"]
-    # bearing friction and payload overload both raise resid_j1 and are the tight pair; the signed
-    # belt_err restored the room belt slip and encoder bias had lost, so those three are roomy
+    assert before["runs"] == 250, before["runs"]
+    # bearing friction and payload overload both raise resid_j1 and were the tight pair on the six
+    # features; the mass estimate is the axis that separates them, and it is in the shipped tuple
     tight = ("bearing friction", "payload overload")
     roomy = ("belt slip", "encoder bias", "vacuum leak")
     for name in tight:
-        assert rep["per_class"][name]["median_margin"] < 0.05, rep["per_class"][name]
+        assert before["per_class"][name]["median_margin"] < 0.05, before["per_class"][name]
+        assert rep["per_class"][name]["median_margin"] > 0.8, rep["per_class"][name]
     for name in roomy:
         assert rep["per_class"][name]["median_margin"] > 0.3, rep["per_class"][name]
-    assert rep["closest"]["margin"] < 0.005, rep["closest"]
-    assert rep["closest"]["family"] == "payload overload", rep["closest"]
+    assert before["min_margin"] < 0.005, before["min_margin"]
+    assert rep["min_margin"] > 0.4, rep["min_margin"]
     assert rep["min_margin"] <= rep["median_margin"]
-
+    assert isolate.SHIPPED == detect.FEATURES + (isolate.LOAD_FEATURE,)
 
 def test_the_readme_quotes_the_margins_it_measured():
     import json
@@ -605,10 +608,17 @@ def test_the_cross_cell_run_is_the_one_the_readme_quotes():
     assert worse["correct"] < same["correct"], (worse["correct"], same["correct"])
     bias = next(r for r in worse["rows"] if r["family"] == "encoder bias")
     assert bias["correct"] == 0, bias
+    # the doubling the README quotes: the mass estimate is what keeps payload overload in
+    worst = bench.cross_cell(noise_scale=2.0)
+    assert worst["correct"] == 16, worst
+    assert next(r for r in worst["rows"] if r["family"] == "payload overload")["correct"] == 4
+    assert next(r for r in worst["rows"] if r["family"] == "encoder bias")["correct"] == 0
     text = " ".join(open(os.path.join(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__))), "README.md")).read().split())
     assert "What happens on a cell that is not this one" in text
     assert "1.5x the sensor noise costs a" in text
+    assert "16 of 20, encoder bias 0 of 4" in text
+    assert "16 of 20 rather than 100%" in text
 
 def test_the_mass_estimate_reads_the_part_and_not_the_bearing():
     """A payload comes back in kilograms; a bearing fault must not look like one."""
@@ -646,34 +656,55 @@ def test_the_readme_quotes_the_loadsep_table_it_measured():
 
 
 def test_the_mass_estimate_widens_the_tight_isolation_margin():
-    """The README's six-vs-seven table, recomputed from the saved runs it came from."""
+    """Every line of the shipped margin table in the README, against the runs it came from."""
     import json
-    from twinlab import detect, isolate, loadsep
+    from twinlab import detect, isolate
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(os.path.join(root, "results", "baseline.json")) as fh:
         payload = json.load(fh)
     base = detect.Baseline(mean=payload["mean"], std=payload["std"],
                            threshold=payload["threshold"],
                            persist_frames=payload["persist_frames"])
-    with open(os.path.join(root, "results", "loadsep.json")) as fh:
-        rep = json.load(fh)
-    vec = loadsep.vectors(rep)
-    assert len(vec) == 300, len(vec)
-    six = isolate.margins(vec, base)
-    seven = isolate.margins(vec, loadsep.seventh_baseline(rep, base),
-                            features=detect.FEATURES + (loadsep.SEVENTH,))
-    assert six["min_margin"] < 0.01, six["min_margin"]
-    assert seven["min_margin"] > 0.4, seven["min_margin"]
-    for family in ("bearing friction", "payload overload"):
-        assert six["per_class"][family]["median_margin"] < 0.02
-        assert seven["per_class"][family]["median_margin"] > 0.8
+    with open(os.path.join(root, "results", "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    rep = isolate.margins(vectors, base)
+    before = isolate.margins(vectors, base, features=detect.FEATURES)
     text = open(os.path.join(root, "README.md")).read()
-    for name, row in seven["per_class"].items():
-        line = "| %s | %.4f | %.4f |" % (name, six["per_class"][name]["median_margin"],
-                                         row["median_margin"])
+    for name, row in rep["per_class"].items():
+        line = "%-18s %4d %14.4f %12.4f %14.4f" % (
+            name, row["n"], row["median_margin"], row["min_margin"],
+            before["per_class"][name]["median_margin"])
         assert line in text, line
-    assert "| all 250 runs | %.4f | %.4f |" % (six["median_margin"], seven["median_margin"]) in text
-    assert "| closest call | %.4f | %.4f |" % (six["min_margin"], seven["min_margin"]) in text
+    assert "%d held-out runs, median margin %.4f, closest %.4f." % (
+        rep["runs"], rep["median_margin"], rep["min_margin"]) in text
+    assert "Six-feature classifier on the same runs: median margin %.4f, closest %.4f." % (
+        before["median_margin"], before["min_margin"]) in text
+
+def test_the_seventh_feature_cannot_raise_an_alarm():
+    """The classifier reads the mass estimate; the detector must not, or the threshold is a lie."""
+    import json
+    from twinlab import detect, isolate
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "baseline.json")) as fh:
+        payload = json.load(fh)
+    assert isolate.LOAD_FEATURE in payload["std"], "the baseline has no statistics for it"
+    assert isolate.LOAD_FEATURE not in detect.FEATURES, "it must stay out of the alarm"
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    # the same baseline with the seventh feature's healthy mean moved by a tonne of part: if the
+    # statistic ever read it, an alarm would move with it
+    moved = detect.Baseline(mean=dict(base.mean), std=dict(base.std),
+                            threshold=base.threshold, persist_frames=base.persist_frames)
+    moved.mean[isolate.LOAD_FEATURE] += 1000.0
+    frames = tw.Twin(fault=tw.Fault(name="bearing", start_s=10.0, bearing=1.25),
+                     sensors=tw.Sensors(seed=7)).run(20.0)
+    feats = detect.features(frames)
+    assert detect.statistic(feats, base) == detect.statistic(feats, moved)
+    # and every committed run carries it, or the classifier would be reading a hole
+    with open(os.path.join(root, "results", "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    assert vectors and all(isolate.LOAD_FEATURE in v["mean"] for v in vectors), "vectors are stale"
 
 
 if __name__ == "__main__":
