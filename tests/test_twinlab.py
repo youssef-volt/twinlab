@@ -742,5 +742,45 @@ def test_the_seventh_feature_cannot_raise_an_alarm():
     assert vectors and all(isolate.LOAD_FEATURE in v["mean"] for v in vectors), "vectors are stale"
 
 
+def test_the_friction_guess_sweep_is_committed_and_the_readme_quotes_it():
+    """The sweep is a tool's output, so the table and the file have to agree."""
+    import json as _json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "friction_guess.json")) as fh:
+        payload = _json.load(fh)
+    readme = open(os.path.join(root, "README.md")).read()
+    rows = payload["sweep"]["rows"]
+    assert [r["bearing"] for r in rows] == [0.80, 0.90, 0.95, 1.00, 1.05, 1.10, 1.20, 1.30], rows
+    for r in rows:
+        line = "| %.2f | %d of %d |" % (r["bearing"], r["alarming"], r["runs"])
+        assert line in readme, line
+
+
+def test_only_the_assumed_friction_is_quiet():
+    """A machine whose friction is not the assumption is not faulty, but this baseline says it is."""
+    import json as _json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "friction_guess.json")) as fh:
+        rows = _json.load(fh)["sweep"]["rows"]
+    for r in rows:
+        if abs(r["bearing"] - 1.0) < 1e-9:
+            assert r["alarming"] == 0, r
+        else:
+            # every other scale, including five percent, alarms on every seed
+            assert r["alarming"] == r["runs"], r
+            assert r["median_first_alarm_s"] is not None and r["median_first_alarm_s"] < 10.0, r
+            assert r["named"] == "resid_j1", r
+
+
+def test_commissioning_the_baseline_on_the_real_machine_removes_the_false_alarms():
+    import json as _json
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "friction_guess.json")) as fh:
+        rec = _json.load(fh)["retrained"]
+    assert rec["bearing"] == 1.2, rec
+    assert rec["shipped_alarming"] == rec["runs"], rec
+    assert rec["recommissioned_alarming"] == 0, rec
+
+
 if __name__ == "__main__":
     main()

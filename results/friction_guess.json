@@ -1,0 +1,70 @@
+{
+  "sweep": {
+    "rows": [
+      {
+        "bearing": 0.8,
+        "runs": 10,
+        "alarming": 10,
+        "median_first_alarm_s": 5.15,
+        "named": "resid_j1"
+      },
+      {
+        "bearing": 0.9,
+        "runs": 10,
+        "alarming": 10,
+        "median_first_alarm_s": 5.33,
+        "named": "resid_j1"
+      },
+      {
+        "bearing": 0.95,
+        "runs": 10,
+        "alarming": 10,
+        "median_first_alarm_s": 5.94,
+        "named": "resid_j1"
+      },
+      {
+        "bearing": 1.0,
+        "runs": 10,
+        "alarming": 0,
+        "median_first_alarm_s": null,
+        "named": null
+      },
+      {
+        "bearing": 1.05,
+        "runs": 10,
+        "alarming": 10,
+        "median_first_alarm_s": 6.07,
+        "named": "resid_j1"
+      },
+      {
+        "bearing": 1.1,
+        "runs": 10,
+        "alarming": 10,
+        "median_first_alarm_s": 5.37,
+        "named": "resid_j1"
+      },
+      {
+        "bearing": 1.2,
+        "runs": 10,
+        "alarming": 10,
+        "median_first_alarm_s": 5.16,
+        "named": "resid_j1"
+      },
+      {
+        "bearing": 1.3,
+        "runs": 10,
+        "alarming": 10,
+        "median_first_alarm_s": 5.11,
+        "named": "resid_j1"
+      }
+    ],
+    "seeds": 10,
+    "duration_s": 30.0
+  },
+  "retrained": {
+    "bearing": 1.2,
+    "runs": 10,
+    "shipped_alarming": 10,
+    "recommissioned_alarming": 0
+  }
+}

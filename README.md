@@ -544,6 +544,46 @@ raise the same residual, and a baseline that adapted to the creep would also ada
 lose the slow fault the detector is best at. Separating them needs an absolute friction reference at a
 known temperature, which is a sensor this cell does not have.
 
+## What a wrong friction guess costs
+
+The Limits say the friction constants are plausible values rather than measurements, so the +3% creep
+this detector alarms on is three percent of a guess. The guess cuts both ways: the baseline in
+`results/baseline.json` was calibrated on runs at the assumed friction, and a real machine whose
+bearings are heavier than assumed is not faulty, it is a different machine.
+
+So run one: a healthy cell at a range of true friction scales, ten seeds the calibration never saw,
+thirty seconds each, scored by the shipped baseline.
+
+<!-- friction_guess:start -->
+| true friction / assumed | runs alarming | median first alarm | feature that wins the alarm |
+| ---: | ---: | ---: | --- |
+| 0.80 | 10 of 10 | 5.15 s | resid_j1 |
+| 0.90 | 10 of 10 | 5.33 s | resid_j1 |
+| 0.95 | 10 of 10 | 5.94 s | resid_j1 |
+| 1.00 | 0 of 10 | - | - |
+| 1.05 | 10 of 10 | 6.07 s | resid_j1 |
+| 1.10 | 10 of 10 | 5.37 s | resid_j1 |
+| 1.20 | 10 of 10 | 5.16 s | resid_j1 |
+| 1.30 | 10 of 10 | 5.11 s | resid_j1 |
+<!-- friction_guess:end -->
+
+The tolerance is not a tolerance. Every scale other than exactly the assumed one alarms on all ten
+runs, within about five seconds, and the feature that wins is the joint residual - the twin's model and
+the plant disagree, and the detector is right that they do. There is no band of a few percent where a
+mismatch is absorbed: the baseline's threshold was built from run-to-run spread at one friction, and
+that spread is far smaller than five percent of the friction itself.
+
+What fixes it is not a wider threshold but a commissioning run. Calibrating the baseline on the same
+20% heavier machine, with eight runs it has not seen either, takes its false alarms from 10 of 10 to
+0 of 10 - the detector is not broken by the mismatch, the baseline was simply shipped for a machine
+that does not exist. That is the honest reading of "three percent of a guess": the number is fine, the
+baseline that goes with it is only valid on the machine it was measured on, and this repository ships
+one measured on a model.
+
+```bash
+python3 tools/friction_guess.py     # about two minutes, rewrites this table
+```
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -627,7 +667,7 @@ known temperature, which is a sensor this cell does not have.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 47 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 50 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
