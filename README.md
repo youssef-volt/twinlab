@@ -646,6 +646,39 @@ error too, and this model does not reproduce that. What it does show is the asym
 second encoder necessary: the joint-side signature is a deadband the controller has to cross, and
 nothing in that signature says which side of the encoder the slack is on.
 
+## Where each fault class dies, as the cell's sensors get noisier
+
+The cross-cell run above is one point: a cell whose sensors are twice as noisy as this one's, scored
+once. One point cannot say where a class dies, and the classes do not die together. This walks the
+noise scale with the same seeds and the same severities:
+
+```bash
+python3 -c "from twinlab import bench; print(bench.cross_cell_sweep_markdown(bench.cross_cell_sweep()))"
+```
+```
+| noise scale | bearing friction | belt slip | vacuum leak | payload overload | encoder bias | total |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.00x | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 15 of 15 |
+| 1.25x | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 12 of 15 |
+| 1.50x | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 12 of 15 |
+| 2.00x | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 12 of 15 |
+| 3.00x | 3 of 3 | 0 of 3 | 0 of 3 | 3 of 3 | 0 of 3 | 6 of 15 |
+```
+
+Three things come out of it, and the first corrects the Limits. Encoder bias does not die at 1.5x:
+it is already gone at 1.25x, and everything from 1.25 to 2 is the same 12 of 15, so the quarter of
+accuracy the Limits attribute to 1.5x was lost a quarter earlier and 1.5 was a point on a flat part of
+the curve. Second, the two families that read the current's fit for the part's mass - bearing friction
+and payload overload - are still right at three times this cell's noise, which is what a fit on a
+torque constant should do. Third, belt slip and vacuum leak hold to 2x and both fail at 3x, together,
+because both are read off the encoders and the current floor respectively and neither has the fit to
+lean on.
+
+So the honest statement is a shape rather than a number: this detector loses its bias class at a
+quarter more sensor noise than the cell it was tuned on, keeps everything else to twice that, and is
+down to 6 of 15 at three times. A different machine is still untested, and that is a different
+question from this one.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -712,9 +745,10 @@ nothing in that signature says which side of the encoder the slack is on.
 * **Isolation accuracy is an upper bound, and the cross-cell run prices it.** The faults are generated
   by the same model the detector uses, so the classes are cleaner than a real machine would give. The
   confusion matrix is on held-out seeds; the section above scores it on a cell whose sensors are
-  noisier, which is the one cell change that needs no new model, and 1.5x the sensor noise costs a
-  quarter of the accuracy - all of it in encoder bias, which goes from 4 of 4 to 0 of 4. A different
-  machine in any other way - different masses, different friction, a real belt - is still untested.
+  noisier, which is the one cell change that needs no new model, and the curve above replaces the single
+  point this entry used to quote: encoder bias is gone at 1.25x rather than at 1.5x, everything else
+  holds to 2x, and at 3x belt slip and vacuum leak fail too - 6 of 15. A different machine in any
+  other way - different masses, different friction, a real belt - is still untested.
 * **The browser twin is a port, not a second implementation.** `demo/engine.js` is checked against
   the Python twin on a fixed reference stream (noise-free, so the check isolates arithmetic from
   random draws), and a divergence would show up as a failed parity run rather than a wrong picture.
@@ -735,7 +769,7 @@ nothing in that signature says which side of the encoder the slack is on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 57 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 60 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)

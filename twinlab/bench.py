@@ -547,6 +547,40 @@ def cross_cell(noise_scale=CROSS_CELL_NOISE, seeds=(111, 112, 113, 114), duratio
             "accuracy": correct / total if total else None}
 
 
+#: the noise scales the cross-cell curve is drawn at, as multiples of this cell's sensors
+CROSS_CELL_SCALES = (1.0, 1.25, 1.5, 2.0, 3.0)
+
+
+def cross_cell_sweep(scales=CROSS_CELL_SCALES, seeds=(111, 112, 113), duration_s=20.0) -> dict:
+    """The cross-cell accuracy as a curve rather than a point.
+
+    The Limits quote one number - 1.5x the sensor noise costs a quarter of the accuracy - and one
+    point cannot say where a class dies. This walks the scale and reports each family separately,
+    because they do not fail together: the two that read the current's fit for the part's mass are
+    still right at three times the noise, and the three that read the encoders are not.
+    """
+    rows = []
+    for scale in scales:
+        rep = cross_cell(noise_scale=scale, seeds=seeds, duration_s=duration_s)
+        rows.append({"noise_scale": scale, "correct": rep["correct"], "runs": rep["runs"],
+                     "families": {r["family"]: (r["correct"], r["runs"]) for r in rep["rows"]}})
+    return {"rows": rows, "seeds": list(seeds), "duration_s": duration_s}
+
+
+def cross_cell_sweep_markdown(rep) -> str:
+    families = list(rep["rows"][0]["families"])
+    lines = ["| noise scale | " + " | ".join(families) + " | total |",
+             "| ---: | " + " | ".join("---:" for _ in families) + " | ---: |"]
+    for r in rep["rows"]:
+        cells = []
+        for f in families:
+            ok, n = r["families"][f]
+            cells.append("%d of %d" % (ok, n))
+        lines.append("| %.2fx | %s | %d of %d |" % (r["noise_scale"], " | ".join(cells),
+                                                    r["correct"], r["runs"]))
+    return "\n".join(lines)
+
+
 def cross_cell_markdown(rep):
     out = ["| family | runs | named correctly |", "| --- | ---: | ---: |"]
     for r in rep["rows"]:

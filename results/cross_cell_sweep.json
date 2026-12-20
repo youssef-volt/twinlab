@@ -1,0 +1,145 @@
+{
+ "rows": [
+  {
+   "noise_scale": 1.0,
+   "correct": 15,
+   "runs": 15,
+   "families": {
+    "bearing friction": [
+     3,
+     3
+    ],
+    "belt slip": [
+     3,
+     3
+    ],
+    "vacuum leak": [
+     3,
+     3
+    ],
+    "payload overload": [
+     3,
+     3
+    ],
+    "encoder bias": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "noise_scale": 1.25,
+   "correct": 12,
+   "runs": 15,
+   "families": {
+    "bearing friction": [
+     3,
+     3
+    ],
+    "belt slip": [
+     3,
+     3
+    ],
+    "vacuum leak": [
+     3,
+     3
+    ],
+    "payload overload": [
+     3,
+     3
+    ],
+    "encoder bias": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "noise_scale": 1.5,
+   "correct": 12,
+   "runs": 15,
+   "families": {
+    "bearing friction": [
+     3,
+     3
+    ],
+    "belt slip": [
+     3,
+     3
+    ],
+    "vacuum leak": [
+     3,
+     3
+    ],
+    "payload overload": [
+     3,
+     3
+    ],
+    "encoder bias": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "noise_scale": 2.0,
+   "correct": 12,
+   "runs": 15,
+   "families": {
+    "bearing friction": [
+     3,
+     3
+    ],
+    "belt slip": [
+     3,
+     3
+    ],
+    "vacuum leak": [
+     3,
+     3
+    ],
+    "payload overload": [
+     3,
+     3
+    ],
+    "encoder bias": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "noise_scale": 3.0,
+   "correct": 6,
+   "runs": 15,
+   "families": {
+    "bearing friction": [
+     3,
+     3
+    ],
+    "belt slip": [
+     0,
+     3
+    ],
+    "vacuum leak": [
+     0,
+     3
+    ],
+    "payload overload": [
+     3,
+     3
+    ],
+    "encoder bias": [
+     0,
+     3
+    ]
+   }
+  }
+ ],
+ "seeds": [
+  111,
+  112,
+  113
+ ],
+ "duration_s": 20.0
+}

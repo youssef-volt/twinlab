@@ -1,6 +1,7 @@
 """Plain asserts, no pytest: python3 tests/test_twinlab.py"""
 import math
 import os
+import pathlib
 import sys
 
 import numpy as np
@@ -846,6 +847,41 @@ def test_the_belt_gap_table_is_in_the_readme():
     assert len(rows) == 5, len(rows)
     for line in rows:
         assert line in text, line
+
+
+
+
+def test_the_cross_cell_curve_is_the_committed_one():
+    """The README's noise curve is compared to the committed sweep, not recomputed: it is slow."""
+    import json
+    here = pathlib.Path(__file__).resolve().parent.parent
+    rep = json.loads((here / "results" / "cross_cell_sweep.json").read_text())
+    text = (here / "README.md").read_text()
+    from twinlab import bench
+    for line in bench.cross_cell_sweep_markdown(rep).splitlines():
+        assert line in text, line
+
+
+def test_the_bias_class_dies_before_the_others():
+    """The Limits said 1.5x; the curve says the edge is at 1.25x and the rest hold to 2x."""
+    import json
+    here = pathlib.Path(__file__).resolve().parent.parent
+    rep = json.loads((here / "results" / "cross_cell_sweep.json").read_text())
+    rows = {r["noise_scale"]: r for r in rep["rows"]}
+    assert rows[1.0]["correct"] == rows[1.0]["runs"]
+    assert rows[1.25]["families"]["encoder bias"][0] == 0
+    for scale in (1.25, 1.5, 2.0):
+        fam = rows[scale]["families"]
+        assert all(fam[f][0] == fam[f][1] for f in fam if f != "encoder bias"), (scale, fam)
+    assert rows[3.0]["correct"] < rows[2.0]["correct"], rows[3.0]
+
+
+def test_the_curve_is_monotone_in_the_noise():
+    import json
+    here = pathlib.Path(__file__).resolve().parent.parent
+    rep = json.loads((here / "results" / "cross_cell_sweep.json").read_text())
+    totals = [r["correct"] for r in rep["rows"]]
+    assert totals == sorted(totals, reverse=True), totals
 
 
 if __name__ == "__main__":
