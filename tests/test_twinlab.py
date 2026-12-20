@@ -652,7 +652,8 @@ def test_the_cross_cell_run_is_the_one_the_readme_quotes():
     text = " ".join(open(os.path.join(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__))), "README.md")).read().split())
     assert "What happens on a cell that is not this one" in text
-    assert "1.5x the sensor noise costs a" in text
+    # the entry quotes the curve now, not the single 1.5x point: see the sweep section
+    assert "encoder bias is gone at 1.25x rather than at 1.5x" in text
     assert "16 of 20, encoder bias 0 of 4" in text
     assert "16 of 20 rather than 100%" in text
 
