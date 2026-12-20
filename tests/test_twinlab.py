@@ -782,5 +782,45 @@ def test_commissioning_the_baseline_on_the_real_machine_removes_the_false_alarms
     assert rec["recommissioned_alarming"] == 0, rec
 
 
+def test_a_motor_encoder_is_off_by_default_and_reads_the_same_motion():
+    from twinlab import twin
+    fr = twin.Twin(sensors=twin.Sensors(seed=7)).run(2.0)
+    assert fr[0]["q_motor"] is None
+    fr2 = twin.Twin(sensors=twin.Sensors(seed=7), motor_encoder=True).run(2.0)
+    # with no bias the two readings agree to the noise
+    diff = [abs(a["q"][1] - a["q_motor"][1]) for a in fr2]
+    assert max(diff) < 5e-3, max(diff)
+
+
+def test_the_motor_encoder_sees_a_bias_the_residual_does_not():
+    from twinlab import bench
+    rep = bench.bias_reference_case(biases_deg=(0.5, 2.0), seeds=(131,), duration_s=6.0)
+    rows = rep["rows"]
+    # the bias is read back at its own size
+    for r in rows:
+        assert abs(r["seen_deg"] - r["bias_deg"]) < 0.02, r
+    # and the residual is the same number at both severities, so it carries no severity
+    assert abs(rows[0]["residual_ratio"] - rows[1]["residual_ratio"]) < 1e-9
+
+
+def test_the_bias_reference_table_is_in_the_readme():
+    from twinlab import bench
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "README.md")).read()
+    rows = [line for line in bench.bias_reference_markdown(
+        bench.bias_reference_case()).splitlines() if line.startswith("|")]
+    assert len(rows) == 6, len(rows)
+    for line in rows:
+        assert line in text, line
+
+
+def test_a_bigger_bias_does_not_make_the_residual_bigger():
+    """The claim the section makes: the existing detector is blind to the size, not just slow."""
+    from twinlab import bench
+    rep = bench.bias_reference_case(biases_deg=(0.2, 2.0), seeds=(131, 132), duration_s=6.0)
+    a, b = rep["rows"]
+    assert abs(a["residual_ratio"] - b["residual_ratio"]) < 1e-9
+
+
 if __name__ == "__main__":
     main()

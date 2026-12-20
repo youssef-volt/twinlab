@@ -10,6 +10,7 @@ from typing import Any
 
 import json
 import math
+import textwrap
 import os
 
 import numpy as np
@@ -214,6 +215,80 @@ COMPLIANCE_SLIP = 0.985
 
 #: the noise a different machine's sensors would add, as a multiple of this cell's
 CROSS_CELL_NOISE = 2.0
+
+
+def bias_reference_case(biases_deg=(0.2, 0.5, 1.0, 2.0), seeds=(131, 132, 133),
+                        duration_s=20.0, window_s=0.5, threshold_deg=0.05):
+    """The encoder bias this cell cannot see, and what a second encoder on the motor buys.
+
+    The Limits say a small encoder bias is not detected at any severity tested, and that this is a
+    property of the feature set rather than a tuning failure: the controller drives the measured joint
+    to the command, so a bias leaves the tracking error and the twin residual where they were. It
+    needs an independent position reference. This gives it one - an encoder on the motor shaft, which
+    is the arrangement a belt axis usually has - and measures what that is worth.
+
+    The reading is the difference between the two encoders, averaged over ``window_s``: a bias of
+    ``b`` in the joint encoder appears in it as ``b`` and nothing else does, because both encoders see
+    the same motion. The detection time is when the first full window exceeds ``threshold_deg``, and
+    ``residual_ratio`` is what the existing residual feature does with the same fault - the number
+    that says the current detector is blind to it rather than slow.
+    """
+    def residual_median(frames):
+        return float(np.median([f["resid_lp"][1] for f in frames]))
+
+    healthy = []
+    for seed in seeds:
+        healthy.append(residual_median(
+            twin.Twin(sensors=twin.Sensors(seed=1000 + seed)).run(duration_s)))
+    base_resid = float(np.median(healthy))
+
+    rows = []
+    for b in biases_deg:
+        seen, delays, resid = [], [], []
+        for seed in seeds:
+            fr = twin.Twin(fault=twin.Fault(name="bias", encoder_bias_rad=math.radians(b)),
+                           sensors=twin.Sensors(seed=1000 + seed),
+                           motor_encoder=True).run(duration_s)
+            diff = np.array([f["q"][1] - f["q_motor"][1] for f in fr])
+            dt = fr[1]["t"] - fr[0]["t"]
+            n = max(1, int(round(window_s / dt)))
+            run_mean = np.convolve(diff, np.ones(n) / n, mode="valid")
+            hit = np.where(np.abs(run_mean) > math.radians(threshold_deg))[0]
+            delays.append(None if len(hit) == 0 else float(fr[int(hit[0]) + n - 1]["t"]))
+            seen.append(math.degrees(float(np.median(np.abs(diff)))))
+            resid.append(residual_median(fr))
+        rows.append({"bias_deg": b, "seen_deg": float(np.median(seen)),
+                     "delay_s": (None if any(d is None for d in delays)
+                                 else float(np.median(delays))),
+                     "residual_ratio": float(np.median(resid)) / base_resid})
+    return {"rows": rows, "base_residual": base_resid}
+
+
+def bias_reference_markdown(rep):
+    rows = rep["rows"]
+    lines = ["| joint encoder bias | twin residual against healthy | bias seen by a motor encoder "
+             "| detected after |",
+             "| ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        lines.append("| %.1f deg | %+.1f%% | %.2f deg | %s |" % (
+            r["bias_deg"], 100.0 * (r["residual_ratio"] - 1.0), r["seen_deg"],
+            "never" if r["delay_s"] is None else "%.2f s" % r["delay_s"]))
+    worst = max(rows, key=lambda r: abs(r["residual_ratio"] - 1.0))
+    lines.append("")
+    pct = 100.0 * (rows[-1]["residual_ratio"] - 1.0)
+    delay = rows[-1]["delay_s"] if rows[-1]["delay_s"] is not None else 0.0
+    lines.append(textwrap.fill(
+        "The residual the detector already watches does not see it: it moves "
+        "%.1f%% against a healthy cell and then stops moving, the same %.1f%% at %.1f deg of bias "
+        "as at %.1f, so it neither raises an alarm nor carries the severity - which is the Limits "
+        "entry measured rather than asserted. A second encoder on the motor sees the same fault "
+        "immediately: %.2f deg of difference against %.1f applied, caught in %.2f s, because the "
+        "difference between the two readings is the bias and nothing else. So the entry was right "
+        "that this is a property of the feature set - one encoder cannot see a bias in itself, and "
+        "the fix is a sensor rather than a threshold."
+        % (pct, pct, rows[0]["bias_deg"], rows[-1]["bias_deg"], rows[-1]["seen_deg"],
+           rows[-1]["bias_deg"], delay), width=92))
+    return "\n".join(lines)
 
 
 def backlash_sweep(backlash_deg=(0.0, 0.2, 0.5, 1.0, 2.0), seeds=range(4), duration_s=12.0):

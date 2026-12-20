@@ -584,6 +584,37 @@ one measured on a model.
 python3 tools/friction_guess.py     # about two minutes, rewrites this table
 ```
 
+## What a second encoder buys
+
+The Limits say a small encoder bias is not detected at any severity tested, and that this is a
+property of the feature set rather than a tuning failure: the controller drives the *measured* joint
+to the command, so a bias in the encoder that measures it is invisible. What is missing is an
+independent position reference. A belt axis usually has one - an encoder on the motor - and
+`Twin(motor_encoder=True)` now puts it in the frame.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.bias_reference_markdown(bench.bias_reference_case()))"
+```
+```
+| joint encoder bias | twin residual against healthy | bias seen by a motor encoder | detected after |
+| ---: | ---: | ---: | ---: |
+| 0.2 deg | +3.0% | 0.20 deg | 0.55 s |
+| 0.5 deg | +3.0% | 0.50 deg | 0.55 s |
+| 1.0 deg | +3.0% | 1.00 deg | 0.55 s |
+| 2.0 deg | +3.0% | 2.00 deg | 0.55 s |
+```
+
+The residual the detector already watches does not see it: it moves 3.0% against a healthy cell and
+then stops moving, the same 3.0% at 0.2 deg of bias as at 2.0, so it neither raises an alarm nor
+carries the severity. A second encoder on the motor sees the same fault immediately - 2.00 deg of
+difference against 2.0 applied, caught in 0.55 s - because the difference between the two readings is
+the bias and nothing else.
+
+So the entry was right that this is a property of the feature set: one encoder cannot see a bias in
+itself, and the fix is a sensor rather than a threshold. The reading costs nothing to compute - it is
+a subtraction - and it is the same signal that would separate a gap in the belt from a gap in the
+joint, which the entry below says this cell cannot do for want of exactly this sensor.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -608,7 +639,11 @@ python3 tools/friction_guess.py     # about two minutes, rewrites this table
 * **A small encoder bias is not detected at any severity tested**, and that is a property of the
   feature set, not a tuning failure: the controller drives the measured joint to the command, so the
   bias leaves both the tracking error and the twin residual. It needs an independent position
-  reference, which this cell does not have.
+  reference, and the section above gives it one: `Twin(motor_encoder=True)` adds an encoder on the
+  motor, and the difference between the two readings is the bias and nothing else - 2.00 deg
+  measured against 2.0 applied, caught in 0.55 s, where the residual moves 3.0% and then stops
+  moving whatever the severity. This cell still ships with one encoder, so the entry stands for the
+  cell as modelled; what has changed is that the cost of the missing sensor is now a number.
 * **Belt slip below about 2% is invisible to this detector.** A sweep of the belt scale on ten seeds
   the matrix never used (`results/belt_edge.json`, `tools/belt_edge.py`) catches none at 0.5%, none
   at 1%, 4 of 10 at 1.5% (median 8.5 s when it does), 10 of 10 at 2% (median delay 3.0 s) and 10 of
@@ -667,7 +702,7 @@ python3 tools/friction_guess.py     # about two minutes, rewrites this table
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 50 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 54 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)

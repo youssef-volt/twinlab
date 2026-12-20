@@ -68,7 +68,7 @@ class Twin:
                  belt_tau_s: float = 0.0, backlash_rad: float = 0.0,
                  backlash_start_s: float = 0.0, scan_s: float = 0.0,
                  drift_frac: float = 0.0, drift_ramp_s: float = 0.0,
-                 drift_start_s: float = 0.0) -> None:
+                 drift_start_s: float = 0.0, motor_encoder: bool = False) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -90,6 +90,11 @@ class Twin:
         self.drift_frac = float(drift_frac)
         self.drift_ramp_s = float(drift_ramp_s)
         self.drift_start_s = float(drift_start_s)
+        #: a second encoder on the motor shaft, which is the usual arrangement on a belt axis. The
+        #: joint encoder is on the load side of the gearbox, so the two disagree by whatever happens
+        #: between them - and a bias in the joint encoder is one of those things. Off by default:
+        #: this cell, like the one the rest of the package models, has one encoder at the joint.
+        self.motor_encoder = bool(motor_encoder)
         self._tau_held = None
         self._scan_count = 0
         self.belt_rate = BELT_SPEED
@@ -249,6 +254,9 @@ class Twin:
             "phase": self.phase,
             "phase_t": round(float(self.phase_t), 4),
             "q": [round(float(v), 5) for v in q_meas],
+            "q_motor": ([round(float(v), 5) for v in
+                         self.q + s.rng.normal(0.0, s.encoder_noise_rad, 2)]
+                        if self.motor_encoder else None),
             "q_cmd": [round(float(v), 5) for v in self.q_cmd],
             "i": [round(float(v), 4) for v in i_meas],
             "i_model": [round(float(v), 4) for v in i_model],
