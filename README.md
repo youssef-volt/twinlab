@@ -615,6 +615,37 @@ itself, and the fix is a sensor rather than a threshold. The reading costs nothi
 a subtraction - and it is the same signal that would separate a gap in the belt from a gap in the
 joint, which the entry below says this cell cannot do for want of exactly this sensor.
 
+## A gap in the belt, now that there is a second encoder
+
+The Limits say a gap in the belt "is not modelled, and on this cell it could not be told apart from
+the joint one if it were: the encoder reads the joint, so lost motion anywhere between the motor and
+the joint reaches the detector as the same deadband the controller has to cross. What would separate
+them is an encoder on the motor". The previous section added that encoder. `Twin(belt_backlash_rad=)`
+puts a gap on the belt side, and this puts the two kinds of gap side by side.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.belt_gap_markdown(bench.belt_gap_case()))"
+```
+```
+| gap | belt: seen by the two encoders | joint: seen by the two encoders | belt: peak tracking error | joint: peak tracking error |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.5 deg | 0.25 deg | 0.01 deg | 1.20 deg | 1.44 deg |
+| 1.0 deg | 0.50 deg | 0.01 deg | 1.20 deg | 1.68 deg |
+| 2.0 deg | 1.00 deg | 0.01 deg | 1.20 deg | 2.17 deg |
+```
+
+With an encoder on the motor the two separate completely: a belt gap shows up as 1.00 deg of
+difference between the two readings at 2.0 deg of gap, the half-gap the lost motion is worth, and a
+joint gap shows 0.01 deg - nothing, because the joint encoder is on the far side of it.
+
+The one-encoder column does not settle it, and the reason is the model rather than the cell. A belt
+gap here is a difference between two readings, so it does not move the joint at all and the tracking
+error stays flat at 1.20 deg across every gap in the table, while a joint gap does move it (1.44 to
+2.17 deg). A real belt takes up its slack before the joint moves, so it would show in the tracking
+error too, and this model does not reproduce that. What it does show is the asymmetry that makes the
+second encoder necessary: the joint-side signature is a deadband the controller has to cross, and
+nothing in that signature says which side of the encoder the slack is on.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -628,10 +659,12 @@ joint, which the entry below says this cell cannot do for want of exactly this s
   degrees plus 0.96 of half the gap from 0.2 degrees to 2, and the detector catches the gap in 1.4 to
   2.2 seconds but names it encoder bias every time, because a gap and a bias leave the same tracking
   error and the gap leaves nothing else. A gap in a different place - in the belt rather than the
-  joint - is not modelled, and on this cell it could not be told apart from the joint one if it were:
-  the encoder reads the joint, so lost motion anywhere between the motor and the joint reaches the
-  detector as the same deadband the controller has to cross. What would separate them is an encoder on
-  the motor, which is the usual arrangement on a belt axis and the one this cell does not have. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
+  joint - is modelled now (`belt_backlash_rad`), and the section above puts the two side by side: with
+  an encoder on the motor they separate completely, a belt gap showing the half-gap in the difference
+  between the readings and a joint gap showing nothing. The belt gap in this model is a difference
+  between two readings rather than lost motion in the plant, so it does not move the joint and does
+  not appear in the tracking error; a real belt would, and that is the one thing the model does not
+  reproduce. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
   rather than an absence, and it is measured in the section above: every column is flat, because the
   belt is already at speed when a run starts and a 1.5% surface-speed error over a part's short
   travel is tenths of a millimetre against a 0.4 mm encoder floor. That is a statement about this
@@ -702,7 +735,7 @@ joint, which the entry below says this cell cannot do for want of exactly this s
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 54 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 57 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)

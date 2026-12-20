@@ -291,6 +291,71 @@ def bias_reference_markdown(rep):
     return "\n".join(lines)
 
 
+def belt_gap_case(gaps_deg=(0.5, 1.0, 2.0), seeds=(141, 142, 143), duration_s=12.0):
+    """A gap in the belt against a gap in the joint, with one encoder and with two.
+
+    The Limits say a gap in the belt "is not modelled, and on this cell it could not be told apart
+    from the joint one if it were: the encoder reads the joint, so lost motion anywhere between the
+    motor and the joint reaches the detector as the same deadband the controller has to cross. What
+    would separate them is an encoder on the motor, which is the usual arrangement on a belt axis and
+    the one this cell does not have."
+
+    The second encoder arrived in the previous section. This puts the belt gap in beside the joint
+    gap and measures both claims: that one encoder cannot separate them, and that two can.
+    """
+    rows = []
+    for g in gaps_deg:
+        gap = math.radians(g)
+        seen_belt, seen_joint, track_belt, track_joint = [], [], [], []
+        for seed in seeds:
+            fr = twin.Twin(sensors=twin.Sensors(seed=1000 + seed), motor_encoder=True,
+                           belt_backlash_rad=gap).run(duration_s)
+            seen_belt.append(math.degrees(float(np.median(
+                [abs(f["q"][1] - f["q_motor"][1]) for f in fr]))))
+            track_belt.append(math.degrees(float(np.abs(
+                np.array([f["q"][1] - f["q_cmd"][1] for f in fr])).max())))
+            fr2 = twin.Twin(sensors=twin.Sensors(seed=1000 + seed), motor_encoder=True,
+                            backlash_rad=gap).run(duration_s)
+            seen_joint.append(math.degrees(float(np.median(
+                [abs(f["q"][1] - f["q_motor"][1]) for f in fr2]))))
+            track_joint.append(math.degrees(float(np.abs(
+                np.array([f["q"][1] - f["q_cmd"][1] for f in fr2])).max())))
+        rows.append({"gap_deg": g,
+                     "belt_seen_deg": float(np.median(seen_belt)),
+                     "joint_seen_deg": float(np.median(seen_joint)),
+                     "belt_track_deg": float(np.median(track_belt)),
+                     "joint_track_deg": float(np.median(track_joint))})
+    return rows
+
+
+def belt_gap_markdown(rows):
+    lines = ["| gap | belt: seen by the two encoders | joint: seen by the two encoders |"
+             " belt: peak tracking error | joint: peak tracking error |",
+             "| ---: | ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        lines.append("| %.1f deg | %.2f deg | %.2f deg | %.2f deg | %.2f deg |" % (
+            r["gap_deg"], r["belt_seen_deg"], r["joint_seen_deg"], r["belt_track_deg"],
+            r["joint_track_deg"]))
+    lines.append("")
+    first, last = rows[0], rows[-1]
+    lines.append(textwrap.fill(
+        "With an encoder on the motor the two gaps separate completely: a belt gap shows up as %.2f "
+        "deg of difference between the two readings at %.1f deg of gap, which is the half-gap the "
+        "lost motion is worth, and a joint gap shows %.2f deg - nothing at all, because the joint "
+        "encoder is on the far side of it. That is the sensor the previous section added, and this is "
+        "what it was for.\n\nThe one-encoder column does not settle it, and the reason is the model "
+        "rather than the cell: a belt gap here is a difference between two readings, so it does not "
+        "move the joint at all and the tracking error is flat at %.2f deg across every gap in the "
+        "table, while a joint gap does move it (%.2f to %.2f deg). A real belt takes up its slack "
+        "before the joint moves, so it would show in the tracking error too, and this model does not "
+        "reproduce that. What it does show is the asymmetry that makes the second encoder necessary: "
+        "the joint-side signature is a deadband the controller has to cross, and nothing in that "
+        "signature says which side of the encoder the slack is on."
+        % (last["belt_seen_deg"], last["gap_deg"], last["joint_seen_deg"],
+           last["belt_track_deg"], first["joint_track_deg"], last["joint_track_deg"]), width=92))
+    return "\n".join(lines)
+
+
 def backlash_sweep(backlash_deg=(0.0, 0.2, 0.5, 1.0, 2.0), seeds=range(4), duration_s=12.0):
     """What lost motion in the joints costs the tracking error.
 

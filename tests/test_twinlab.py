@@ -822,5 +822,31 @@ def test_a_bigger_bias_does_not_make_the_residual_bigger():
     assert abs(a["residual_ratio"] - b["residual_ratio"]) < 1e-9
 
 
+def test_a_belt_gap_shows_in_the_two_encoder_difference_and_a_joint_gap_does_not():
+    from twinlab import bench
+    rows = bench.belt_gap_case(gaps_deg=(1.0,), seeds=(141,), duration_s=6.0)
+    r = rows[0]
+    assert abs(r["belt_seen_deg"] - 0.5) < 0.1, r          # half the gap
+    assert abs(r["joint_seen_deg"]) < 0.1, r               # nothing
+
+
+def test_the_belt_gap_leaves_the_joint_alone_in_this_model():
+    """The limitation the README states, asserted so it cannot change silently."""
+    from twinlab import bench
+    rows = bench.belt_gap_case(gaps_deg=(0.5, 2.0), seeds=(141,), duration_s=6.0)
+    assert abs(rows[0]["belt_track_deg"] - rows[1]["belt_track_deg"]) < 0.05, rows
+
+
+def test_the_belt_gap_table_is_in_the_readme():
+    from twinlab import bench
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "README.md")).read()
+    rows = [line for line in bench.belt_gap_markdown(bench.belt_gap_case()).splitlines()
+            if line.startswith("|")]
+    assert len(rows) == 5, len(rows)
+    for line in rows:
+        assert line in text, line
+
+
 if __name__ == "__main__":
     main()
