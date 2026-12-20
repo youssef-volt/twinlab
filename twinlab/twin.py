@@ -249,14 +249,12 @@ class Twin:
         self._lp = 0.8 * self._lp + 0.2 * np.abs(i_meas - i_model)
         belt_meas = BELT_SPEED * self.active().belt_scale + s.rng.normal(0.0, s.belt_noise_mps)
         vacuum_meas = self.vacuum_kpa + s.rng.normal(0.0, s.vacuum_noise_kpa)
-        return {
+        out = {
             "t": round(self.t, 4),
             "phase": self.phase,
             "phase_t": round(float(self.phase_t), 4),
             "q": [round(float(v), 5) for v in q_meas],
-            "q_motor": ([round(float(v), 5) for v in
-                         self.q + s.rng.normal(0.0, s.encoder_noise_rad, 2)]
-                        if self.motor_encoder else None),
+
             "q_cmd": [round(float(v), 5) for v in self.q_cmd],
             "i": [round(float(v), 4) for v in i_meas],
             "i_model": [round(float(v), 4) for v in i_model],
@@ -271,6 +269,12 @@ class Twin:
             "cycle_n": int(self.cycles_done),
             "attempts": int(self.attempts),
         }
+        # only when the second encoder exists: the frame is otherwise exactly what it was, which is
+        # what keeps every committed number in this repository comparable
+        if self.motor_encoder:
+            out["q_motor"] = [round(float(v), 5) for v in
+                              self.q + s.rng.normal(0.0, s.encoder_noise_rad, 2)]
+        return out
 
     # ---- the run ---------------------------------------------------------------
     def run(self, duration_s: float = 30.0) -> list[dict[str, Any]]:

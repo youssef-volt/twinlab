@@ -785,7 +785,7 @@ def test_commissioning_the_baseline_on_the_real_machine_removes_the_false_alarms
 def test_a_motor_encoder_is_off_by_default_and_reads_the_same_motion():
     from twinlab import twin
     fr = twin.Twin(sensors=twin.Sensors(seed=7)).run(2.0)
-    assert fr[0]["q_motor"] is None
+    assert "q_motor" not in fr[0], "the frame is unchanged when the second encoder is off"
     fr2 = twin.Twin(sensors=twin.Sensors(seed=7), motor_encoder=True).run(2.0)
     # with no bias the two readings agree to the noise
     diff = [abs(a["q"][1] - a["q_motor"][1]) for a in fr2]
