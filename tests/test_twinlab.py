@@ -635,6 +635,49 @@ def test_the_readme_states_the_number_of_tests_this_file_runs():
     assert int(stated.group(1)) == len(here), (stated.group(1), len(here))
 
 
+# the belt gap where a real belt has it: the plant, not a reading
+_BELT_PLANT = {}
+
+
+def _belt_plant():
+    from twinlab import bench
+    if "rep" not in _BELT_PLANT:
+        _BELT_PLANT["rep"] = bench.belt_plant_case()
+    return _BELT_PLANT["rep"]
+
+
+def test_a_two_body_belt_with_no_gap_reproduces_the_rigid_cell():
+    rows = {r["configuration"]: r for r in _belt_plant()["rows"]}
+    rigid = rows["rigid drive"]["peak_tracking_deg"]
+    belt = rows["two-body belt, no gap"]["peak_tracking_deg"]
+    assert abs(belt - rigid) / rigid < 0.01, (rigid, belt)
+
+
+def test_a_real_belt_gap_does_not_move_the_tracking_error():
+    rows = {r["configuration"]: r for r in _belt_plant()["rows"]}
+    rigid = rows["rigid drive"]["peak_tracking_deg"]
+    for label, r in rows.items():
+        assert abs(r["peak_tracking_deg"] - rigid) / rigid < 0.01, (label, r)
+
+
+def test_and_the_belts_own_wind_up_is_several_times_the_gap_it_carries():
+    rows = {r["configuration"]: r for r in _belt_plant()["rows"]}
+    no_gap = rows["two-body belt, no gap"]["motor_joint_deg"]
+    one = rows["two-body belt, 1.0 deg gap"]["motor_joint_deg"]
+    reading = rows["one-body, 1.0 deg reading gap"]["motor_joint_deg"]
+    assert one - no_gap < 0.2 * no_gap, (no_gap, one)
+    assert reading < 0.2 * one, (reading, one)
+
+
+def test_the_readme_quotes_the_belt_plant_table():
+    from twinlab import bench
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "README.md")).read()
+    for line in bench.belt_plant_markdown(_belt_plant()).splitlines():
+        if line.startswith("|"):
+            assert line.split("|")[1].strip() in text or line in text, line
+
+
 def test_the_cross_cell_run_is_the_one_the_readme_quotes():
     """Same cell scores full marks; 1.5x the sensor noise costs the encoder-bias family."""
     from twinlab import bench

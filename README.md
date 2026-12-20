@@ -679,6 +679,49 @@ quarter more sensor noise than the cell it was tuned on, keeps everything else t
 down to 6 of 15 at three times. A different machine is still untested, and that is a different
 question from this one.
 
+## The belt gap where a real belt has it, and why the cell still cannot see it
+
+The Limits say the belt gap "is a difference between two readings rather than lost motion in the
+plant, so it does not move the joint and does not appear in the tracking error; a real belt would, and
+that is the one thing the model does not reproduce". `Twin` now takes a motor inertia, a belt
+stiffness and a gap in the belt itself, so that belt exists: the controller drives the motor, the
+belt transmits `k (q_motor - q)` once the gap is taken up, and the joint gets what the belt gives it.
+The stiffness is 100 N m/rad and the inertia 1e-4 kg m^2, which puts the belt mode near 50 Hz - a
+choice about this integrator's 1 ms step rather than about a belt, and the README says so.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.belt_plant_markdown(bench.belt_plant_case()))"
+```
+```
+| configuration | peak tracking error | largest motor-to-joint difference |
+| --- | ---: | ---: |
+| rigid drive | 1.21 deg | 0.067 deg |
+| two-body belt, no gap | 1.21 deg | 4.356 deg |
+| two-body belt, 0.5 deg gap | 1.21 deg | 4.603 deg |
+| two-body belt, 1.0 deg gap | 1.21 deg | 4.915 deg |
+| two-body belt, 2.0 deg gap | 1.21 deg | 5.362 deg |
+| one-body, 1.0 deg reading gap | 1.21 deg | 0.559 deg |
+```
+
+The first two rows are the control. A two-body belt with no gap reproduces the rigid cell's peak
+tracking error exactly, 1.21 degrees, so the pair of states changes nothing but the belt's own
+wind-up: 4.36 degrees of motor-to-joint difference under this cell's torque, where the rigid drive
+shows 0.067 of encoder noise. A real belt winds up, and it winds up more than the gaps anyone
+specifies.
+
+Then the gaps. A 1 degree gap in the belt adds 0.56 of difference to that 4.36 - 13% - and a 2 degree
+gap adds 1.0, because the belt has to take up the gap before it pulls and after that it is the same
+spring. The tracking error does not move at all: 1.21 degrees in every row, because the loop closes
+around the joint and the controller drives the motor until the joint is where it should be. That is
+the answer to the Limits sentence, and it is not the one the reading-side model implies: a real belt
+gap is invisible in the tracking error and nearly invisible in the two encoders, because the belt's
+own compliance is four times the gap.
+
+The last row is the model this repository shipped: the same 1 degree gap written into the second
+encoder's reading, which shows 0.559 degrees cleanly. That number is a property of the model, not of
+a belt - it is half the gap by construction - and it overstates what a detector can see by a factor of
+four against a belt that actually winds up. The Limits sentence now says that.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -694,10 +737,14 @@ question from this one.
   error and the gap leaves nothing else. A gap in a different place - in the belt rather than the
   joint - is modelled now (`belt_backlash_rad`), and the section above puts the two side by side: with
   an encoder on the motor they separate completely, a belt gap showing the half-gap in the difference
-  between the readings and a joint gap showing nothing. The belt gap in this model is a difference
-  between two readings rather than lost motion in the plant, so it does not move the joint and does
-  not appear in the tracking error; a real belt would, and that is the one thing the model does not
-  reproduce. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
+  between the readings and a joint gap showing nothing. The belt gap can be put in either place:
+  `belt_backlash_rad` writes it into the second encoder's reading, and `belt_gap_plant_rad` with a motor
+  inertia and a belt stiffness (`motor_inertia_kgm2`, `belt_stiffness_nm_per_rad`) makes it real lost
+  motion in a belt that also winds up - and the section above prices what that changes, which is less
+  than it sounds: the belt's own compliance is four times a one-degree gap, the gap adds 0.56 of
+  difference to a 4.36 degree wind-up, and the tracking error does not move at all. The reading-side
+  gap shows 0.559 degrees cleanly, which is a property of the model and overstates what a detector can
+  see by a factor of four. Belt compliance is a knob (`Twin(belt_tau_s=...)`)
   rather than an absence, and it is measured in the section above: every column is flat, because the
   belt is already at speed when a run starts and a 1.5% surface-speed error over a part's short
   travel is tenths of a millimetre against a 0.4 mm encoder floor. That is a statement about this
@@ -769,7 +816,7 @@ question from this one.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 60 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 64 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)

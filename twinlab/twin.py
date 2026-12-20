@@ -69,7 +69,9 @@ class Twin:
                  backlash_start_s: float = 0.0, scan_s: float = 0.0,
                  drift_frac: float = 0.0, drift_ramp_s: float = 0.0,
                  drift_start_s: float = 0.0, motor_encoder: bool = False,
-                 belt_backlash_rad: float = 0.0) -> None:
+                 belt_backlash_rad: float = 0.0, motor_inertia_kgm2: float = 0.0,
+                 belt_stiffness_nm_per_rad: float = 0.0,
+                 belt_gap_plant_rad: float = 0.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -101,12 +103,25 @@ class Twin:
         #: the second encoder and this knob arrived together - with one encoder at the joint the two
         #: kinds of gap are the same deadband and the Limits say so.
         self.belt_backlash_rad = float(belt_backlash_rad)
+        #: the two-body belt: with a motor inertia and a belt stiffness the controller drives the
+        #: motor, the belt transmits ``k (q_motor - q)`` through its own dead zone, and the joint
+        #: takes what the belt gives it. Zero (the default) collapses the pair back to the rigid
+        #: drive every published number was computed with. ``belt_gap_plant_rad`` is lost motion in
+        #: the belt itself, which is the thing the Limits say this model has never had: with it, a
+        #: belt gap moves the joint and shows up in the tracking error, not only in the difference
+        #: between two encoders.
+        self.motor_inertia_kgm2 = float(motor_inertia_kgm2)
+        self.belt_stiffness_nm_per_rad = float(belt_stiffness_nm_per_rad)
+        self.belt_gap_plant_rad = float(belt_gap_plant_rad)
+        self.q_motor = self.q.copy() if hasattr(self, "q") else None
+        self.qd_motor = np.zeros(2)
         self._tau_held = None
         self._scan_count = 0
         self.belt_rate = BELT_SPEED
         self._nominal = Fault()
         self.sensors = sensors or Sensors()
         self.q = m.HOME.copy()
+        self.q_motor = m.HOME.copy()
         self.qd = np.zeros(2)
         self.qdd = np.zeros(2)
         self.q_cmd = m.HOME.copy()
@@ -232,6 +247,20 @@ class Twin:
             tau = self._tau_held
         else:
             tau = self._control()
+        if self.motor_inertia_kgm2 > 0.0 and self.belt_stiffness_nm_per_rad > 0.0:
+            # the motor turns, the belt carries the difference, the joint takes what the belt gives
+            rel = self.q_motor - self.q
+            half = 0.5 * self.belt_gap_plant_rad
+            slack = np.abs(rel) <= half
+            stretch = rel - np.sign(rel) * half
+            k = self.belt_stiffness_nm_per_rad
+            c = 2.0 * 0.7 * np.sqrt(k * self.motor_inertia_kgm2)
+            tau_belt = np.where(slack, 0.0, k * stretch + c * (self.qd_motor - self.qd))
+            qdd_motor = (tau - tau_belt) / self.motor_inertia_kgm2
+            self.qd_motor = self.qd_motor + qdd_motor * DT
+            self.q_motor = np.clip(self.q_motor + self.qd_motor * DT,
+                                   m.LIMITS[:, 0], m.LIMITS[:, 1])
+            tau = tau_belt
         qdd = np.linalg.solve(m.mass_matrix(self.q, payload),
                               tau - m.coriolis(self.q, self.qd, payload)
                               - m.gravity(self.q, payload)
@@ -278,7 +307,9 @@ class Twin:
         # only when the second encoder exists: the frame is otherwise exactly what it was, which is
         # what keeps every committed number in this repository comparable
         if self.motor_encoder:
-            q_motor = self.q.copy()
+            q_motor = (self.q_motor.copy()
+                       if self.motor_inertia_kgm2 > 0.0 and self.belt_stiffness_nm_per_rad > 0.0
+                       else self.q.copy())
             if self.belt_backlash_rad:
                 half = 0.5 * self.belt_backlash_rad
                 q_motor[1] += half if self.qd[1] >= 0.0 else -half

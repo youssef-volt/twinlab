@@ -763,3 +763,60 @@ def drift_report(results: str = RES) -> dict[str, Any]:
     return {"case": drift_case(results=results), "rate": drift_rate(results=results),
             "threshold": _baseline(results).threshold,
             "ramp_total_frac": DRIFT_FRAC}
+
+#: the belt the plant-side gap is priced on: a motor inertia and a stiffness low enough that the
+#: belt mode sits near 50 Hz, which is stable at this integrator's 1 ms step and is what the README
+#: says is a choice about the integrator rather than about a belt
+BELT_PLANT_J = 1.0e-4
+BELT_PLANT_K = 100.0
+BELT_PLANT_GAPS_DEG = (0.5, 1.0, 2.0)
+
+
+def belt_plant_case(seeds=(161, 162, 163), duration_s=30.0):
+    """The belt gap where a real belt has it: in the plant, not in a reading.
+
+    The Limits say the belt gap "is a difference between two readings rather than lost motion in the
+    plant, so it does not move the joint and does not appear in the tracking error; a real belt
+    would, and that is the one thing the model does not reproduce". This is that belt: a motor with
+    its own inertia, a belt with a stiffness, and a gap the belt has to take up before it pulls. The
+    question is not whether the joint moves - it is whether the gap can be seen at all once the belt
+    that carries it also winds up under the load.
+    """
+    import numpy as np
+
+    def run(**kw):
+        errs, diffs = [], []
+        for seed in seeds:
+            twin = tw.Twin(motor_encoder=True, sensors=tw.Sensors(seed=seed), **kw)
+            frames = twin.run(duration_s)
+            errs.append(max(np.degrees(max(abs(a - b) for a, b in zip(f["q"], f["q_cmd"])))
+                            for f in frames))
+            diffs.append(max(np.degrees(max(abs(a - b) for a, b in zip(f["q_motor"], f["q"])))
+                             for f in frames if "q_motor" in f))
+        return float(np.median(errs)), float(np.median(diffs))
+
+    rows = []
+    for label, kw in (
+            ("rigid drive", {}),
+            ("two-body belt, no gap", {"motor_inertia_kgm2": BELT_PLANT_J,
+                                       "belt_stiffness_nm_per_rad": BELT_PLANT_K}),
+            *[("two-body belt, %.1f deg gap" % g, {"motor_inertia_kgm2": BELT_PLANT_J,
+                                                   "belt_stiffness_nm_per_rad": BELT_PLANT_K,
+                                                   "belt_gap_plant_rad": float(np.radians(g))})
+              for g in BELT_PLANT_GAPS_DEG],
+            ("one-body, 1.0 deg reading gap", {"belt_backlash_rad": float(np.radians(1.0))})):
+        err, diff = run(**kw)
+        rows.append({"configuration": label, "peak_tracking_deg": err,
+                     "motor_joint_deg": diff})
+    return {"rows": rows, "seeds": list(seeds), "stiffness": BELT_PLANT_K,
+            "inertia": BELT_PLANT_J}
+
+
+def belt_plant_markdown(rep) -> str:
+    out = ["| configuration | peak tracking error | largest motor-to-joint difference |",
+           "| --- | ---: | ---: |"]
+    for r in rep["rows"]:
+        out.append("| %s | %.2f deg | %.3f deg |" % (
+            r["configuration"], r["peak_tracking_deg"], r["motor_joint_deg"]))
+    return "\n".join(out)
+
