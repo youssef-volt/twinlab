@@ -1,5 +1,12 @@
 # twinlab
 
+<p align="center">
+  <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-0b7285?style=flat-square">
+  <img alt="deps" src="https://img.shields.io/badge/deps-numpy%20%C2%B7%20matplotlib-0b7285?style=flat-square">
+  <img alt="digital twin" src="https://img.shields.io/badge/digital%20twin-diagnostics-1f6f43?style=flat-square">
+  <img alt="code licence" src="https://img.shields.io/badge/code%20licence-not%20chosen-6b7280?style=flat-square">
+</p>
+
 A digital twin of a pick-and-place workcell: a two-link arm over a conveyor with a vacuum gripper,
 its sensors, and a diagnostics layer. It measures one thing: whether the twin's own model of the
 cell can tell a healthy cell from a faulty one, and name the fault, with the numbers taken from
@@ -8,6 +15,14 @@ labelled fault cases.
 <p align="center">
   <img src="docs/architecture.svg" alt="model.py and twin.Fault feed twin.py, which publishes telemetry frames to detect.py and bench.py, which write the demo and the results" width="880">
 </p>
+
+## Run it
+
+```bash
+pip install numpy matplotlib
+python3 -m twinlab control      # the controller's settling bound against the simulated cell
+python3 tests/test_twinlab.py
+```
 
 ## Results
 
