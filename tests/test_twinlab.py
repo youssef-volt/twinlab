@@ -928,5 +928,33 @@ def test_the_curve_is_monotone_in_the_noise():
     assert totals == sorted(totals, reverse=True), totals
 
 
+# --- a baseline with a memory: what re-learning hides, and what it does not --------------------
+_rebase = bench.rebaseline_case()
+_by = {(r["ramp_s"], r["rebaseline_s"]): r for r in _rebase}
+
+
+def test_a_period_longer_than_the_ramp_never_elapses_so_the_detector_is_unchanged():
+    assert _by[(240.0, 300.0)]["median_alarm_s"] == _by[(240.0, 0.0)]["median_alarm_s"]
+    assert _by[(240.0, 300.0)]["runs_alarmed"] == _by[(240.0, 0.0)]["runs_alarmed"]
+
+
+def test_relearning_every_minute_delays_the_alarm_and_lets_the_creep_further():
+    assert _by[(240.0, 60.0)]["median_alarm_s"] > _by[(240.0, 0.0)]["median_alarm_s"]
+    assert _by[(240.0, 60.0)]["median_drift_at_alarm"] > _by[(240.0, 0.0)]["median_drift_at_alarm"]
+
+
+def test_but_relearning_every_twenty_seconds_trips_it_sooner_not_later():
+    assert _by[(240.0, 20.0)]["median_alarm_s"] < _by[(240.0, 0.0)]["median_alarm_s"]
+
+
+def test_the_readme_quotes_the_rebaseline_table():
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(here, "README.md")) as fh:
+        text = fh.read()
+    for line in bench.rebaseline_markdown(_rebase).splitlines():
+        if line.startswith("|"):
+            assert line in text, line
+
+
 if __name__ == "__main__":
     main()

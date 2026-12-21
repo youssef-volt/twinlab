@@ -722,6 +722,36 @@ encoder's reading, which shows 0.559 degrees cleanly. That number is a property 
 a belt - it is half the gap by construction - and it overstates what a detector can see by a factor of
 four against a belt that actually winds up. The Limits sentence now says that.
 
+## A baseline with a memory, and what it hides
+
+The drift section says the alarm fires when the creep crosses a size, whatever the ramp, because the
+detector's memory is its 2.5 s feature window and nothing else. That is a statement about this
+detector, not about detectors: a real cell re-learns its healthy statistics on a schedule. This
+re-baselines every so often from the frames since the last one - mean and standard deviation per
+feature, threshold left where the healthy cell put it - and asks whether the same +5% over four
+minutes still gets caught.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.rebaseline_markdown(bench.rebaseline_case()))"
+```
+```
+| ramp to +5% | baseline | runs that alarmed | alarm at | drift at the alarm |
+| ---: | ---: | ---: | ---: | ---: |
+| 240 s | fixed | 2 of 2 | 144.4 s | +3.0% |
+| 240 s | re-learned every 20 s | 2 of 2 | 79.7 s | +1.7% |
+| 240 s | re-learned every 60 s | 2 of 2 | 169.0 s | +3.5% |
+| 240 s | re-learned every 300 s | 2 of 2 | 144.4 s | +3.0% |
+```
+
+It is not hidden, and the reason is worth more than the answer. Re-learning every 300 s is identical
+to a fixed baseline, because the ramp is 240 s and the period never elapses inside it. Every 60 s
+delays the alarm from 144.4 to 169.0 s and lets the creep reach +3.5% instead of +3.0%. Every 20 s
+does the opposite and trips it at 79.7 s, at +1.7%: a short window has a smaller spread than a long
+one, so the standard deviation the z is divided by shrinks faster than the mean it is measured from,
+and the detector gets twitchier rather than blinder. So a memory is not the same thing as a blind
+spot - what hides a slow creep is a baseline that re-learns *and* a threshold that grows with it, and
+this experiment holds the threshold fixed to isolate the first.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are

@@ -707,6 +707,89 @@ def drift_case(scales: tuple[float, ...] = DRIFT_SCALES, seeds: tuple[int, ...] 
     return rows
 
 
+def rebaseline_case(frac: float = DRIFT_FRAC, ramps: tuple = (240.0,),
+                    rebaseline_s: tuple = (0.0, 20.0, 60.0, 300.0), seeds: tuple = (1, 2),
+                    tail_s: float = 30.0) -> list[dict]:
+    """What a detector with a memory stops seeing, which is the counterfactual the drift section names.
+
+    The drift section says the alarm fires when the drift crosses a size, whatever the ramp, because
+    the detector's memory is its 2.5 s feature window and nothing else. A real cell re-learns its
+    healthy statistics on a schedule, and that is a memory. This re-baselines every ``rebaseline_s``
+    from the frames since the last one - mean and standard deviation per feature, threshold left
+    where the healthy cell put it - and asks whether the same +3% still gets caught.
+    """
+    base = _baseline()
+    # the simulation is the expensive part and it does not depend on the re-baseline period, so each
+    # run is made once and every period is judged on the same frames
+    runs = {}
+    for ramp in ramps:
+        runs[ramp] = [detect.features(tw.Twin(sensors=tw.Sensors(seed=seed), drift_frac=frac,
+                                              drift_ramp_s=ramp).run(ramp + tail_s).__iter__())
+                      if False else detect.features(tw.Twin(sensors=tw.Sensors(seed=seed),
+                                                            drift_frac=frac,
+                                                            drift_ramp_s=ramp).run(ramp + tail_s))
+                      for seed in seeds]
+    rows = []
+    for ramp in ramps:
+        for period in rebaseline_s:
+            alarmed, at, drift_at = 0, [], []
+            for feats in runs[ramp]:
+                hit = _rebaselined_alarm(feats, base, period)
+                if hit is not None:
+                    alarmed += 1
+                    at.append(hit)
+                    drift_at.append(frac * min(1.0, hit / ramp))
+            rows.append({"ramp_s": ramp, "rebaseline_s": period, "runs": len(seeds),
+                         "runs_alarmed": alarmed,
+                         "median_alarm_s": float(np.median(at)) if at else None,
+                         "median_drift_at_alarm": float(np.median(drift_at)) if drift_at else None})
+    return rows
+
+
+def _rebaselined_alarm(feats, base, period_s: float):
+    """First alarm time with a baseline that re-learns every ``period_s`` seconds, or None.
+
+    One pass: the z of every frame against whatever baseline is current at that frame, then the same
+    persistence filter the fixed baseline uses. Re-baselining is a memory, and this is what it hides.
+    """
+    if period_s <= 0.0:
+        d = detect.dominant_feature(feats, base)
+        return float(d["at_alarm_s"]) if d["alarmed"] else None
+    per = int(period_s * tw.SENSOR_HZ)
+    mean, std = dict(base.mean), dict(base.std)
+    zs = []
+    lo = 0
+    for k, f in enumerate(feats):
+        if k > 0 and per > 0 and k % per == 0 and k - lo > per // 2:
+            window = feats[lo:k]
+            lo = k
+            for n in detect.FEATURES:
+                vals = [w[n] for w in window]
+                mean[n] = float(np.mean(vals))
+                std[n] = max(float(np.std(vals)), 1e-12)
+        zs.append(max(max(0.0, (f[n] - mean[n]) / std[n]) for n in detect.FEATURES))
+    stat = detect._sustained(zs, base.persist_frames)
+    for k, v in enumerate(stat):
+        if v > base.threshold:
+            return k / tw.SENSOR_HZ
+    return None
+
+
+def rebaseline_markdown(rows) -> str:
+    import textwrap
+    out = ["| ramp to +%.0f%% | baseline | runs that alarmed | alarm at | drift at the alarm |" % (
+        100.0 * DRIFT_FRAC),
+        "| ---: | ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        out.append("| %.0f s | %s | %d of %d | %s | %s |" % (
+            r["ramp_s"], "fixed" if r["rebaseline_s"] == 0.0 else "re-learned every %.0f s" % r["rebaseline_s"],
+            r["runs_alarmed"], r["runs"],
+            "%.1f s" % r["median_alarm_s"] if r["median_alarm_s"] is not None else "-",
+            "+%.1f%%" % (100.0 * r["median_drift_at_alarm"])
+            if r["median_drift_at_alarm"] is not None else "-"))
+    return "\n".join(out)
+
+
 def drift_case_markdown(rows) -> str:
     out = ["| bearing friction | healthy runs that alarmed | peak z | alarmed runs named as |",
            "| ---: | ---: | ---: | --- |"]
