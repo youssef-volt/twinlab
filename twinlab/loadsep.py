@@ -134,6 +134,79 @@ def sweep(seeds: tuple[int, ...] = tuple(range(101, 121)),
             "duration_s": duration_s, "start_s": start_s}
 
 
+# ---- what a torque constant that is wrong does to it ---------------------------------
+
+#: the fit's two coefficients both divide by the scale; only the mass one is a classifier feature
+SCALED: tuple[str, ...] = (currentfit.NAME,)
+
+#: a cell whose torque constant is this many times the model's. 1.0 is the model itself.
+SCALE_ERRORS: tuple[float, ...] = (0.8, 0.9, 1.0, 1.1, 1.2)
+
+
+def scaled_to(vectors: list[dict[str, Any]], base, scale: float) -> tuple[list[dict[str, Any]], Any]:
+    """The same runs, as a cell whose torque constant is ``scale`` times the model's.
+
+    If the true constant is ``scale`` times the one in the model, the current a given torque needs is
+    divided by it, so every residual is divided by ``scale`` and a linear fit reports both of its
+    coefficients divided by ``scale``. The healthy baseline is divided the same way, because the
+    noise it measures is the same current noise: that is what makes the z-scores - and therefore the
+    cosine the classifier calls a margin - blind to the scale. Doing it here rather than by argument
+    is the point: the table below is a measurement over the committed runs.
+    """
+    if scale <= 0.0:
+        raise ValueError("a scale is positive")
+    def down(x: float) -> float:
+        return x / scale
+    b = type(base)(mean={k: (down(v) if k in SCALED else v) for k, v in base.mean.items()},
+                   std={k: (down(v) if k in SCALED else v) for k, v in base.std.items()},
+                   threshold=base.threshold, persist_frames=base.persist_frames)
+    vs = [{"family": v["family"], "severity": v.get("severity"), "seed": v["seed"],
+           "mean": {k: (down(x) if k in SCALED else x) for k, x in v["mean"].items()}}
+          for v in vectors]
+    return vs, b
+
+
+def scale_error(vectors: list[dict[str, Any]], base, scales: tuple[float, ...] = SCALE_ERRORS,
+                train_seeds: int = 10) -> list[dict[str, Any]]:
+    """The margin and the kilograms at each torque-constant error.
+
+    The margin is what the README claims survives a common scale error; the kilograms are what it
+    calls an upper bound. This measures both, and it also measures the claim directly rather than
+    inferring it: ``z_shift`` is the largest change in the load feature's z-score over every run in
+    the matrix, which is the quantity the classifier actually reads. Zero means blind.
+    """
+    from . import isolate
+    ref_vs, ref_b = scaled_to(vectors, base, 1.0)
+    rows = []
+    for s in scales:
+        vs, b = scaled_to(vectors, base, s)
+        m = isolate.margins(vs, b, train_seeds=train_seeds)
+        zs = []
+        for v0, v1 in zip(ref_vs, vs):
+            for name in SCALED:
+                zs.append(abs(ref_b.z(name, v0["mean"][name]) - b.z(name, v1["mean"][name])))
+        dms = [v["mean"][currentfit.NAME] for v in vs if v["family"] == "payload overload"]
+        rows.append({"scale": s,
+                     "dm_median": float(np.median(dms)),
+                     "dm_max": float(np.max(dms)),
+                     "margin_median": m["median_margin"],
+                     "margin_min": m["min_margin"],
+                     "z_shift": float(np.max(zs)) if zs else 0.0})
+    return rows
+
+
+def scale_markdown(rows: list[dict[str, Any]]) -> str:
+    out = ["<!-- scale:start -->",
+           "| torque constant | part mass, kg (median) | part mass, kg (worst) | median margin | closest call | largest z change |",
+           "| ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        out.append("| %.1fx | %.4f | %.4f | %.3f | %.3f | %.1e |" % (
+            r["scale"], r["dm_median"], r["dm_max"], r["margin_median"], r["margin_min"],
+            r["z_shift"]))
+    out.append("<!-- scale:end -->")
+    return "\n".join(out)
+
+
 def _spread(values: list[float]) -> tuple[float, float, float]:
     return (float(np.median(values)), float(np.min(values)), float(np.max(values)))
 

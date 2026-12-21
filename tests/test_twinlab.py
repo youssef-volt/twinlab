@@ -1000,5 +1000,61 @@ def test_the_readme_quotes_the_rebaseline_table():
             assert line in text, line
 
 
+def _scale_fixture():
+    import json
+    from twinlab import detect
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "results", "baseline.json")) as fh:
+        payload = json.load(fh)
+    base = detect.Baseline(mean=payload["mean"], std=payload["std"],
+                           threshold=payload["threshold"],
+                           persist_frames=payload["persist_frames"])
+    with open(os.path.join(root, "results", "detection.json")) as fh:
+        vectors = json.load(fh)["vectors"]
+    return vectors, base, root
+
+
+def test_a_common_scale_error_leaves_the_margin_alone():
+    """The README's claim, measured: a torque constant that is wrong is invisible to the classifier."""
+    from twinlab import loadsep
+    vectors, base, _ = _scale_fixture()
+    rows = loadsep.scale_error(vectors, base, scales=(0.8, 1.0, 1.2))
+    ref = [r for r in rows if r["scale"] == 1.0][0]
+    for r in rows:
+        assert abs(r["margin_median"] - ref["margin_median"]) < 1e-9, r
+        assert abs(r["margin_min"] - ref["margin_min"]) < 1e-9, r
+        assert r["z_shift"] < 1e-10, r
+
+
+def test_the_kilograms_do_not_survive_it_they_scale_with_the_constant():
+    from twinlab import loadsep
+    vectors, base, _ = _scale_fixture()
+    rows = {r["scale"]: r for r in loadsep.scale_error(vectors, base, scales=(0.8, 1.0, 1.2))}
+    assert abs(rows[0.8]["dm_median"] / rows[1.0]["dm_median"] - 1.25) < 1e-9, rows
+    assert abs(rows[1.2]["dm_median"] / rows[1.0]["dm_median"] - 1.0 / 1.2) < 1e-9, rows
+
+
+def test_the_scale_error_refuses_a_scale_it_cannot_use():
+    from twinlab import loadsep
+    vectors, base, _ = _scale_fixture()
+    for bad in (0.0, -1.0):
+        try:
+            loadsep.scaled_to(vectors, base, bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted a scale of %r" % (bad,))
+
+
+def test_the_readme_quotes_the_scale_table():
+    from twinlab import loadsep
+    vectors, base, root = _scale_fixture()
+    text = open(os.path.join(root, "README.md")).read()
+    block = text[text.index("<!-- scale:start -->"):text.index("<!-- scale:end -->")]
+    for r in loadsep.scale_error(vectors, base):
+        want = "| %.1fx | %.4f | %.4f | %.3f | %.3f |" % (
+            r["scale"], r["dm_median"], r["dm_max"], r["margin_median"], r["margin_min"])
+        assert want in block, want
+
+
 if __name__ == "__main__":
     main()

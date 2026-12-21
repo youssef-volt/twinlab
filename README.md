@@ -307,6 +307,42 @@ separation, because it is a difference between two regressors on the same torque
 absolute weight: a scale error moves the payload column and the bearing column together, and the
 classes stay apart.
 
+### What a torque constant that is wrong does to the kilograms, and to the call
+
+The section above says the estimate is a fit on the model's own torque constant, so its kilograms are
+upper bounds and the separation is what to trust. That was an argument. Here it is measured: if the
+cell's constant is `s` times the model's, every residual is divided by `s`, a linear fit reports both
+of its coefficients divided by `s`, and the healthy baseline - the same current noise - divides with
+them, which is what leaves the z-scores, and therefore the cosine the classifier calls a margin,
+untouched.
+
+```bash
+python3 tools/scale_error.py     # a pass over results/detection.json, no re-simulation
+```
+```
+<!-- scale:start -->
+| torque constant | part mass, kg (median) | part mass, kg (worst) | median margin | closest call | largest z change |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.8x | 0.0875 | 0.1761 | 0.830 | 0.435 | 2.8e-14 |
+| 0.9x | 0.0778 | 0.1565 | 0.830 | 0.435 | 2.8e-14 |
+| 1.0x | 0.0700 | 0.1408 | 0.830 | 0.435 | 0.0e+00 |
+| 1.1x | 0.0636 | 0.1280 | 0.830 | 0.435 | 5.7e-14 |
+| 1.2x | 0.0583 | 0.1174 | 0.830 | 0.435 | 2.8e-14 |
+<!-- scale:end -->
+```
+
+Read the two ends of it. The margin does not move at all - 0.830 median and 0.435 at the closest call
+at every scale from 0.8x to 1.2x, and the largest change in the load feature's z-score anywhere in
+the matrix is 5.7e-14, which is floating point and not a finding. The kilograms do move, exactly as a
+divided residual says they should: 0.0700 kg at the model's own constant, 0.0875 kg at 0.8x, 0.0583 kg
+at 1.2x. A cell whose constant is 20% low reports every part 25% heavy, which is what "upper bound"
+means when the error goes that way - and 17% light when it goes the other way, which is not an upper
+bound at all. The separation is invariant; the mass is a scale factor away from the truth.
+
+The invariance has one edge worth naming: it holds because the baseline is divided too. A cell with
+the model's torque constant but four times the current noise is a different table, and this one does
+not cover it.
+
 ### Hours, not minutes, of healthy cell time
 
 The healthy control is 72 runs of 30 s - thirty-six minutes of cell time - and zero alarms in it
@@ -892,8 +928,9 @@ this experiment holds the threshold fixed to isolate the first.
   0.0007 kg on a healthy cell - but the shipped *detector* does not, so a heavy part and a tight
   bearing still arrive as the same alarm and are separated afterwards, by the classifier, not by the
   threshold. The estimate is not a sensor: the fit uses the model's own torque constant and friction
-  constants, so a real cell's kilograms would be scaled by how well those are known, and a common
-  scale error would not disturb the separation the section above measures.
+  constants, so a real cell's kilograms are scaled by how well those are known - the section above
+  puts that at 25% heavy for a constant 20% low - and a common scale error does not disturb the
+  separation there, which is 0.830 whatever the constant is.
 
 ## Reproduce it
 
@@ -901,7 +938,7 @@ this experiment holds the threshold fixed to isolate the first.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 71 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 75 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
