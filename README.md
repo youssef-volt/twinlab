@@ -559,6 +559,40 @@ raise the same residual, and a baseline that adapted to the creep would also ada
 lose the slow fault the detector is best at. Separating them needs an absolute friction reference at a
 known temperature, which is a sensor this cell does not have.
 
+### A different machine, healthy, and the baseline that does not fit it
+
+The drift above is one machine creeping. The other question is a machine that was never this one: same
+geometry, every joint's bearing friction different by design, healthy throughout, scored against the
+baseline calibrated on the nominal cell. The model has a single knob for bearing friction, so a
+machine built with 15% more of it and a machine that has lost some are the same number here - which is
+the point of the table rather than a defect of it, because the detector cannot tell them apart either.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.cell_shift_markdown(bench.cell_shift()))"
+```
+```
+<!-- cell-shift:start -->
+| bearing friction | healthy runs | runs that alarmed | first alarm | called |
+| ---: | ---: | ---: | ---: | --- |
+| 0.85x | 3 | 3 of 3 | 5.2 s | resid_j1 |
+| 1.00x | 3 | 0 of 3 | - | - |
+| 1.15x | 3 | 3 of 3 | 5.2 s | resid_j1 |
+| 1.30x | 3 | 3 of 3 | 5.1 s | resid_j1 |
+<!-- cell-shift:end -->
+```
+
+Fifteen percent either way is a different machine, and it alarms on every run within five seconds,
+called bearing friction. The nominal cell is quiet in the same three seeds, so this is the cell and not
+the seeds. Put beside the drift section, the two numbers say something neither could alone: the
+shipped baseline tolerates 2% of a creep on its own machine and 0% of a machine that is not that one,
+because a baseline is a set of healthy means and a different machine has different ones. Commissioning
+the baseline on the cell it will watch is therefore not a formality - a line that installs this
+detector with the repository's baseline would alarm on a healthy machine on the first shift.
+
+What the table does not say is how the detector would do on a cell whose masses differ: the mass
+estimate is a fit on the model's own constants, and a common scale error moves every kilogram. Friction
+was the cheap one.
+
 ## What a wrong friction guess costs
 
 The Limits say the friction constants are plausible values rather than measurements, so the +3% creep
@@ -843,7 +877,10 @@ this experiment holds the threshold fixed to isolate the first.
   noisier, which is the one cell change that needs no new model, and the curve above replaces the single
   point this entry used to quote: encoder bias is gone at 1.25x rather than at 1.5x, everything else
   holds to 2x, and at 3x belt slip and vacuum leak fail too - 6 of 15. A different machine in any
-  other way - different masses, different friction, a real belt - is still untested.
+  other way is still untested, with one exception now measured: a cell whose bearing friction is 15%
+  higher or lower than the nominal one is healthy and alarms on every run within five seconds (the
+  section above), so the shipped baseline is a statement about this machine and a real line has to
+  commission its own. Different masses and a real belt are still untested.
 * **The browser twin is a port, not a second implementation.** `demo/engine.js` is checked against
   the Python twin on a fixed reference stream (noise-free, so the check isolates arithmetic from
   random draws), and a divergence would show up as a failed parity run rather than a wrong picture.
@@ -864,7 +901,7 @@ this experiment holds the threshold fixed to isolate the first.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 69 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 71 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)

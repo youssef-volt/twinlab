@@ -980,3 +980,49 @@ def warm_bearing_markdown(rep: dict[str, Any]) -> str:
     out.append("")
     out.append("cosine between the worn and warm feature vectors: %.4f" % rep["cosine"])
     return "\n".join(out)
+
+def cell_shift(offsets=(0.85, 1.0, 1.15, 1.3), seeds=(201, 202, 203),
+               calibration_seeds: tuple[int, ...] = CALIBRATION_SEEDS,
+               duration_s: float = DURATION_S) -> dict[str, Any]:
+    """A healthy machine whose friction is not the one the baseline was built on.
+
+    The Limits say a different machine in any other way - different masses, different friction - is
+    untested, and that this cell cannot tell a warm bearing from a worn one. This is the cheapest of
+    those: the same geometry with every joint's bearing friction scaled, healthy throughout, scored
+    against the baseline calibrated on the nominal cell. The model has one knob for bearing friction,
+    so a machine built with more of it and a machine that has lost some are the same number here -
+    which is the point of the table, not a defect of it: if a 15% heavier machine alarms, the
+    threshold is a statement about one machine and has to be calibrated per machine.
+    """
+    calibration = [_run(None, s, duration_s) for s in calibration_seeds]
+    base = detect.calibrate(calibration)
+    rows = []
+    for off in offsets:
+        alarms, names, first, alarmed = 0, {}, None, 0
+        for s in seeds:
+            feats = detect.features(_run(tw.Fault(bearing=off), s, duration_s))
+            times = detect.alarm_times(feats, base)
+            alarms += len(times)
+            if times:
+                for n in detect.dominant(feats, base):
+                    names[n] = names.get(n, 0) + 1
+            if times:
+                alarmed += 1
+                if first is None:
+                    first = min(times)
+        rows.append({"friction_scale": off, "alarms": alarms, "runs_alarmed": alarmed,
+                     "runs": len(seeds),
+                     "first_alarm_s": first,
+                     "named": max(names, key=names.get) if names else None})
+    return {"rows": rows, "seeds": list(seeds), "duration_s": duration_s}
+
+
+def cell_shift_markdown(rep) -> str:
+    lines = ["| bearing friction | healthy runs | runs that alarmed | first alarm | called",
+             "| ---: | ---: | ---: | ---: | --- |"]
+    for r in rep["rows"]:
+        lines.append("| %.2fx | %d | %d of %d | %s | %s |" % (
+            r["friction_scale"], r["runs"], r["runs_alarmed"], r["runs"],
+            "-" if r["first_alarm_s"] is None else "%.1f s" % r["first_alarm_s"],
+            r["named"] or "-"))
+    return "\n".join(lines)

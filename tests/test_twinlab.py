@@ -545,6 +545,28 @@ def test_the_readme_quotes_the_drift_tables():
             assert " ".join(line.split()) in text, line
 
 
+def test_a_healthy_cell_with_different_friction_is_not_this_cell():
+    from twinlab import bench
+    rep = bench.cell_shift()
+    by = {r["friction_scale"]: r for r in rep["rows"]}
+    # the nominal cell is quiet on the same seeds, so the alarm is the cell and not the draw
+    assert by[1.0]["runs_alarmed"] == 0
+    # and every shifted cell alarms on every run, within a few seconds, named as a bearing
+    for off in (0.85, 1.15, 1.3):
+        assert by[off]["runs_alarmed"] == by[off]["runs"], (off, by[off])
+        assert 3.0 < by[off]["first_alarm_s"] < 8.0, (off, by[off])
+        assert by[off]["named"] == "resid_j1", (off, by[off])
+
+
+def test_the_readme_quotes_the_cell_shift_table():
+    from twinlab import bench
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    text = " ".join(open(os.path.join(root, "README.md")).read().split())
+    for line in bench.cell_shift_markdown(bench.cell_shift()).splitlines():
+        if line.startswith("|"):
+            assert " ".join(line.split()) in text, line
+
+
 def main(argv=None):
     """Run every check, or one slice of them: ``--part 2/4`` runs the second quarter.
 
