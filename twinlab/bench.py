@@ -15,7 +15,7 @@ import os
 
 import numpy as np
 
-from . import currentfit, detect, isolate, twin as tw
+from . import currentfit, detect, isolate, model as m, twin as tw
 from . import twin
 
 RES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
@@ -903,3 +903,80 @@ def belt_plant_markdown(rep) -> str:
             r["configuration"], r["peak_tracking_deg"], r["motor_joint_deg"]))
     return "\n".join(out)
 
+
+
+# ---- a warm bearing against a worn one --------------------------------------
+WARM_SEEDS: tuple[int, ...] = (171, 172, 173)
+WARM_WORN: float = 1.25
+WARM_FRAC: float = 0.7
+
+
+def warm_bearing_case(seeds: tuple[int, ...] = WARM_SEEDS, duration_s: float = 60.0,
+                      worn: float = WARM_WORN, warm: float = WARM_FRAC,
+                      results: str = RES) -> dict[str, Any]:
+    """A warm bearing against a worn one: two opposite faults, one alarm.
+
+    The Limits say this cell cannot tell a warm bearing from a worn one. This measures how far that
+    goes. Wear scales the Coulomb term, which adds the same torque at every speed above the
+    Stribeck knee. Temperature scales the viscous term, which *removes* torque in proportion to
+    speed. The changes have opposite signs, and the feature the detector reads is the absolute
+    smoothed current residual, so the sign is gone before the detector sees it: a bearing whose
+    friction fell and one whose friction rose arrive as the same vector.
+
+    The plant deltas are closed form from ``model.friction`` and are reported beside the detector's
+    own peak, because the whole point is the distance between what the plant did and what the
+    detector can tell apart.
+    """
+    base = _baseline(results)
+    classes = (("healthy", {}), ("worn", {"fault": tw.Fault(bearing=worn)}),
+               ("warm", {"warm_viscous": warm}))
+    rows = []
+    for label, kwargs in classes:
+        peaks, vectors, calls = [], [], []
+        for seed in seeds:
+            frames = tw.Twin(sensors=tw.Sensors(seed=seed), **kwargs).run(duration_s)
+            feats = detect.features(frames)
+            stat = detect.statistic(feats, base)
+            peaks.append(float(max(stat)) if stat else 0.0)
+            vectors.append(_drift_vector(frames, base, 0.0))
+            calls.append(detect.dominant_feature(feats, base)["at_alarm"])
+        rows.append({"class": label,
+                     "peak": float(np.mean(peaks)),
+                     "min_peak": float(np.min(peaks)),
+                     "threshold": base.threshold,
+                     "vector": {n: float(np.mean([v[n] for v in vectors])) for n in vectors[0]},
+                     "calls": calls})
+    speeds = (0.5, 3.0)
+    plant = {}
+    for label, bearing, wv in (("worn", worn, 1.0), ("warm", 1.0, warm)):
+        plant[label] = {s: float(np.sum(m.friction(np.array([s, s]), bearing=bearing, warm=wv)
+                                         - m.friction(np.array([s, s])))) for s in speeds}
+    a = np.array([rows[1]["vector"][n] for n in detect.FEATURES])
+    b = np.array([rows[2]["vector"][n] for n in detect.FEATURES])
+    cosine = float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b))) if np.linalg.norm(a) else 0.0
+    return {"rows": rows, "plant": plant, "speeds": speeds, "cosine": cosine,
+            "worn": worn, "warm": warm, "seeds": list(seeds)}
+
+
+def warm_bearing_markdown(rep: dict[str, Any]) -> str:
+    out = ["| class | peak statistic | smallest peak over %d seeds | loudest at first alarm |"
+           % len(rep["seeds"]),
+           "| --- | ---: | ---: | --- |"]
+    for r in rep["rows"]:
+        calls = ", ".join(sorted({str(c) for c in r["calls"]}))
+        out.append("| %s | %.1f | %.1f | %s |" % (r["class"], r["peak"], r["min_peak"], calls))
+    out.append("")
+    out.append("threshold %.1f, seeds %s" % (rep["rows"][0]["threshold"],
+                                             ", ".join(str(s) for s in rep["seeds"])))
+    out.append("")
+    out.append("friction change at the joint, both joints summed, closed form from `model.friction`:")
+    out.append("")
+    out.append("| class | at %g rad/s | at %g rad/s |" % tuple(rep["speeds"]))
+    out.append("| --- | ---: | ---: |")
+    for label in ("worn", "warm"):
+        d = rep["plant"][label]
+        out.append("| %s | %+.5f N m | %+.5f N m |" % (label, d[rep["speeds"][0]],
+                                                        d[rep["speeds"][1]]))
+    out.append("")
+    out.append("cosine between the worn and warm feature vectors: %.4f" % rep["cosine"])
+    return "\n".join(out)

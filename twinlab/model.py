@@ -111,16 +111,22 @@ def gravity(q, payload=0.0):
     return np.array([tau1, tau2])
 
 
-def friction(qd, bearing=1.0):
-    """Joint friction at this speed. `bearing` scales the Coulomb term: the fault does this."""
+def friction(qd, bearing=1.0, warm=1.0):
+    """Joint friction at this speed.
+
+    `bearing` scales the Coulomb term, which is what wear does: a rougher surface adds the same
+    torque at every speed above the Stribeck knee. `warm` scales the viscous term, which is what
+    temperature does: thinner oil shears more easily, so the part of the friction that grows with
+    speed falls while the Coulomb term stays where it was. The two changes have opposite signs.
+    """
     qd = np.asarray(qd, dtype=float)
-    return VISCOUS * qd + COULOMB * bearing * np.tanh(qd / 0.02)
+    return VISCOUS * warm * qd + COULOMB * bearing * np.tanh(qd / 0.02)
 
 
-def joint_torque(q, qd, qdd, payload=0.0, bearing=1.0):
+def joint_torque(q, qd, qdd, payload=0.0, bearing=1.0, warm=1.0):
     """Torque the motor has to deliver at each joint."""
     return (mass_matrix(q, payload) @ np.asarray(qdd, dtype=float)
-            + coriolis(q, qd, payload) + gravity(q, payload) + friction(qd, bearing))
+            + coriolis(q, qd, payload) + gravity(q, payload) + friction(qd, bearing, warm))
 
 
 def motor_current(tau):

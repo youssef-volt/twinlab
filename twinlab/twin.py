@@ -71,7 +71,7 @@ class Twin:
                  drift_start_s: float = 0.0, motor_encoder: bool = False,
                  belt_backlash_rad: float = 0.0, motor_inertia_kgm2: float = 0.0,
                  belt_stiffness_nm_per_rad: float = 0.0,
-                 belt_gap_plant_rad: float = 0.0) -> None:
+                 belt_gap_plant_rad: float = 0.0, warm_viscous: float = 1.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -97,6 +97,10 @@ class Twin:
         #: joint encoder is on the load side of the gearbox, so the two disagree by whatever happens
         #: between them - and a bias in the joint encoder is one of those things. Off by default:
         #: this cell, like the one the rest of the package models, has one encoder at the joint.
+        #: a warm bearing: the viscous friction term scales by this, below 1 for a bearing that has
+        #: run long enough to thin its grease. Not a fault in the wear sense - nothing is rougher -
+        #: and its friction change has the opposite sign to wear's, which is the point.
+        self.warm_viscous = float(warm_viscous)
         self.motor_encoder = bool(motor_encoder)
         #: lost motion in the belt rather than in the joint: the motor turns, the belt takes up the
         #: slack and the joint does not move. Only visible to an encoder on the motor, which is why
@@ -264,7 +268,7 @@ class Twin:
         qdd = np.linalg.solve(m.mass_matrix(self.q, payload),
                               tau - m.coriolis(self.q, self.qd, payload)
                               - m.gravity(self.q, payload)
-                              - m.friction(self.qd, self.bearing_now()))
+                              - m.friction(self.qd, self.bearing_now(), self.warm_viscous))
         self.qd = self.qd + qdd * DT
         self.q = np.clip(self.q + self.qd * DT, m.LIMITS[:, 0], m.LIMITS[:, 1])
         self.qdd = qdd
@@ -276,7 +280,8 @@ class Twin:
         q_meas[1] += self.active().encoder_bias_rad
         payload = self.part_mass if self.holding else 0.0
         i_meas = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
-                                                payload=payload, bearing=self.bearing_now()))
+                                                payload=payload, bearing=self.bearing_now(),
+                                                warm=self.warm_viscous))
         i_meas = i_meas + s.rng.normal(0.0, s.current_noise_a, 2)
         i_model = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
                                                 payload=PART_MASS if self.holding else 0.0,

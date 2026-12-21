@@ -810,7 +810,10 @@ this experiment holds the threshold fixed to isolate the first.
   the same +3% whether the creep takes thirty seconds or four minutes, so the question is a size and
   not a duration. What is still unmeasured is the real machine's curve - the friction constants are
   plausible values rather than measurements, so that +3% is three percent of a guess, and this cell
-  cannot tell a warm bearing from a worn one.
+  cannot tell a warm bearing from a worn one. The section on the warm bearing measures how far
+  that goes: a bearing whose grease has thinned and one that is 25% rougher both alarm on the
+  residual, with a cosine of 0.9979 between their feature vectors, because the residual is an
+  absolute value and the direction is gone before the detector sees it.
 * **The margin that was 0.009 is 0.83, and the number to distrust is the kilogram, not the call.**
   `twinlab margins` separates bearing friction and payload overload by 0.85 and 0.83 on the median
   run, and 0.4354 at the worst call, up from 0.009 and 0.0027 with the six features, because the
@@ -846,7 +849,7 @@ this experiment holds the threshold fixed to isolate the first.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 68 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 69 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
@@ -890,3 +893,49 @@ tools/cycle_check.py    drives the page before and after the first cycle, reads 
 ```
 
 MIT licence, see [LICENSE](LICENSE). No third-party data, code or assets are included.
+
+## A warm bearing and a worn one are the same alarm
+
+Wear scales the Coulomb term: the friction rises by the same torque at every speed above the
+Stribeck knee. A bearing that has run long enough to thin its grease scales the viscous term instead,
+so its friction *falls*, and it falls fastest where the joint moves fastest. `Twin(warm_viscous=...)`
+is that bearing, and the two friction changes have opposite signs.
+
+The feature the detector reads is the absolute smoothed current residual. The absolute value is what
+makes the statistic work whichever way the current moved, and the cost is that the direction is gone
+before the detector sees it.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.warm_bearing_markdown(bench.warm_bearing_case()))"
+```
+```
+| class | peak statistic | smallest peak over 3 seeds | loudest at first alarm |
+| --- | ---: | ---: | --- |
+| healthy | 3.2 | 3.2 | None |
+| worn | 93.6 | 93.2 | resid_j1, resid_j2 |
+| warm | 78.9 | 78.2 | resid_j1 |
+
+threshold 4.8, seeds 171, 172, 173
+
+friction change at the joint, both joints summed, closed form from `model.friction`:
+
+| class | at 0.5 rad/s | at 3 rad/s |
+| --- | ---: | ---: |
+| worn | +0.41250 N m | +0.41250 N m |
+| warm | -0.11550 N m | -0.69300 N m |
+
+cosine between the worn and warm feature vectors: 0.9979
+```
+
+Three seeds each, against the baseline the repository ships. The healthy cell stays quiet at 3.2
+against a threshold of 4.8. A bearing 25% rougher and a bearing whose grease has thinned by 30% both
+alarm, both on the residual, and their feature vectors have a cosine of 0.9979: in this space they
+are one point, not two. The peaks differ by 15%, and that is a severity difference and not a
+direction - a threshold can say one is worse than the other, never which is which.
+
+What separates them is in the plant and not in the features. The friction change from wear is
++0.41 N m at both 0.5 and 3 rad/s, flat in speed; the change from warmth is -0.12 N m at 0.5 rad/s
+and -0.69 N m at 3 rad/s, growing with speed and negative. So the diagnosis this cell can offer is
+that the joint's friction changed, with a magnitude, and not which way it changed. Reading the
+direction back means keeping the signed residual before the absolute value and looking at how it
+scales with speed, which is a change to the detector and to its baseline and is not in this window.

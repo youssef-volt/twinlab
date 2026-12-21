@@ -19,6 +19,28 @@ def test_kinematics_round_trip():
         assert np.allclose(m.fk(back), m.fk(q), atol=1e-12), (q, back)
 
 
+def test_a_warm_bearing_has_the_opposite_friction_change_and_the_same_alarm():
+    """Wear adds Coulomb torque at every speed; warmth removes viscous torque in proportion to it."""
+    fast = np.array([3.0, 3.0])
+    slow = np.array([0.5, 0.5])
+    assert np.allclose(m.friction(np.zeros(2), bearing=1.25), m.friction(np.zeros(2)))
+    assert np.allclose(m.friction(np.zeros(2), warm=0.7), m.friction(np.zeros(2)))
+    worn_fast = float(np.sum(m.friction(fast, bearing=1.25) - m.friction(fast)))
+    worn_slow = float(np.sum(m.friction(slow, bearing=1.25) - m.friction(slow)))
+    warm_fast = float(np.sum(m.friction(fast, warm=0.7) - m.friction(fast)))
+    warm_slow = float(np.sum(m.friction(slow, warm=0.7) - m.friction(slow)))
+    assert worn_fast > 0 and warm_fast < 0                      # opposite signs
+    assert abs(worn_fast - worn_slow) < 1e-12                   # wear is flat in speed
+    assert warm_fast < 2.0 * warm_slow                          # warmth is not
+    # and the feature the detector reads cannot see the difference: the residual is an absolute value
+    def mean_resid(**kw):
+        frames = tw.Twin(sensors=tw.Sensors(seed=171), **kw).run(20.0)
+        return float(np.mean([f["resid_j1"] for f in detect.features(frames)[20:]]))
+    healthy = mean_resid()
+    assert mean_resid(fault=tw.Fault(bearing=1.25)) > healthy * 1.5
+    assert mean_resid(warm_viscous=0.7) > healthy * 1.5         # friction fell, residual rose anyway
+
+
 def test_a_healthy_run_completes_cycles_and_keeps_its_limits():
     frames = tw.Twin(sensors=tw.Sensors(seed=3)).run(20.0)
     assert frames[-1]["cycle_n"] >= 4, frames[-1]["cycle_n"]
