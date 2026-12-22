@@ -23,8 +23,16 @@ def cmd_bench(args: argparse.Namespace) -> None:
                 raise SystemExit("no block in the README for: %s" % ", ".join(missing))
             print("wrote %d section blocks" % len(bench.SECTIONS))
             return
+        if args.only.startswith("matrix:"):
+            key = args.only.split(":", 1)[1]
+            row = bench.run_matrix_case(key, results=args.out)
+            print("%s: %d/%d, median delay %s s" % (
+                key, row["detected"], row["seeds"],
+                "-" if row["median_delay_s"] is None else "%.2f" % row["median_delay_s"]))
+            return
         if args.only not in bench.SECTIONS:
-            raise SystemExit("no section called %r; this generator writes %s"
+            raise SystemExit("no section called %r; this generator writes %s, and the matrix "
+                             "case by case as matrix:<family>/<severity>"
                              % (args.only, ", ".join(sorted(bench.SECTIONS))))
         text = bench.section_markdown(args.only)
         if not bench.replace_block(args.only, text):

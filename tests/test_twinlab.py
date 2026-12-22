@@ -621,6 +621,28 @@ def test_every_section_the_generator_can_write_has_a_block_in_the_readme():
     assert not missing, missing
 
 
+def test_every_case_of_the_matrix_can_be_re_run_on_its_own():
+    """The matrix is 380 simulations, so it is split to the case; every case has to be reachable."""
+    names = bench.matrix_case_names()
+    assert len(names) == len(bench.CASES), (len(names), len(bench.CASES))
+    assert len(set(names)) == len(names), "a case name is not unique"
+    for c in bench.CASES:
+        assert "%s/%s" % (c.family, c.severity) in names
+
+
+def test_a_matrix_case_run_uses_the_committed_settings_and_not_the_module_defaults():
+    """A section scored on other seeds would write a row the table does not quote."""
+    import json
+    payload = json.loads(pathlib.Path(__file__).resolve().parents[1].joinpath(
+        "results", "detection.json").read_text())
+    settings = payload["settings"]
+    assert len(settings["case_seeds"]) > len(bench.CASE_SEEDS), settings["case_seeds"]
+    assert len(settings["calibration_seeds"]) >= len(bench.CALIBRATION_SEEDS)
+    # and every case in the file is a case the generator can name
+    for c in payload["cases"]:
+        assert "%s/%s" % (c["family"], c["severity"]) in bench.matrix_case_names(), c
+
+
 def test_the_sections_registry_covers_every_markdown_the_readme_quotes():
     """The registry is the list `--only` accepts, so a section quoted in the README has to be in it."""
     text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()

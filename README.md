@@ -1021,9 +1021,11 @@ measured on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 86 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 88 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
+python3 -m twinlab bench --only slip_rows        # one README block, seconds
+python3 -m twinlab bench --only "matrix:belt slip/severe"   # one cell of the matrix, ~35 s
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
 python3 tools/run_matrix.py                       # the shipped matrix: 20 seeds a case, resumable
 #                                                  # (delete results/cases_*.json and results/partial to re-simulate)
@@ -1033,6 +1035,13 @@ python3 tools/parity_check.py                     # node: the browser twin vs th
 python3 tools/fallback_check.py           # the replay fallback, with the engine broken
 python3 tools/cycle_check.py              # the cycle-time field, before and after the first cycle
 python3 tools/build_demo.py                       # demo/index.html from committed telemetry
+
+`bench --only <section>` writes one README block and nothing else: the tables in this file are
+generated, each into its own marked block, and `bench --only all` writes all thirteen in one go without
+touching the matrix. `--only "matrix:<family>/<severity>"` re-runs one cell of the matrix on the
+committed seeds and merges its row back, which is how a single number in the table above can be
+re-checked in half a minute; a full rebuild of the matrix is still `tools/run_matrix.py`, which is
+resumable and caches per seed.
 ```
 
 Requires Python 3.10+ and numpy; matplotlib for the figures, node for the parity check. The

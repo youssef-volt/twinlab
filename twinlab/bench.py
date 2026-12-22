@@ -1323,3 +1323,69 @@ def replace_block(name: str, text: str, readme: str = "README.md") -> bool:
     with open(path, "w") as fh:
         fh.write(src[:i] + "\n" + text.strip() + "\n" + src[j:])
     return True
+
+
+#: The matrix's cases, as the names `--only matrix:<name>` takes. The committed matrix is 8
+#: calibration runs, 72 healthy runs and 15 cases at 20 seeds each - 380 simulations, about twenty
+#: minutes on one core - so it is split to the case: one case is 8 calibration runs and 20 seeds, which
+#: is about ninety seconds and fits a command window.
+def matrix_case_names(cases=CASES) -> list:
+    return ["%s/%s" % (c.family, c.severity) for c in cases]
+
+
+def run_matrix_case(key: str, results: str = "results") -> dict:
+    """Re-run one case of the matrix on the committed settings, and merge the row back in.
+
+    The settings come from the committed ``detection.json`` rather than from this module's defaults,
+    which are a smaller run: the matrix that is published is 8 calibration seeds, 72 healthy seeds and
+    20 case seeds, and a section of it has to be scored on the same seeds or the row it writes is not
+    the row the table quotes. The baseline is rebuilt from the committed calibration seeds, so the case
+    is scored exactly as the full run scored it, and the healthy block is left alone - it belongs to
+    the whole run and not to one case.
+    """
+    import json
+    import os
+    path = os.path.join(results, "detection.json")
+    with open(path) as fh:
+        rep = json.load(fh)
+    settings = rep["settings"]
+    family, severity = key.rsplit("/", 1)
+    case = next((c for c in CASES if c.family == family and c.severity == severity), None)
+    if case is None:
+        raise KeyError("no case called %r; this matrix has %s"
+                       % (key, ", ".join(matrix_case_names())))
+    duration_s = settings["duration_s"]
+    start_s = settings["fault_start_s"]
+    calibration = [_run(None, s, duration_s) for s in settings["calibration_seeds"]]
+    base = detect.calibrate(calibration)
+    stats = currentfit.healthy_stats(calibration, start_s)
+    base.mean[isolate.LOAD_FEATURE] = stats.mean
+    base.std[isolate.LOAD_FEATURE] = stats.std
+    delays = []
+    for s in settings["case_seeds"]:
+        feats = detect.features(_run(case.fault(start_s), s, duration_s))
+        delays.append(detect.detect_delay(feats, base, start_s))
+    caught = [d for d in delays if d is not None]
+    row = {"family": case.family, "severity": case.severity, "params": case.params,
+           "seeds": len(delays), "detected": len(caught),
+           "detection_rate": len(caught) / len(delays),
+           "median_delay_s": float(np.median(caught)) if caught else None,
+           "delays_s": delays}
+    # in place, so the file keeps the order the full run wrote it in: a merge must not reshuffle a
+    # file it only partly recomputed
+    merged = []
+    placed = False
+    for c in rep["cases"]:
+        if c["family"] == family and c["severity"] == severity:
+            merged.append(row)
+            placed = True
+        else:
+            merged.append(c)
+    if not placed:
+        merged.append(row)
+    rep["cases"] = merged
+    with open(path, "w") as fh:
+        json.dump(rep, fh, indent=1)
+    with open(os.path.join(results, "detection.md"), "w") as fh:
+        fh.write(to_markdown(rep) + "\n")
+    return row
