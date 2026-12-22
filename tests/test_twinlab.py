@@ -580,6 +580,65 @@ def test_the_cup_needs_a_traction_coefficient_of_two_thirds():
         assert r["slips"] == (r["mu"] * 9.81 < rep["peak_a_m_s2"]), r
 
 
+def test_a_dropped_part_falls_v_sqrt_two_h_over_g_and_stops_where_the_cup_let_go():
+    """The flight is ballistic and the range is the speed at the slip times the fall time."""
+    rep = bench.slip_flight_rows(mus=(0.35, 0.80))
+    slipper = rep["rows"][0]
+    holder = rep["rows"][1]
+    assert slipper["slips"] and not holder["slips"]
+    assert abs(rep["fall_s"] - math.sqrt(2.0 * rep["height_m"] / m.G)) < 1e-12
+    assert abs(slipper["range_m"] - slipper["speed_m_s"] * rep["fall_s"]) < 1e-12
+    # and it lands along the direction it was moving, so the displacement is the velocity times time
+    dx = slipper["to_xy"][0] - slipper["from_xy"][0]
+    dy = slipper["to_xy"][1] - slipper["from_xy"][1]
+    assert abs(math.hypot(dx, dy) - slipper["range_m"]) < 1e-9
+
+
+def test_the_range_goes_to_zero_with_the_speed_which_is_the_control():
+    """A part let go at a standstill lands where it was: the height alone cannot move it."""
+    rep = bench.slip_flight_rows(mus=(0.15,))
+    row = rep["rows"][0]
+    assert row["slips"] and row["speed_m_s"] < 0.01 and row["range_m"] < 1e-3, row
+    # and a higher cup moves it further, which is the other end of the same statement
+    faster = bench.slip_flight_rows(mus=(0.35,))["rows"][0]
+    assert faster["range_m"] > row["range_m"], (row["range_m"], faster["range_m"])
+
+
+def test_every_slip_on_this_trajectory_happens_where_the_arm_is_at_rest():
+    """The command is a smoothstep, so its acceleration peaks at the first instant of a phase."""
+    rep = bench.slip_flight_rows()
+    for r in rep["rows"]:
+        if r["slips"]:
+            assert r["speed_m_s"] < 0.2, r
+    assert rep["peak_speed_m_s"] > 0.5, rep["peak_speed_m_s"]
+
+
+def test_every_section_the_generator_can_write_has_a_block_in_the_readme():
+    """A section with no block writes nothing, and a section that writes nothing cannot be checked."""
+    text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()
+    missing = [n for n in bench.SECTIONS
+               if "<!-- %s:start -->" % n not in text or "<!-- %s:end -->" % n not in text]
+    assert not missing, missing
+
+
+def test_the_sections_registry_covers_every_markdown_the_readme_quotes():
+    """The registry is the list `--only` accepts, so a section quoted in the README has to be in it."""
+    text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()
+    quoted = set()
+    for line in text.splitlines():
+        if line.startswith('python3 -c "from twinlab import bench; print(bench.'):
+            quoted.add(line.split("bench.")[-1].split("(")[0])
+    known = {rows.__name__ for rows, _md in bench.SECTIONS.values()}
+    assert quoted <= known, quoted - known
+
+
+def test_the_readme_quotes_the_slip_flight_table():
+    text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()
+    for line in bench.slip_flight_markdown(bench.slip_flight_rows()).splitlines():
+        if line.startswith("|"):
+            assert line in text, line
+
+
 def test_the_readme_quotes_the_slip_table():
     text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                              "README.md")).read()

@@ -466,6 +466,7 @@ on the tracking error, and `bench.backlash_sweep` measures what it costs:
 python3 -c "from twinlab import bench; print(bench.backlash_markdown(bench.backlash_sweep()))"
 ```
 ```
+<!-- backlash_sweep:start -->
 | joint backlash | peak tracking error | rms tracking error | peak over half the gap |
 | ---: | ---: | ---: | ---: |
 | 0.0 deg | 1.21 deg | 0.441 deg | 0.00 |
@@ -473,6 +474,7 @@ python3 -c "from twinlab import bench; print(bench.backlash_markdown(bench.backl
 | 0.5 deg | 1.44 deg | 0.590 deg | 0.95 |
 | 1.0 deg | 1.69 deg | 0.750 deg | 0.96 |
 | 2.0 deg | 2.17 deg | 1.066 deg | 0.96 |
+<!-- backlash_sweep:end -->
 ```
 
 The law is as simple as the model: the peak tracking error is the healthy cell's 1.21 degrees plus
@@ -497,12 +499,14 @@ a torque once per scan and holds it until the next, which is dead time no tuning
 python3 -c "from twinlab import bench; print(bench.scan_markdown(bench.scan_case()))"
 ```
 ```
+<!-- scan_case:start -->
 | controller scan | median cycle | peak tracking error | healthy runs that alarmed |
 | ---: | ---: | ---: | ---: |
 | 0 ms | 2.760 s | 1.20 deg | 0 of 2 |
 | 5 ms | 2.760 s | 1.20 deg | 0 of 2 |
 | 20 ms | 2.760 s | 14.94 deg | 2 of 2 |
 | 50 ms | 2.760 s | 128.98 deg | 2 of 2 |
+<!-- scan_case:end -->
 ```
 
 Two columns tell the story. The median cycle time does not move at all - 2.760 s at every scan period,
@@ -527,12 +531,14 @@ gap is switched on at ten seconds, the way the fault families are, so the delay 
 python3 -c "from twinlab import bench; print(bench.backlash_case_markdown(bench.backlash_case()))"
 ```
 ```
+<!-- backlash_case:start -->
 | joint backlash | runs that alarmed | median delay | named as | loudest feature |
 | ---: | ---: | ---: | --- | --- |
 | 0.0 deg | 0 of 4 | - | encoder bias | track_err |
 | 0.5 deg | 4 of 4 | 2.2 s | encoder bias | track_err |
 | 1.0 deg | 4 of 4 | 1.9 s | encoder bias | track_err |
 | 2.0 deg | 4 of 4 | 1.4 s | encoder bias | track_err |
+<!-- backlash_case:end -->
 ```
 
 Two things in that table matter. The first is that it is caught, and quickly: 1.4 to 2.2 seconds,
@@ -607,14 +613,14 @@ the point of the table rather than a defect of it, because the detector cannot t
 python3 -c "from twinlab import bench; print(bench.cell_shift_markdown(bench.cell_shift()))"
 ```
 ```
-<!-- cell-shift:start -->
+<!-- cell_shift:start -->
 | bearing friction | healthy runs | runs that alarmed | first alarm | called |
 | ---: | ---: | ---: | ---: | --- |
 | 0.85x | 3 | 3 of 3 | 5.2 s | resid_j1 |
 | 1.00x | 3 | 0 of 3 | - | - |
 | 1.15x | 3 | 3 of 3 | 5.2 s | resid_j1 |
 | 1.30x | 3 | 3 of 3 | 5.1 s | resid_j1 |
-<!-- cell-shift:end -->
+<!-- cell_shift:end -->
 ```
 
 Fifteen percent either way is a different machine, and it alarms on every run within five seconds,
@@ -681,12 +687,22 @@ independent position reference. A belt axis usually has one - an encoder on the 
 python3 -c "from twinlab import bench; print(bench.bias_reference_markdown(bench.bias_reference_case()))"
 ```
 ```
+<!-- bias_reference_case:start -->
 | joint encoder bias | twin residual against healthy | bias seen by a motor encoder | detected after |
 | ---: | ---: | ---: | ---: |
 | 0.2 deg | +3.0% | 0.20 deg | 0.55 s |
 | 0.5 deg | +3.0% | 0.50 deg | 0.55 s |
 | 1.0 deg | +3.0% | 1.00 deg | 0.55 s |
 | 2.0 deg | +3.0% | 2.00 deg | 0.55 s |
+
+The residual the detector already watches does not see it: it moves 3.0% against a healthy
+cell and then stops moving, the same 3.0% at 0.2 deg of bias as at 2.0, so it neither raises
+an alarm nor carries the severity - which is the Limits entry measured rather than asserted.
+A second encoder on the motor sees the same fault immediately: 2.00 deg of difference
+against 2.0 applied, caught in 0.55 s, because the difference between the two readings is
+the bias and nothing else. So the entry was right that this is a property of the feature set
+- one encoder cannot see a bias in itself, and the fix is a sensor rather than a threshold.
+<!-- bias_reference_case:end -->
 ```
 
 The residual the detector already watches does not see it: it moves 3.0% against a healthy cell and
@@ -712,11 +728,26 @@ puts a gap on the belt side, and this puts the two kinds of gap side by side.
 python3 -c "from twinlab import bench; print(bench.belt_gap_markdown(bench.belt_gap_case()))"
 ```
 ```
+<!-- belt_gap_case:start -->
 | gap | belt: seen by the two encoders | joint: seen by the two encoders | belt: peak tracking error | joint: peak tracking error |
 | ---: | ---: | ---: | ---: | ---: |
 | 0.5 deg | 0.25 deg | 0.01 deg | 1.20 deg | 1.44 deg |
 | 1.0 deg | 0.50 deg | 0.01 deg | 1.20 deg | 1.68 deg |
 | 2.0 deg | 1.00 deg | 0.01 deg | 1.20 deg | 2.17 deg |
+
+With an encoder on the motor the two gaps separate completely: a belt gap shows up as 1.00
+deg of difference between the two readings at 2.0 deg of gap, which is the half-gap the lost
+motion is worth, and a joint gap shows 0.01 deg - nothing at all, because the joint encoder
+is on the far side of it. That is the sensor the previous section added, and this is what it
+was for.  The one-encoder column does not settle it, and the reason is the model rather than
+the cell: a belt gap here is a difference between two readings, so it does not move the
+joint at all and the tracking error is flat at 1.20 deg across every gap in the table, while
+a joint gap does move it (1.44 to 2.17 deg). A real belt takes up its slack before the joint
+moves, so it would show in the tracking error too, and this model does not reproduce that.
+What it does show is the asymmetry that makes the second encoder necessary: the joint-side
+signature is a deadband the controller has to cross, and nothing in that signature says
+which side of the encoder the slack is on.
+<!-- belt_gap_case:end -->
 ```
 
 With an encoder on the motor the two separate completely: a belt gap shows up as 1.00 deg of
@@ -741,6 +772,7 @@ noise scale with the same seeds and the same severities:
 python3 -c "from twinlab import bench; print(bench.cross_cell_sweep_markdown(bench.cross_cell_sweep()))"
 ```
 ```
+<!-- cross_cell_sweep:start -->
 | noise scale | bearing friction | belt slip | vacuum leak | payload overload | encoder bias | total |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1.00x | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 15 of 15 |
@@ -748,6 +780,7 @@ python3 -c "from twinlab import bench; print(bench.cross_cell_sweep_markdown(ben
 | 1.50x | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 12 of 15 |
 | 2.00x | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 12 of 15 |
 | 3.00x | 3 of 3 | 0 of 3 | 0 of 3 | 3 of 3 | 0 of 3 | 6 of 15 |
+<!-- cross_cell_sweep:end -->
 ```
 
 Three things come out of it, and the first corrects the Limits. Encoder bias does not die at 1.5x:
@@ -778,6 +811,7 @@ choice about this integrator's 1 ms step rather than about a belt, and the READM
 python3 -c "from twinlab import bench; print(bench.belt_plant_markdown(bench.belt_plant_case()))"
 ```
 ```
+<!-- belt_plant_case:start -->
 | configuration | peak tracking error | largest motor-to-joint difference |
 | --- | ---: | ---: |
 | rigid drive | 1.21 deg | 0.067 deg |
@@ -786,6 +820,7 @@ python3 -c "from twinlab import bench; print(bench.belt_plant_markdown(bench.bel
 | two-body belt, 1.0 deg gap | 1.21 deg | 4.915 deg |
 | two-body belt, 2.0 deg gap | 1.21 deg | 5.362 deg |
 | one-body, 1.0 deg reading gap | 1.21 deg | 0.559 deg |
+<!-- belt_plant_case:end -->
 ```
 
 The first two rows are the control. A two-body belt with no gap reproduces the rigid cell's peak
@@ -820,12 +855,14 @@ minutes still gets caught.
 python3 -c "from twinlab import bench; print(bench.rebaseline_markdown(bench.rebaseline_case()))"
 ```
 ```
+<!-- rebaseline_case:start -->
 | ramp to +5% | baseline | runs that alarmed | alarm at | drift at the alarm |
 | ---: | ---: | ---: | ---: | ---: |
 | 240 s | fixed | 2 of 2 | 144.4 s | +3.0% |
 | 240 s | re-learned every 20 s | 2 of 2 | 79.7 s | +1.7% |
 | 240 s | re-learned every 60 s | 2 of 2 | 169.0 s | +3.5% |
 | 240 s | re-learned every 300 s | 2 of 2 | 144.4 s | +3.0% |
+<!-- rebaseline_case:end -->
 ```
 
 It is not hidden, and the reason is worth more than the answer. Re-learning every 300 s is identical
@@ -848,14 +885,14 @@ and nobody changes the twin. Scored against the baseline calibrated on the nomin
 python3 -c "from twinlab import bench; print(bench.mass_shift_markdown(bench.mass_shift()))"
 ```
 ```
-<!-- mass:start -->
+<!-- mass_shift:start -->
 | part mass | against the nominal part | runs alarmed | the fit's kilograms |
 | ---: | ---: | ---: | ---: |
 | 0.175 kg | 0.5x | 3 of 3 | -0.177 kg |
 | 0.350 kg | 1.0x | 0 of 3 | -0.000 kg |
 | 0.700 kg | 2.0x | 3 of 3 | 0.353 kg |
 | 1.400 kg | 4.0x | 3 of 3 | 1.059 kg |
-<!-- mass:end -->
+<!-- mass_shift:end -->
 ```
 
 Every run on a part that is not the nominal one alarms, at half the mass and at four times it. That is
@@ -880,8 +917,12 @@ measured on.
   gripper's own traction limit is priced now (`slip_rows`, the section above): the cup holds by
   friction, so the criterion is an acceleration and the mass cancels - the transfer phase asks
   6.54 m/s2, which needs a traction coefficient of 0.67, and a cup at the bottom of the 0.5 to 0.8 a
-  dry rubber pad gives drops the part. What is still absent is the part's own dynamics: it is a point
-  on the cup until it slips and nothing here says where it goes after that. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+  dry rubber pad gives drops the part. The part's own dynamics after that are in now
+  (`slip_flight_rows`, the section below): it leaves with the cup's velocity and falls from a supplied
+  50 mm, which is 0 to 12 mm of travel - not because the gripper is gentle but because every slip on
+  this trajectory happens at a phase boundary where the arm is at rest, so the part is dropped rather
+  than thrown. At the cell's peak tool speed the same fall would carry it 98 mm. What is still absent
+  is what happens when it lands: no bounce, no roll, no surface. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
   section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
   cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
@@ -980,7 +1021,7 @@ measured on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 80 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 86 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
@@ -1016,6 +1057,7 @@ taken over the whole phase, because the command is C1 and the acceleration steps
 python3 -c "from twinlab import bench; print(bench.slip_markdown(bench.slip_rows()))"
 ```
 ```
+<!-- slip_rows:start -->
 | traction coefficient | the cup can hold against | the move asks for | margin | the part |
 | ---: | ---: | ---: | ---: | --- |
 | 0.15 | 1.47 m/s2 | 6.54 m/s2 | 0.23x | slips |
@@ -1033,6 +1075,7 @@ the mass. That is not a comfortable place to be: a dry rubber cup on a clean par
 or dusty one at 0.2 drops it whatever the trajectory does. What is still absent is the
 part's own dynamics: it is a point on the cup until it slips, and after it slips this model
 has nothing to say about where it goes.
+<!-- slip_rows:end -->
 ```
 
 The transfer asks 6.54 m/s2 at its own first step, and the interior of the phase asks 6.27, so the
@@ -1042,9 +1085,61 @@ cell is inside the range but not comfortably - a cup at the bottom of it drops t
 transfer, and a greasy or dusty one at 0.2 drops it whatever the trajectory does. The cell has never
 had a way to say that before: the payload entered the dynamics as a mass, and a mass cannot fall off.
 
-What is still absent is the part's own dynamics. It is a point on the cup until it slips, and this
-model has nothing to say about where it goes after that, which is the next section's worth of work and
-not this one.
+What it does not say is where the part goes, and the section below does: it leaves with the cup's
+velocity and falls, which on this trajectory means millimetres rather than centimetres because every
+slip here happens where the arm is at rest.
+
+## Where a dropped part goes, which is mostly straight down
+
+The section above ends by saying it has nothing to say about where the part goes after it slips. This
+is where it goes, and it needs one number the cell does not have: the height of the part above whatever
+it falls onto. Given that, the part leaves with the cup's own velocity - it was travelling with it -
+and then falls freely, so it lands `v sqrt(2 h / g)` further along the direction the tool was moving.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.slip_flight_markdown(bench.slip_flight_rows()))"
+```
+```
+<!-- slip_flight_rows:start -->
+| traction coefficient | the cup lets go | the tool's speed there | how long it falls | how far it goes |
+| ---: | --- | ---: | ---: | ---: |
+| 0.15 | 5.13 s, in the lift | 0.00 m/s | 0.101 s | 0 mm |
+| 0.25 | 5.13 s, in the lift | 0.00 m/s | 0.101 s | 0 mm |
+| 0.35 | 5.49 s, in the lift | 0.12 m/s | 0.101 s | 12 mm |
+| 0.50 | 5.52 s, in the transfer | 0.01 m/s | 0.101 s | 1 mm |
+| 0.67 | never | - | - | - |
+| 0.80 | never | - | - | - |
+
+A part that lets go leaves with the cup's own velocity and falls for 101 ms from 50 mm up,
+and the answer is that it barely travels: 0 to 12 mm, because every one of these slips
+happens where the arm is at rest. That is not a property of the cup, it is a property of the
+command: each phase is a cubic smoothstep, so its acceleration is largest at the instant it
+starts and the velocity there is zero. The traction limit is therefore crossed at a
+standstill and the part is dropped rather than thrown. A trajectory whose peak acceleration
+arrived at speed would answer differently - at this cell's own peak tool speed of 0.98 m/s
+the same fall would carry the part 98 mm - and that is the number to carry away: it is the
+trajectory's shape, not the gripper's, that decides whether a dropped part lands on the
+fixture.
+
+At 0.67 the cup holds through the whole path, which is the control: the range is zero
+because there is no flight. What is still absent is the part's own dynamics after it lands -
+it stops where it lands here, and a real part bounces, rolls and is then somewhere else
+again.
+<!-- slip_flight_rows:end -->
+```
+
+The interesting part is not the distance, it is where the slips happen. Every one of them is at the
+instant a phase starts, where the arm is at rest, because the command is a cubic smoothstep and a
+smoothstep's acceleration is largest at its first instant - the same step the section above measures
+at 6.54 m/s2. So the traction limit is crossed at a standstill and the part is dropped rather than
+thrown, which is why the ranges are millimetres and not centimetres. At the cell's own peak tool speed
+of 0.98 m/s the same fall would carry it 98 mm, and that is the number to carry away: it is the shape
+of the trajectory, not the gripper, that decides whether a dropped part lands on the fixture or on the
+floor.
+
+What is still absent is what happens after it lands. The part stops where it lands here; a real one
+bounces, rolls, and is then somewhere else again, which needs a coefficient of restitution and a
+surface, and neither is in this cell.
 
 ## Layout
 
@@ -1087,6 +1182,7 @@ before the detector sees it.
 python3 -c "from twinlab import bench; print(bench.warm_bearing_markdown(bench.warm_bearing_case()))"
 ```
 ```
+<!-- warm_bearing_case:start -->
 | class | peak statistic | smallest peak over 3 seeds | loudest at first alarm |
 | --- | ---: | ---: | --- |
 | healthy | 3.2 | 3.2 | None |
@@ -1103,6 +1199,7 @@ friction change at the joint, both joints summed, closed form from `model.fricti
 | warm | -0.11550 N m | -0.69300 N m |
 
 cosine between the worn and warm feature vectors: 0.9979
+<!-- warm_bearing_case:end -->
 ```
 
 Three seeds each, against the baseline the repository ships. The healthy cell stays quiet at 3.2

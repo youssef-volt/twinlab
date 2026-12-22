@@ -1067,7 +1067,7 @@ def mass_shift_markdown(rep) -> str:
 
 
 def cell_shift_markdown(rep) -> str:
-    lines = ["| bearing friction | healthy runs | runs that alarmed | first alarm | called",
+    lines = ["| bearing friction | healthy runs | runs that alarmed | first alarm | called |",
              "| ---: | ---: | ---: | ---: | --- |"]
     for r in rep["rows"]:
         lines.append("| %.2fx | %d | %d of %d | %s | %s |" % (
@@ -1174,3 +1174,152 @@ def slip_markdown(rep):
             rep["peak_a_m_s2"], rep["peak_phase"], rep["needed_mu"],
             rep["interior_a_m_s2"], rep["peak_a_m_s2"]), width=92))
     return "\n".join(out)
+
+
+#: how far the part hangs above the surface it would fall onto, m. The cell is planar, so this is a
+#: supplied height rather than a modelled one.
+PART_HEIGHT_M = 0.05
+#: traction coefficients to let the part go at
+SLIP_FLIGHT_MUS = (0.15, 0.25, 0.35, 0.50, 0.67, 0.80)
+
+
+def slip_flight_rows(mus=SLIP_FLIGHT_MUS, height_m: float = PART_HEIGHT_M,
+                     duration_s: float = 8.0, seed: int = 7):
+    """Where the part goes once the cup lets go, which the slip section above says nothing about.
+
+    The slip criterion is an acceleration, so it says when the cup lets go and not what happens next.
+    The next thing is ballistic and needs one number the cell does not have: the part's height above
+    whatever it falls onto. Given that, the part leaves with the tool's own velocity at the instant
+    the traction limit is crossed - it was travelling with the cup - and then falls freely, so the
+    range is ``v sqrt(2 h / g)`` along the direction the tool was moving.
+
+    The first instant the limit is crossed is taken rather than the peak: a cup that lets go at the
+    step at the phase boundary is a cup that let go there, and the part does not wait for the worst
+    point of the trajectory. A coefficient high enough that the limit is never crossed reports a part
+    that stays held, which is the control.
+    """
+    log, frames = _commanded_path(duration_s, seed)
+    held_phases = {f["phase"] for f in frames if f["holding"]}
+    dt = 0.001
+    samples = []
+    for entry in log:
+        t_start, phase, _qf, _qt, dur = entry
+        if phase not in held_phases:
+            continue
+        for t in np.arange(t_start, t_start + dur + 1e-12, dt):
+            p = m.fk(_q_at(entry, t))
+            v = (m.fk(_q_at(entry, t + dt)) - m.fk(_q_at(entry, t - dt))) / (2.0 * dt)
+            a = (m.fk(_q_at(entry, t + dt)) - 2.0 * m.fk(_q_at(entry, t))
+                 + m.fk(_q_at(entry, t - dt))) / dt ** 2
+            samples.append((float(t), phase, np.asarray(p, dtype=float),
+                            np.asarray(v, dtype=float), np.asarray(a, dtype=float)))
+    fall_s = math.sqrt(2.0 * height_m / m.G)
+    rows = []
+    for mu in mus:
+        limit = mu * m.G
+        hit = next((x for x in samples if float(np.hypot(x[4][0], x[4][1])) > limit), None)
+        if hit is None:
+            rows.append({"mu": mu, "traction_m_s2": limit, "slips": False})
+            continue
+        t, phase, p, v, a = hit
+        speed = float(np.hypot(v[0], v[1]))
+        rows.append({"mu": mu, "traction_m_s2": limit, "slips": True, "t_s": t, "phase": phase,
+                     "speed_m_s": speed, "asked_m_s2": float(np.hypot(a[0], a[1])),
+                     "fall_s": fall_s, "range_m": speed * fall_s,
+                     "from_xy": (float(p[0]), float(p[1])),
+                     "to_xy": (float(p[0] + v[0] * fall_s), float(p[1] + v[1] * fall_s))})
+    peak_speed = max(float(np.hypot(x[3][0], x[3][1])) for x in samples) if samples else 0.0
+    return {"rows": rows, "height_m": height_m, "fall_s": fall_s, "peak_speed_m_s": peak_speed}
+
+
+def slip_flight_markdown(rep):
+    import textwrap
+    out = ["| traction coefficient | the cup lets go | the tool's speed there | how long it falls | how far it goes |",
+           "| ---: | --- | ---: | ---: | ---: |"]
+    for r in rep["rows"]:
+        if not r["slips"]:
+            out.append("| %.2f | never | - | - | - |" % r["mu"])
+        else:
+            out.append("| %.2f | %.2f s, in the %s | %.2f m/s | %.3f s | %.0f mm |" % (
+                r["mu"], r["t_s"], r["phase"], r["speed_m_s"], r["fall_s"], 1000.0 * r["range_m"]))
+    out.append("")
+    slippers = [r for r in rep["rows"] if r["slips"]]
+    holder = [r for r in rep["rows"] if not r["slips"]]
+    first = slippers[0]
+    last = slippers[-1]
+    out.append(textwrap.fill(
+        "A part that lets go leaves with the cup's own velocity and falls for %.0f ms from %.0f mm up, "
+        "and the answer is that it barely travels: %.0f to %.0f mm, because every one of these slips "
+        "happens where the arm is at rest. That is not a property of the cup, it is a property of the "
+        "command: each phase is a cubic smoothstep, so its acceleration is largest at the instant it "
+        "starts and the velocity there is zero. The traction limit is therefore crossed at a standstill "
+        "and the part is dropped rather than thrown. A trajectory whose peak acceleration arrived at "
+        "speed would answer differently - at this cell's own peak tool speed of %.2f m/s the same fall "
+        "would carry the part %.0f mm - and that is the number to carry away: it is the trajectory's "
+        "shape, not the gripper's, that decides whether a dropped part lands on the fixture." % (
+            1000.0 * rep["fall_s"], 1000.0 * rep["height_m"],
+            1000.0 * min(r["range_m"] for r in slippers),
+            1000.0 * max(r["range_m"] for r in slippers),
+            rep["peak_speed_m_s"], 1000.0 * rep["peak_speed_m_s"] * rep["fall_s"]), width=92))
+    out.append("")
+    out.append(textwrap.fill(
+        "%s What is still absent is the part's own dynamics after it lands - it stops where it lands "
+        "here, and a real part bounces, rolls and is then somewhere else again." % (
+            ("At %.2f the cup holds through the whole path, which is the control: the range is zero "
+             "because there is no flight." % holder[0]["mu"]) if holder else
+            "No coefficient in this table holds through the whole path."), width=92))
+    return "\n".join(out)
+
+
+#: Every section this generator can write, name -> (the rows, the markdown that turns them into a
+#: block). A full run takes about four minutes because of the fault matrix, which is longer than one
+#: command window here, so each section has to be regenerable on its own: the README's block for a
+#: section is the only thing `--only <name>` touches, and a full run writes every block.
+SECTIONS = {
+    "backlash_sweep": (backlash_sweep, backlash_markdown),
+    "scan_case": (scan_case, scan_markdown),
+    "backlash_case": (backlash_case, backlash_case_markdown),
+    "cell_shift": (cell_shift, cell_shift_markdown),
+    "bias_reference_case": (bias_reference_case, bias_reference_markdown),
+    "belt_gap_case": (belt_gap_case, belt_gap_markdown),
+    "cross_cell_sweep": (cross_cell_sweep, cross_cell_sweep_markdown),
+    "belt_plant_case": (belt_plant_case, belt_plant_markdown),
+    "rebaseline_case": (rebaseline_case, rebaseline_markdown),
+    "mass_shift": (mass_shift, mass_shift_markdown),
+    "slip_rows": (slip_rows, slip_markdown),
+    "slip_flight_rows": (slip_flight_rows, slip_flight_markdown),
+    "warm_bearing_case": (warm_bearing_case, warm_bearing_markdown),
+}
+
+#: the matrix's families, in the order the table lists them
+MATRIX_FAMILIES = tuple(dict.fromkeys(c.family for c in CASES))
+
+
+def section_markdown(name: str) -> str:
+    """One section's block, computed from its own rows."""
+    if name not in SECTIONS:
+        raise KeyError("no section called %r; the generator writes %s"
+                       % (name, ", ".join(sorted(SECTIONS))))
+    rows, markdown = SECTIONS[name]
+    return markdown(rows())
+
+
+def replace_block(name: str, text: str, readme: str = "README.md") -> bool:
+    """Put ``text`` between this section's markers in the README, and say whether they were there.
+
+    The markers are the whole point of a sectioned generator: a section that writes nothing has no
+    block to write into and the caller gets False, which is what a check can fail on.
+    """
+    import os
+    path = readme if os.path.isabs(readme) else os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), readme)
+    start, end = "<!-- %s:start -->" % name, "<!-- %s:end -->" % name
+    with open(path) as fh:
+        src = fh.read()
+    if start not in src or end not in src:
+        return False
+    i = src.index(start) + len(start)
+    j = src.index(end, i)
+    with open(path, "w") as fh:
+        fh.write(src[:i] + "\n" + text.strip() + "\n" + src[j:])
+    return True

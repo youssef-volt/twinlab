@@ -7,12 +7,39 @@ from . import bench, detect, isolate, loadsep, twin as tw
 
 
 def cmd_bench(args: argparse.Namespace) -> None:
+    """The fault matrix and every README block, or one section of them.
+
+    ``--only <section>`` writes that section's block and nothing else, which is what makes this
+    generator usable in a command window: the whole thing takes about four minutes, and a section is
+    seconds. A full run still does everything for anyone with a longer budget, and it fails loudly if
+    a section has no block in the README, because a section that writes nothing is a check that
+    cannot fail.
+    """
+    if args.only:
+        missing = [n for n in bench.SECTIONS if not bench.replace_block(
+            n, bench.section_markdown(n))] if args.only == "all" else []
+        if args.only == "all":
+            if missing:
+                raise SystemExit("no block in the README for: %s" % ", ".join(missing))
+            print("wrote %d section blocks" % len(bench.SECTIONS))
+            return
+        if args.only not in bench.SECTIONS:
+            raise SystemExit("no section called %r; this generator writes %s"
+                             % (args.only, ", ".join(sorted(bench.SECTIONS))))
+        text = bench.section_markdown(args.only)
+        if not bench.replace_block(args.only, text):
+            raise SystemExit("no block in the README for %r" % args.only)
+        print(text)
+        return
     rep = bench.run_matrix()
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "detection.json"), "w") as fh:
         json.dump(rep, fh, indent=1)
     with open(os.path.join(args.out, "detection.md"), "w") as fh:
         fh.write(bench.to_markdown(rep) + "\n")
+    missing = [n for n in bench.SECTIONS if not bench.replace_block(n, bench.section_markdown(n))]
+    if missing:
+        raise SystemExit("no block in the README for: %s" % ", ".join(missing))
     print(bench.to_markdown(rep))
 
 
@@ -236,6 +263,9 @@ def main() -> None:
 
     b = sub.add_parser("bench", help="run the labelled fault matrix and write results/")
     b.add_argument("--out", default="results")
+    b.add_argument("--only", default=None,
+                   help="regenerate one section's README block (or 'all' for every block) "
+                        "instead of the whole matrix; see bench.SECTIONS")
     b.set_defaults(func=cmd_bench)
 
     a = sub.add_parser("attribute", help="which feature raises each alarm")
