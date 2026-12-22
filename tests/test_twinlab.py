@@ -567,6 +567,27 @@ def test_the_readme_quotes_the_cell_shift_table():
             assert " ".join(line.split()) in text, line
 
 
+def test_the_cup_needs_a_traction_coefficient_of_two_thirds():
+    """The slip criterion is an acceleration, because traction and demand both scale with the mass."""
+    rep = bench.slip_rows()
+    assert 6.0 < rep["peak_a_m_s2"] < 7.0, rep["peak_a_m_s2"]
+    assert rep["peak_phase"] == "transfer", rep["peak_phase"]
+    # the number is the trajectory's, not the sampling's: the interior of the phase is within 10%
+    assert abs(rep["interior_a_m_s2"] / rep["peak_a_m_s2"] - 1.0) < 0.10, rep
+    # and every row is mu g against the same peak, so the margin is linear in mu
+    for r in rep["rows"]:
+        assert abs(r["margin"] - r["mu"] * 9.81 / rep["peak_a_m_s2"]) < 1e-12, r
+        assert r["slips"] == (r["mu"] * 9.81 < rep["peak_a_m_s2"]), r
+
+
+def test_the_readme_quotes_the_slip_table():
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "README.md")).read()
+    for line in bench.slip_markdown(bench.slip_rows()).splitlines():
+        if line.startswith("|"):
+            assert line in text, line
+
+
 def main(argv=None):
     """Run every check, or one slice of them: ``--part 2/4`` runs the second quarter.
 

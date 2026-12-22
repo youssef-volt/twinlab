@@ -876,8 +876,12 @@ measured on.
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
   plausible values for a small workcell, not measurements. The twin is not validated against
   hardware.
-* **The plant is deliberately simple.** Two revolute joints, a belt, a vacuum gripper. No part
-  dynamics, no vision. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+* **The plant is deliberately simple.** Two revolute joints, a belt, a vacuum gripper. No vision. The
+  gripper's own traction limit is priced now (`slip_rows`, the section above): the cup holds by
+  friction, so the criterion is an acceleration and the mass cancels - the transfer phase asks
+  6.54 m/s2, which needs a traction coefficient of 0.67, and a cup at the bottom of the 0.5 to 0.8 a
+  dry rubber pad gives drops the part. What is still absent is the part's own dynamics: it is a point
+  on the cup until it slips and nothing here says where it goes after that. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
   section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
   cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
@@ -976,7 +980,7 @@ measured on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 78 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 80 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
@@ -994,6 +998,53 @@ Requires Python 3.10+ and numpy; matplotlib for the figures, node for the parity
 dashboard itself needs a browser only, and no network.
 `docs/method.md` has the cell model, the fault definitions, the detector design and the two designs
 that were rejected on measurement; `docs/telemetry.md` is the frame contract.
+
+## The cup's traction, which is the part dynamics a vacuum gripper can have
+
+The Limits say the plant has no part dynamics. This is the half of it that needs no model of the part:
+a vacuum cup holds by friction under the pad, so the traction it can supply is `mu m g` and the force a
+move asks for is `m a`. The mass cancels, so the criterion is an acceleration - `a <= mu g` - and it is
+a property of the trajectory rather than of the part, which is why it can be measured on the shipped
+cell.
+
+The tool path is the twin's own commands, rebuilt from the smoothstep each phase uses rather than
+differentiated out of the telemetry: `tool` in a frame is rounded to 0.1 mm, and two derivatives at
+1 kHz put that rounding through `1/dt^2`. Only the phases where the part is held count, and the peak is
+taken over the whole phase, because the command is C1 and the acceleration steps at a boundary.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.slip_markdown(bench.slip_rows()))"
+```
+```
+| traction coefficient | the cup can hold against | the move asks for | margin | the part |
+| ---: | ---: | ---: | ---: | --- |
+| 0.15 | 1.47 m/s2 | 6.54 m/s2 | 0.23x | slips |
+| 0.25 | 2.45 m/s2 | 6.54 m/s2 | 0.38x | slips |
+| 0.35 | 3.43 m/s2 | 6.54 m/s2 | 0.53x | slips |
+| 0.50 | 4.91 m/s2 | 6.54 m/s2 | 0.75x | slips |
+| 0.80 | 7.85 m/s2 | 6.54 m/s2 | 1.20x | holds |
+
+The peak is 6.54 m/s2 in the transfer phase, so this cell needs a cup whose traction
+coefficient is at least 0.67, and nothing less will do at any part mass - the criterion is
+an acceleration, because the traction and the force it has to beat are both proportional to
+the mass. That is not a comfortable place to be: a dry rubber cup on a clean part is 0.5 to
+0.8 and the interior of the phase only asks 6.27, but the step at the phase boundary asks
+6.54, so a cup at the bottom of the published range drops the part in the transfer. A greasy
+or dusty one at 0.2 drops it whatever the trajectory does. What is still absent is the
+part's own dynamics: it is a point on the cup until it slips, and after it slips this model
+has nothing to say about where it goes.
+```
+
+The transfer asks 6.54 m/s2 at its own first step, and the interior of the phase asks 6.27, so the
+number is the trajectory's and not an artefact of where the sampling landed. That sets the cup: a
+traction coefficient of at least 0.67. A dry rubber cup on a clean part is 0.5 to 0.8, so the shipped
+cell is inside the range but not comfortably - a cup at the bottom of it drops the part in the
+transfer, and a greasy or dusty one at 0.2 drops it whatever the trajectory does. The cell has never
+had a way to say that before: the payload entered the dynamics as a mass, and a mass cannot fall off.
+
+What is still absent is the part's own dynamics. It is a point on the cup until it slips, and this
+model has nothing to say about where it goes after that, which is the next section's worth of work and
+not this one.
 
 ## Layout
 

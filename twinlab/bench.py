@@ -1075,3 +1075,102 @@ def cell_shift_markdown(rep) -> str:
             "-" if r["first_alarm_s"] is None else "%.1f s" % r["first_alarm_s"],
             r["named"] or "-"))
     return "\n".join(lines)
+
+
+#: traction coefficients to test the vacuum gripper against. A vacuum cup holds a part by friction
+#: under the pad, so what the part can take is an acceleration and not a force: the same cup that
+#: holds a heavy part holds a light one through the same move.
+SLIP_MUS = (0.15, 0.25, 0.35, 0.50, 0.80)
+
+
+def _commanded_path(duration_s: float, seed: int = 7):
+    """The twin's own phase commands, captured exactly rather than differentiated out of the frames.
+
+    ``tool`` in a telemetry frame is rounded to 0.1 mm, and differentiating that twice at 1 kHz puts
+    the rounding through a 1/dt^2, so the peak it reports is not the trajectory's. The commands are
+    smoothsteps between joint targets, so they are known in closed form: record each phase's
+    endpoints as the twin sets them and rebuild ``q(t)`` from the same expression the controller uses.
+    """
+    sim = tw.Twin(sensors=tw.Sensors(seed=seed))
+    log = []
+    original = sim._goto
+
+    def spy(phase, target, duration):
+        original(phase, target, duration)
+        log.append((sim.t, phase, sim.phase_from.copy(), sim.phase_to.copy(), sim.phase_dur))
+
+    sim._goto = spy
+    frames = sim.run(duration_s)
+    return log, frames
+
+
+def _q_at(entry, t):
+    t_start, _phase, q_from, q_to, dur = entry
+    s = min(max((t - t_start) / dur, 0.0), 1.0)
+    return q_from + (q_to - q_from) * (3.0 * s * s - 2.0 * s * s * s)
+
+
+def slip_rows(mus=SLIP_MUS, duration_s: float = 8.0, seed: int = 7):
+    """The part on the cup, which is the piece of part dynamics that needs no new constant.
+
+    The Limits say the plant has no part dynamics. This is the half of it a vacuum gripper can have
+    without a model of the part: the cup holds by friction, the traction available is ``mu m g``, the
+    force the move asks for is ``m a``, and the mass cancels - so the criterion is ``a <= mu g`` for
+    the tool's own acceleration, whatever the part weighs. That makes it a property of the trajectory
+    rather than of the part, which is why it can be measured on the shipped cell.
+
+    Only the phases where the part is held count, and the peak is taken over the whole phase including
+    its ends: the command is C1 rather than C2, so the acceleration steps at a phase boundary, and the
+    transfer is where the step is largest.
+    """
+    log, frames = _commanded_path(duration_s, seed)
+    held_phases = {f["phase"] for f in frames if f["holding"]}
+    dt = 0.001
+    peak = 0.0
+    peak_phase = ""
+    peak_t = 0.0
+    interior = 0.0
+    for entry in log:
+        t_start, phase, _qf, _qt, dur = entry
+        if phase not in held_phases:
+            continue
+        for t in np.arange(t_start, t_start + dur + 1e-12, dt):
+            a = (m.fk(_q_at(entry, t + dt)) - 2.0 * m.fk(_q_at(entry, t))
+                 + m.fk(_q_at(entry, t - dt))) / dt ** 2
+            size = float(np.hypot(a[0], a[1]))
+            if size > peak:
+                peak, peak_phase, peak_t = size, phase, float(t - t_start)
+            if t_start + 0.02 * dur <= t <= t_start + 0.98 * dur and size > interior:
+                interior = size
+    rows = []
+    for mu in mus:
+        limit = mu * m.G
+        rows.append({"mu": mu, "traction_m_s2": limit, "peak_a_m_s2": peak,
+                     "margin": limit / peak, "slips": bool(peak > limit)})
+    return {"rows": rows, "peak_a_m_s2": peak, "peak_phase": peak_phase,
+            "peak_t_in_phase_s": peak_t, "interior_a_m_s2": interior,
+            "needed_mu": peak / m.G}
+
+
+def slip_markdown(rep):
+    import textwrap
+    out = ["| traction coefficient | the cup can hold against | the move asks for | margin | the part |",
+           "| ---: | ---: | ---: | ---: | --- |"]
+    for r in rep["rows"]:
+        out.append("| %.2f | %.2f m/s2 | %.2f m/s2 | %.2fx | %s |" % (
+            r["mu"], r["traction_m_s2"], r["peak_a_m_s2"], r["margin"],
+            "slips" if r["slips"] else "holds"))
+    out.append("")
+    out.append(textwrap.fill(
+        "The peak is %.2f m/s2 in the %s phase, so this cell needs a cup whose traction coefficient is "
+        "at least %.2f, and nothing less will do at any part mass - the criterion is an acceleration, "
+        "because the traction and the force it has to beat are both proportional to the mass. That is "
+        "not a comfortable place to be: a dry rubber cup on a clean part is 0.5 to 0.8 and the "
+        "interior of the phase only asks %.2f, but the step at the phase boundary asks %.2f, so a cup "
+        "at the bottom of the published range drops the part in the transfer. A greasy or dusty one at "
+        "0.2 drops it whatever the trajectory does. What is still absent is the part's own dynamics: "
+        "it is a point on the cup until it slips, and after it slips this model has nothing to say "
+        "about where it goes." % (
+            rep["peak_a_m_s2"], rep["peak_phase"], rep["needed_mu"],
+            rep["interior_a_m_s2"], rep["peak_a_m_s2"]), width=92))
+    return "\n".join(out)
