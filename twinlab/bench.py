@@ -1017,6 +1017,55 @@ def cell_shift(offsets=(0.85, 1.0, 1.15, 1.3), seeds=(201, 202, 203),
     return {"rows": rows, "seeds": list(seeds), "duration_s": duration_s}
 
 
+def mass_shift(masses=(0.175, 0.35, 0.7, 1.4), seeds=(211, 212, 213),
+               calibration_seeds: tuple[int, ...] = CALIBRATION_SEEDS,
+               duration_s: float = DURATION_S) -> dict[str, Any]:
+    """A healthy machine running a different part, scored against this part's baseline.
+
+    The Limits say different masses are still untested. A line that runs a 0.7 kg part instead of the
+    0.35 kg one this baseline was calibrated on is not faulty - it is a different machine, and the
+    question is whether the detector can tell the difference. The model now takes the part as a cell
+    property (`Twin(part_mass_kg=...)`), so this is a measurement rather than an argument.
+    """
+    calibration = [_run(None, s, duration_s) for s in calibration_seeds]
+    base = detect.calibrate(calibration)
+    rows = []
+    for m in masses:
+        alarms, names, first, alarmed = 0, {}, None, 0
+        zs = []
+        for s in seeds:
+            frames = tw.Twin(sensors=tw.Sensors(seed=s), part_mass_kg=m).run(duration_s)
+            feats = detect.features(frames)
+            # the classifier's load feature, which is deliberately not one the detector alarms on
+            est = currentfit.estimate(frames, FAULT_START_S)
+            if est.get("dm_kg") is not None:
+                zs.append(float(est["dm_kg"]))
+            times = detect.alarm_times(feats, base)
+            alarms += len(times)
+            if times:
+                for n in detect.dominant(feats, base):
+                    names[n] = names.get(n, 0) + 1
+                alarmed += 1
+                if first is None:
+                    first = min(times)
+        rows.append({"part_mass_kg": m, "ratio": m / tw.PART_MASS, "alarms": alarms,
+                     "runs_alarmed": alarmed, "runs": len(seeds), "first_alarm_s": first,
+                     "named": max(names, key=names.get) if names else None,
+                     "fit_mass_kg": float(sum(zs) / len(zs)) if zs else None})
+    return {"rows": rows, "seeds": list(seeds), "duration_s": duration_s,
+            "nominal_mass_kg": tw.PART_MASS}
+
+
+def mass_shift_markdown(rep) -> str:
+    out = ["| part mass | against the nominal part | runs alarmed | the fit's kilograms |",
+           "| ---: | ---: | ---: | ---: |"]
+    for r in rep["rows"]:
+        out.append("| %.3f kg | %.1fx | %d of %d | %s |" % (
+            r["part_mass_kg"], r["ratio"], r["runs_alarmed"], r["runs"],
+            "-" if r["fit_mass_kg"] is None else "%.3f kg" % r["fit_mass_kg"]))
+    return "\n".join(out)
+
+
 def cell_shift_markdown(rep) -> str:
     lines = ["| bearing friction | healthy runs | runs that alarmed | first alarm | called",
              "| ---: | ---: | ---: | ---: | --- |"]

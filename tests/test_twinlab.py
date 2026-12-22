@@ -1045,6 +1045,31 @@ def test_the_scale_error_refuses_a_scale_it_cannot_use():
         raise AssertionError("accepted a scale of %r" % (bad,))
 
 
+def test_only_the_nominal_part_keeps_the_baseline_quiet():
+    """A healthy cell running a different part is a different machine, and the detector says so."""
+    from twinlab import bench
+    rep = bench.mass_shift(seeds=(211,))
+    rows = {r["part_mass_kg"]: r for r in rep["rows"]}
+    assert rows[0.35]["runs_alarmed"] == 0
+    assert rows[0.175]["runs_alarmed"] == 1 and rows[1.4]["runs_alarmed"] == 1
+
+
+def test_and_the_fit_reports_how_far_off_the_part_is_in_kilograms():
+    from twinlab import bench
+    rep = bench.mass_shift(seeds=(211,))
+    rows = {r["part_mass_kg"]: r for r in rep["rows"]}
+    assert abs(rows[0.175]["fit_mass_kg"] + 0.175) < 0.05, rows[0.175]
+    assert abs(rows[1.4]["fit_mass_kg"] - 1.05) < 0.1, rows[1.4]
+
+
+def test_the_readme_quotes_the_mass_table():
+    from twinlab import bench
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    text = open(os.path.join(root, "README.md")).read()
+    for line in bench.mass_shift_markdown(bench.mass_shift()).splitlines():
+        assert line in text, line
+
+
 def test_the_readme_quotes_the_scale_table():
     from twinlab import loadsep
     vectors, base, root = _scale_fixture()

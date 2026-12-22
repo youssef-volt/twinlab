@@ -71,7 +71,8 @@ class Twin:
                  drift_start_s: float = 0.0, motor_encoder: bool = False,
                  belt_backlash_rad: float = 0.0, motor_inertia_kgm2: float = 0.0,
                  belt_stiffness_nm_per_rad: float = 0.0,
-                 belt_gap_plant_rad: float = 0.0, warm_viscous: float = 1.0) -> None:
+                 belt_gap_plant_rad: float = 0.0, warm_viscous: float = 1.0,
+                 part_mass_kg: float = PART_MASS) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -139,7 +140,10 @@ class Twin:
         self.holding = False
         self.vacuum_kpa = 0.0
         self.part_x = PART_START_X
-        self.part_mass = PART_MASS
+        #: the part this cell runs, which is a cell property and not a fault: a line that runs a
+        #: different part is a different machine as far as a baseline built on this one is concerned
+        self.part_mass_kg = float(part_mass_kg)
+        self.part_mass = self.part_mass_kg
         self.cycle_start = 0.0
         self.last_cycle_s: float | None = None
         self.attempts = 0
@@ -190,7 +194,7 @@ class Twin:
             if self.phase_t >= m.GRASP_S:
                 if self.vacuum_kpa < VACUUM_LOST_KPA:
                     self.holding = True
-                    self.part_mass = PART_MASS * self.active().payload_scale
+                    self.part_mass = self.part_mass_kg * self.active().payload_scale
                     self.part_x = PART_START_X          # the next part is already on the belt
                     self.parts_done += 1
                     self._goto("lift", m.ik([m.PICK_X, 2 * m.PART_HALF + 0.06]), m.PHASE_S * 0.7)

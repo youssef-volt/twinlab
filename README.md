@@ -837,6 +837,40 @@ and the detector gets twitchier rather than blinder. So a memory is not the same
 spot - what hides a slow creep is a baseline that re-learns *and* a threshold that grows with it, and
 this experiment holds the threshold fixed to isolate the first.
 
+## A different part is a different machine, and the fit says which one
+
+The Limits say different masses are still untested, and that this repository runs one part type. The
+part is a cell property in the model now (`Twin(part_mass_kg=...)`), while the twin's own model keeps
+the nominal 0.35 kg it was built with - which is what a real cell does when someone changes the part
+and nobody changes the twin. Scored against the baseline calibrated on the nominal part:
+
+```bash
+python3 -c "from twinlab import bench; print(bench.mass_shift_markdown(bench.mass_shift()))"
+```
+```
+<!-- mass:start -->
+| part mass | against the nominal part | runs alarmed | the fit's kilograms |
+| ---: | ---: | ---: | ---: |
+| 0.175 kg | 0.5x | 3 of 3 | -0.177 kg |
+| 0.350 kg | 1.0x | 0 of 3 | -0.000 kg |
+| 0.700 kg | 2.0x | 3 of 3 | 0.353 kg |
+| 1.400 kg | 4.0x | 3 of 3 | 1.059 kg |
+<!-- mass:end -->
+```
+
+Every run on a part that is not the nominal one alarms, at half the mass and at four times it. That is
+the honest answer to the Limits' open question and it is the same answer the bearing-friction shift
+gave: the threshold is a statement about one machine, and a line that changes what it carries has to
+calibrate on what it carries.
+
+What the table adds beyond the alarm is the second column: the current fit reports the difference in
+kilograms - minus 0.177 for the half part, plus 0.353 for the double, plus 1.059 for the quadruple -
+so the machine that is merely running a different part is distinguishable from a fault by the sign and
+the size of a number the classifier already reads, rather than by a threshold that cannot tell them
+apart. The quadruple part is the one to notice: 1.059 kg against a true 1.05 is 0.9% high, which is
+the same upper-bound behaviour the mass section describes, holding up outside the range it was
+measured on.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -930,7 +964,11 @@ this experiment holds the threshold fixed to isolate the first.
   threshold. The estimate is not a sensor: the fit uses the model's own torque constant and friction
   constants, so a real cell's kilograms are scaled by how well those are known - the section above
   puts that at 25% heavy for a constant 20% low - and a common scale error does not disturb the
-  separation there, which is 0.830 whatever the constant is.
+  separation there, which is 0.830 whatever the constant is. Different masses are measured now
+  (`bench.mass_shift`, the section above): a healthy cell running a part that is not the nominal one
+  alarms on every run, at half the mass and at four times it, so the baseline is a statement about
+  one part - and the fit's kilograms say which part it is (minus 0.177 kg for the half part, plus
+  1.059 for the quadruple), which is the number that tells a changed part from a fault.
 
 ## Reproduce it
 
@@ -938,7 +976,7 @@ this experiment holds the threshold fixed to isolate the first.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 75 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 78 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/4          # a quarter of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab drift --write                  # the creep a healthy cell is allowed (~90 s)
