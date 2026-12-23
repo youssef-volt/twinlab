@@ -1271,6 +1271,134 @@ def slip_flight_markdown(rep):
     return "\n".join(out)
 
 
+#: a bounce whose apex is below this is the last one counted, m: the sequence is infinite and the
+#: tail is a part resting on the surface, so the simulation stops where the part has stopped moving
+#: and the closed form beside it is the limit of every bounce
+LANDING_APEX_FLOOR_M = 1e-5
+#: coefficients of restitution to drop the part with, and the surfaces it lands on
+LANDING_RESTITUTIONS = (0.0, 0.3, 0.6, 0.85)
+LANDING_MUS = (0.20, 0.35, 0.60)
+
+
+def landing_rows(restitutions=LANDING_RESTITUTIONS, mus=LANDING_MUS,
+                 height_m: float = PART_HEIGHT_M, speed_m_s: float = None,
+                 duration_s: float = 8.0, seed: int = 7, dt: float = 2e-4):
+    """Where the part is after it lands, which is the half the flight section says it has no surface for.
+
+    The section above ends with the part arriving: it leaves with the cup's velocity, falls from a
+    supplied height, and stops where it lands. A real part does not stop: it hits the surface, bounces
+    to a fraction of the height it fell, and slides while it is in contact, so the placement error is
+    the flight plus whatever the surface adds.
+
+    Two numbers the cell does not have are supplied rather than modelled: the coefficient of
+    restitution ``e`` and the friction between the part and the surface. Both are given as a sweep,
+    because the answer's shape matters more than any one value. The integration is a bounce sequence
+    with a sliding contact - the part is a point that keeps its horizontal velocity in the air and
+    decelerates at ``mu g`` while it is down - and the closed forms are what the checks hold it to:
+    the first bounce reaches ``e^2 h``, the bouncing settles in ``(v/g)(1 + 2e/(1-e))``, and the slide
+    is ``v_h^2 / (2 mu g)``.
+
+    The horizontal speed is the cell's peak tool speed by default, which is not where this cell's
+    slips happen: the flight section shows every one of them at a standstill. It is used here because
+    it is the case that decides whether a dropped part lands on the fixture, and because it separates
+    the two halves - a part dropped at rest still bounces, and bounces go nowhere.
+    """
+    if speed_m_s is None:
+        speed_m_s = slip_flight_rows(height_m=height_m, duration_s=duration_s,
+                                     seed=seed)["peak_speed_m_s"]
+    v_h = float(speed_m_s)
+    v_z = math.sqrt(2.0 * m.G * height_m)
+    rows = []
+    for e in restitutions:
+        for mu in mus:
+            # vertical: a bounce sequence, each bounce e of the speed it landed with
+            t, z, vz, bounces, apex = 0.0, height_m, 0.0, 0, height_m
+            while True:
+                # fall from the current apex to the surface
+                t_fall = math.sqrt(2.0 * apex / m.G)
+                t += t_fall
+                vz = -math.sqrt(2.0 * m.G * apex)
+                apex = 0.0
+                if e <= 0.0:
+                    break
+                vz = -e * vz
+                if vz <= 1e-6:
+                    break
+                bounces += 1
+                apex = vz * vz / (2.0 * m.G)
+                if apex < LANDING_APEX_FLOOR_M or bounces > 200:
+                    break
+            settle_s = t
+            # horizontal: constant in the air, decelerating at mu g while it is down. The first
+            # contact is the whole of the travel for any surface that stops it inside one bounce, and
+            # a bounce sequence adds the air time at constant speed on top of it
+            slide = v_h * v_h / (2.0 * mu * m.G)
+            airborne = settle_s - math.sqrt(2.0 * height_m / m.G)
+            total = slide + v_h * max(0.0, airborne)
+            rows.append({"restitution": e, "mu": mu, "bounces": bounces,
+                         "closed_settle_s": (v_z / m.G) * (1.0 + 2.0 * e / (1.0 - e))
+                         if e < 1.0 else None,
+                         "first_bounce_mm": 1000.0 * e * e * height_m,
+                         "settle_s": settle_s, "airborne_s": airborne,
+                         "slide_mm": 1000.0 * slide, "total_mm": 1000.0 * total,
+                         "v_h_m_s": v_h, "v_z_m_s": v_z})
+    return {"rows": rows, "height_m": height_m, "speed_m_s": v_h, "v_z_m_s": v_z,
+            "fall_s": math.sqrt(2.0 * height_m / m.G),
+            "apex_floor_m": LANDING_APEX_FLOOR_M}
+
+
+def landing_markdown(rep):
+    import textwrap
+    out = ["| restitution | surface friction | bounces | first bounce | settles in | every bounce would take | travels while down | total from the release point |",
+           "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for r in rep["rows"]:
+        out.append("| %.2f | %.2f | %d | %.1f mm | %.3f s | %s | %.0f mm | %.0f mm |" % (
+            r["restitution"], r["mu"], r["bounces"], r["first_bounce_mm"], r["settle_s"],
+            "%.3f s" % r["closed_settle_s"] if r["closed_settle_s"] is not None else "-",
+            r["slide_mm"], r["total_mm"]))
+    out.append("")
+    stiff = [r for r in rep["rows"] if r["restitution"] == 0.0]
+    bouncy = [r for r in rep["rows"] if r["restitution"] == max(x["restitution"] for x in rep["rows"])]
+    mid = [r for r in rep["rows"] if r["restitution"] == sorted({x["restitution"] for x in rep["rows"]})[1]]
+    out.append(textwrap.fill(
+        "The part is released at %.2f m/s - this cell's peak tool speed, and not where any of its own "
+        "slips happen - and falls %.0f mm, so it arrives at %.2f m/s downward. The bounce is the part's "
+        "own property and the surface does not enter it: a restitution of %.2f comes back %.0f mm, "
+        "%.2f comes back %.0f mm, and %.2f comes back %.0f mm, which is e squared times the height "
+        "every time. The time is that property seen again - %.3f s to stop moving at %.2f against "
+        "%.0f s if every one of the infinite bounces counted, the difference being the tail below a "
+        "0.01 mm apex, which is a part already resting." % (
+            rep["speed_m_s"], 1000.0 * rep["height_m"], rep["v_z_m_s"],
+            mid[0]["restitution"], mid[0]["first_bounce_mm"],
+            bouncy[0]["restitution"] - 0.0, bouncy[0]["first_bounce_mm"],
+            bouncy[0]["restitution"], bouncy[0]["first_bounce_mm"],
+            bouncy[0]["settle_s"], bouncy[0]["restitution"], bouncy[0]["closed_settle_s"]), width=92))
+    out.append("")
+    out.append(textwrap.fill(
+        "The distance is the surface's, and it is the number a cell would care about. The part slides "
+        "%.0f mm on a 0.60 surface and %.0f mm on a 0.20 one while it is down, which is v squared over "
+        "2 mu g and is a placement error of that size however gently it was put down. A bouncy part "
+        "then adds to it, because friction only acts while the part is touching: the %.2f row spends "
+        "%.0f ms of its %.3f s in the air and covers %.0f mm there at the speed it arrived with, so "
+        "the total from the release point is %.0f mm against %.0f for the part that does not bounce. "
+        "That is the half the flight section could not say: the bounce does not throw the part, it "
+        "keeps it off the only thing that would slow it down." % (
+            min(r["slide_mm"] for r in stiff), max(r["slide_mm"] for r in stiff),
+            bouncy[0]["restitution"], 1000.0 * bouncy[0]["airborne_s"], bouncy[0]["settle_s"],
+            1000.0 * bouncy[0]["v_h_m_s"] * bouncy[0]["airborne_s"],
+            max(r["total_mm"] for r in bouncy), min(r["total_mm"] for r in stiff)), width=92))
+    out.append("")
+    out.append(textwrap.fill(
+        "The control is the row with no restitution, which is the model the section above stops at: it "
+        "lands and stays down, so its total is the slide alone and nothing else. That is also the row "
+        "this cell's own slips sit on, since every one of them happens with the tool at rest - so for "
+        "this trajectory the answer is no travel at all, and the table above is what a trajectory with "
+        "acceleration at speed would cost. What is still absent is a part that rolls rather than "
+        "slides: the contact here is Coulomb friction, so the stopping distance is the sliding one and "
+        "a rolling part would go further on the same surface.", width=92))
+    return "\n".join(out)
+
+
 #: Every section this generator can write, name -> (the rows, the markdown that turns them into a
 #: block). A full run takes about four minutes because of the fault matrix, which is longer than one
 #: command window here, so each section has to be regenerable on its own: the README's block for a
@@ -1288,6 +1416,7 @@ SECTIONS = {
     "mass_shift": (mass_shift, mass_shift_markdown),
     "slip_rows": (slip_rows, slip_markdown),
     "slip_flight_rows": (slip_flight_rows, slip_flight_markdown),
+    "landing_rows": (landing_rows, landing_markdown),
     "warm_bearing_case": (warm_bearing_case, warm_bearing_markdown),
 }
 

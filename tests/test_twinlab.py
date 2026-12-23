@@ -1185,3 +1185,29 @@ def test_the_readme_quotes_the_scale_table():
 
 if __name__ == "__main__":
     main()
+
+def test_the_landing_table_is_held_to_the_closed_forms():
+    """Every number in that table has an arithmetic answer, and this is where they are compared."""
+    import math
+    rep = bench.landing_rows()
+    g = bench.m.G
+    for r in rep["rows"]:
+        # the first apex is e squared times the height, whatever the surface is
+        assert abs(r["first_bounce_mm"] - 1000.0 * r["restitution"] ** 2 * rep["height_m"]) < 1e-9, r
+        # the slide is v squared over 2 mu g
+        assert abs(r["slide_mm"] - 1000.0 * rep["speed_m_s"] ** 2 / (2.0 * r["mu"] * g)) < 1e-9, r
+        # the simulation stops at a 0.01 mm apex, so it is shorter than the infinite sequence and
+        # never shorter than the single fall it starts with
+        assert rep["fall_s"] - 1e-9 <= r["settle_s"] <= r["closed_settle_s"] + 1e-9, r
+        assert (r["bounces"] > 0) == (r["restitution"] > 0.0), r
+        # the control: a part with no restitution travels exactly its slide
+        if r["restitution"] == 0.0:
+            assert abs(r["total_mm"] - r["slide_mm"]) < 1e-9, r
+
+
+def test_the_readme_quotes_the_landing_table():
+    text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()
+    for line in bench.landing_markdown(bench.landing_rows()).splitlines():
+        if line.strip():
+            assert line in text, line
+

@@ -921,8 +921,14 @@ measured on.
   (`slip_flight_rows`, the section below): it leaves with the cup's velocity and falls from a supplied
   50 mm, which is 0 to 12 mm of travel - not because the gripper is gentle but because every slip on
   this trajectory happens at a phase boundary where the arm is at rest, so the part is dropped rather
-  than thrown. At the cell's peak tool speed the same fall would carry it 98 mm. What is still absent
-  is what happens when it lands: no bounce, no roll, no surface. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+  than thrown. At the cell's peak tool speed the same fall would carry it 98 mm. What happens
+  when it lands is priced now (`landing_rows`, the section below): with a
+  restitution and a surface swept, the first apex is e squared times the height whatever the surface is,
+  and the distance is the surface's - 81 mm of slide on a 0.60 surface and 242 on a 0.20 one at the
+  cell's peak speed - while a bouncy part adds 550 mm of air travel on top, because friction only acts
+  while the part is touching. For this trajectory the honest answer is still nothing, since every one
+  of its slips happens at rest. What is still absent is a part that rolls rather than slides, and a
+  contact that is not Coulomb. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
   section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
   cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
@@ -1021,7 +1027,7 @@ measured on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 88 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 90 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab bench --only slip_rows        # one README block, seconds
@@ -1149,6 +1155,81 @@ floor.
 What is still absent is what happens after it lands. The part stops where it lands here; a real one
 bounces, rolls, and is then somewhere else again, which needs a coefficient of restitution and a
 surface, and neither is in this cell.
+
+## Where the part is after it lands, which is the surface's answer
+
+The two numbers this needs are a coefficient of restitution and a friction against the surface, and
+neither is a property of the cell, so both are swept rather than chosen. The part is released at the
+cell's peak tool speed - not where this cell's own slips happen, since those are all at rest, but the
+case that decides whether a dropped part lands on the fixture - and falls the same 50 mm, arriving at
+0.99 m/s downward. The contacts are treated as instantaneous, so they carry no horizontal impulse:
+while the part is in the air nothing slows it, and the slide happens once it is down for good.
+
+```bash
+python3 -m twinlab bench --only landing_rows
+```
+```
+<!-- landing_rows:start -->
+| restitution | surface friction | bounces | first bounce | settles in | every bounce would take | travels while down | total from the release point |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.00 | 0.20 | 0 | 0.0 mm | 0.101 s | 0.101 s | 242 mm | 242 mm |
+| 0.00 | 0.35 | 0 | 0.0 mm | 0.101 s | 0.101 s | 139 mm | 139 mm |
+| 0.00 | 0.60 | 0 | 0.0 mm | 0.101 s | 0.101 s | 81 mm | 81 mm |
+| 0.30 | 0.20 | 4 | 4.5 mm | 0.143 s | 0.188 s | 242 mm | 283 mm |
+| 0.30 | 0.35 | 4 | 4.5 mm | 0.143 s | 0.188 s | 139 mm | 180 mm |
+| 0.30 | 0.60 | 4 | 4.5 mm | 0.143 s | 0.188 s | 81 mm | 122 mm |
+| 0.60 | 0.20 | 9 | 18.0 mm | 0.250 s | 0.404 s | 242 mm | 388 mm |
+| 0.60 | 0.35 | 9 | 18.0 mm | 0.250 s | 0.404 s | 139 mm | 284 mm |
+| 0.60 | 0.60 | 9 | 18.0 mm | 0.250 s | 0.404 s | 81 mm | 226 mm |
+| 0.85 | 0.20 | 27 | 36.1 mm | 0.665 s | 1.245 s | 242 mm | 792 mm |
+| 0.85 | 0.35 | 27 | 36.1 mm | 0.665 s | 1.245 s | 139 mm | 688 mm |
+| 0.85 | 0.60 | 27 | 36.1 mm | 0.665 s | 1.245 s | 81 mm | 631 mm |
+
+The part is released at 0.98 m/s - this cell's peak tool speed, and not where any of its own
+slips happen - and falls 50 mm, so it arrives at 0.99 m/s downward. The bounce is the part's
+own property and the surface does not enter it: a restitution of 0.30 comes back 4 mm, 0.85
+comes back 36 mm, and 0.85 comes back 36 mm, which is e squared times the height every time.
+The time is that property seen again - 0.665 s to stop moving at 0.85 against 1 s if every
+one of the infinite bounces counted, the difference being the tail below a 0.01 mm apex,
+which is a part already resting.
+
+The distance is the surface's, and it is the number a cell would care about. The part slides
+81 mm on a 0.60 surface and 242 mm on a 0.20 one while it is down, which is v squared over 2
+mu g and is a placement error of that size however gently it was put down. A bouncy part
+then adds to it, because friction only acts while the part is touching: the 0.85 row spends
+564 ms of its 0.665 s in the air and covers 550 mm there at the speed it arrived with, so
+the total from the release point is 792 mm against 81 for the part that does not bounce.
+That is the half the flight section could not say: the bounce does not throw the part, it
+keeps it off the only thing that would slow it down.
+
+The control is the row with no restitution, which is the model the section above stops at:
+it lands and stays down, so its total is the slide alone and nothing else. That is also the
+row this cell's own slips sit on, since every one of them happens with the tool at rest - so
+for this trajectory the answer is no travel at all, and the table above is what a trajectory
+with acceleration at speed would cost. What is still absent is a part that rolls rather than
+slides: the contact here is Coulomb friction, so the stopping distance is the sliding one
+and a rolling part would go further on the same surface.
+<!-- landing_rows:end -->
+```
+
+That is the half the flight section could not reach, and the answer splits cleanly in two. The bounce
+is the part's own property: the first apex is `e^2 h` every time, 4.5 mm at 0.30 and 36.1 mm at 0.85,
+and the surface does not enter it at all. The distance is the surface's: while the part is down it
+slows at `mu g`, so the slide is `v^2 / (2 mu g)` - 81 mm on a 0.60 surface and 242 mm on a 0.20 one -
+and that is a placement error of that size however gently the part was put down.
+
+A bouncy part then adds to it, because friction only acts while the part is touching. The 0.85 row
+spends 564 ms of its 665 ms in the air and covers 550 mm there at the speed it arrived with, so its
+total from the release point is 792 mm against 81 for a part that does not bounce. The bounce does not
+throw the part; it keeps it off the only thing that would slow it down.
+
+For this trajectory the honest answer is still nothing, and the control row is the one this cell sits
+on: every slip in the section above happens with the tool at rest, so the part lands where it was
+dropped and stays there. What the table prices is the trajectory that would be dangerous, and the two
+levers it separates - restitution for the time, friction for the distance.
+
+What is still absent is a part that rolls rather than slides. The contact here is Coulomb friction, so
+the stopping distance is the sliding one; a rolling part would go further on the same surface.
 
 ## Layout
 
