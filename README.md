@@ -934,9 +934,15 @@ measured on.
   supplied): the friction at breakaway stands a multiple of the Coulomb level and decays to it with a
   speed constant, and the section at the end prices a healthy machine that has one. At twice the
   Coulomb level and a 0.5 rad/s decay it alarms on every run while nothing is broken, and neither
-  fitted column - part mass, friction scale - moves, so the alarm cannot be named. What is still
-  absent is a contact with memory: stick-slip, presliding displacement, and a friction that depends
-  on how long the joint has stood still are all outside this model. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+  fitted column - part mass, friction scale - moves, so the alarm cannot be named. Presliding displacement
+  is in now (`bench.presliding_rows`, the section below), as a Dahl state on a one-joint experiment:
+  the Coulomb model's dead zone is not a dead zone at all - `tanh(qd / 0.02)` creeps with an
+  effective stiffness of `Fc / 0.02` = 55 N m/rad, and a command a quarter of `Fc / k_p` comes back
+  as 0.112 of itself - while a Dahl contact replaces that creep stiffness with `sigma0`. So the
+  answer is a comparison and not a number: at 10 N m/rad, softer than the loop, the joint follows at
+  0.68, and at 1e4 and above it does not move at all. Every contact converges by four times the dead
+  zone (0.75 to 0.77), so presliding decides only the motion below a few dead zones. Stick-slip and a
+  friction that depends on how long the joint has stood still are still outside this model. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
   section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
   cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
@@ -1035,7 +1041,7 @@ measured on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 92 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 103 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab bench --only slip_rows        # one README block, seconds
@@ -1414,3 +1420,72 @@ What would fix it is not a wider threshold, since a bearing 25% rougher still ha
 residual that keeps its sign and is read against speed. That is the same change the warm-bearing
 section above ends on, and it is a change to the detector and its baseline rather than to the plant,
 so the knob is here and the detector is not.
+
+## A contact with memory, which is a dead zone until the contact is softer than the loop
+
+The Limits said the contact had no memory: stick-slip, presliding displacement and a friction that
+depends on how long the joint has stood still were all outside the model. Presliding is in now, as a
+Dahl state - the friction is `sigma0 z` on a state that moves with the joint and saturates at the
+Coulomb level, so the contact is a spring until it yields and a Coulomb contact after that. It is not
+in the twin: it is a one-joint experiment, because the question it answers is about the contact and
+the loop rather than about the cell.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.presliding_markdown(bench.presliding_rows()))"
+```
+```
+<!-- presliding:start -->
+| command, of the dead zone | contact | presliding stiffness | its presliding range | the joint's motion, of the command | the loop's stiffness |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0.25x | Coulomb | - | - | 0.112 | 20 N m/rad |
+| 0.25x | Dahl | 10 N m/rad | 110.00 mrad | 0.680 | 20 N m/rad |
+| 0.25x | Dahl | 100 N m/rad | 11.00 mrad | 0.172 | 20 N m/rad |
+| 0.25x | Dahl | 1000 N m/rad | 1.10 mrad | 0.020 | 20 N m/rad |
+| 0.25x | Dahl | 10000 N m/rad | 0.11 mrad | 0.002 | 20 N m/rad |
+| 0.25x | Dahl | 1000000 N m/rad | 0.00 mrad | 0.000 | 20 N m/rad |
+| 0.50x | Coulomb | - | - | 0.116 | 20 N m/rad |
+| 0.50x | Dahl | 10 N m/rad | 110.00 mrad | 0.681 | 20 N m/rad |
+| 0.50x | Dahl | 100 N m/rad | 11.00 mrad | 0.180 | 20 N m/rad |
+| 0.50x | Dahl | 1000 N m/rad | 1.10 mrad | 0.022 | 20 N m/rad |
+| 0.50x | Dahl | 10000 N m/rad | 0.11 mrad | 0.002 | 20 N m/rad |
+| 0.50x | Dahl | 1000000 N m/rad | 0.00 mrad | 0.000 | 20 N m/rad |
+| 1.00x | Coulomb | - | - | 0.147 | 20 N m/rad |
+| 1.00x | Dahl | 10 N m/rad | 110.00 mrad | 0.685 | 20 N m/rad |
+| 1.00x | Dahl | 100 N m/rad | 11.00 mrad | 0.219 | 20 N m/rad |
+| 1.00x | Dahl | 1000 N m/rad | 1.10 mrad | 0.041 | 20 N m/rad |
+| 1.00x | Dahl | 10000 N m/rad | 0.11 mrad | 0.006 | 20 N m/rad |
+| 1.00x | Dahl | 1000000 N m/rad | 0.00 mrad | 0.000 | 20 N m/rad |
+| 2.00x | Coulomb | - | - | 0.516 | 20 N m/rad |
+| 2.00x | Dahl | 10 N m/rad | 110.00 mrad | 0.705 | 20 N m/rad |
+| 2.00x | Dahl | 100 N m/rad | 11.00 mrad | 0.491 | 20 N m/rad |
+| 2.00x | Dahl | 1000 N m/rad | 1.10 mrad | 0.496 | 20 N m/rad |
+| 2.00x | Dahl | 10000 N m/rad | 0.11 mrad | 0.498 | 20 N m/rad |
+| 2.00x | Dahl | 1000000 N m/rad | 0.00 mrad | 0.497 | 20 N m/rad |
+| 4.00x | Coulomb | - | - | 0.752 | 20 N m/rad |
+| 4.00x | Dahl | 10 N m/rad | 110.00 mrad | 0.771 | 20 N m/rad |
+| 4.00x | Dahl | 100 N m/rad | 11.00 mrad | 0.748 | 20 N m/rad |
+| 4.00x | Dahl | 1000 N m/rad | 1.10 mrad | 0.748 | 20 N m/rad |
+| 4.00x | Dahl | 10000 N m/rad | 0.11 mrad | 0.748 | 20 N m/rad |
+| 4.00x | Dahl | 1000000 N m/rad | 0.00 mrad | 0.748 | 20 N m/rad |
+
+The first thing the table says is that the Coulomb model as this package writes it has no
+true dead zone either: ``tanh(qd / 0.02)`` is a smooth sign, so the contact creeps with an
+effective stiffness of ``Fc / 0.02`` - 55 N m/rad here - and a command a quarter of ``Fc /
+k_p`` comes back as 0.112 of itself rather than nothing. A Dahl contact replaces that creep
+stiffness with sigma0, so the comparison is not a dead zone against no dead zone: it is
+which stiffness the contact has when the motion is small. Softer than the loop, at 10 N
+m/rad, the joint follows at 0.680, which is the loop's own ``k_p / (k_p + sigma0)``; stiffer
+than the creep it replaces, at 1000000 N m/rad, it does not move at all - 0.000 - because
+the contact is a spring far harder than the one driving it.
+
+The row that must not move is the stiff end at four times the dead zone: 0.748 against the
+Coulomb model's 0.752, which is the same number, so a contact whose presliding range is a
+hundredth of the command is inert and the state does nothing. That is the control. And every
+contact in the table converges there - 0.748 to 0.771 at 4x - which is the other half of the
+answer: presliding decides the behaviour of a joint that is being asked to move by less than
+a few times its own dead zone, and nothing else. What the model still cannot tell you is
+which of these a real joint is, because sigma0 is supplied rather than measured; the sweep
+says what the answer depends on, which is the comparison between sigma0 and the loop's
+stiffness, and not a number.
+<!-- presliding:end -->
+```

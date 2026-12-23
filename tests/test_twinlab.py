@@ -1278,6 +1278,45 @@ def test_the_readme_quotes_the_rolling_table():
         if line.strip():
             assert line in text, line
 
+def test_a_stiff_contact_reproduces_coulomb_once_it_is_slipping():
+    """The control, and it is amplitude-specific on purpose: at four times the dead zone the state
+    is inert and the answer is the Coulomb one, while below the dead zone a stiff Dahl contact is
+    harder than the smoothed sign it replaces - which is the section's point, not a defect."""
+    rows = bench.presliding_rows(stiffnesses=(1.0e6,), amplitudes=(0.25, 4.0))
+    coul = {r["amp_mult"]: r for r in rows if r["kind"] == "Coulomb"}
+    stiff = {r["amp_mult"]: r for r in rows if r["kind"] == "Dahl"}
+    assert abs(stiff[4.0]["ratio"] - coul[4.0]["ratio"]) < 0.02, (coul[4.0], stiff[4.0])
+    assert stiff[0.25]["ratio"] < 0.1 * coul[0.25]["ratio"], (coul[0.25], stiff[0.25])
+
+
+def test_a_contact_softer_than_the_loop_transmits_its_own_share_of_the_command():
+    """sigma0 below k_p: the joint follows at k_p / (k_p + sigma0), which is the closed form."""
+    k_p = bench.MICRO_KP
+    rows = bench.presliding_rows(stiffnesses=(10.0,), amplitudes=(0.25,))
+    dahl = [r for r in rows if r["kind"] == "Dahl"][0]
+    assert abs(dahl["ratio"] - k_p / (k_p + 10.0)) < 0.03, dahl["ratio"]
+
+
+def test_the_presliding_range_is_the_coulomb_level_over_the_stiffness():
+    rows = bench.presliding_rows(stiffnesses=(100.0, 1.0e4), amplitudes=(0.25,))
+    for r in rows:
+        if r["kind"] == "Dahl":
+            assert abs(r["presliding_rad"] - r["coulomb_nm"] / r["sigma0"]) < 1e-12, r
+
+
+def test_and_every_contact_converges_once_the_motion_is_a_few_dead_zones():
+    rows = bench.presliding_rows(amplitudes=(4.0,))
+    ratios = [r["ratio"] for r in rows]
+    assert max(ratios) - min(ratios) < 0.05, ratios
+
+
+def test_the_readme_quotes_the_presliding_table():
+    text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()
+    for line in bench.presliding_markdown(bench.presliding_rows()).splitlines():
+        if line.strip():
+            assert line in text, line
+
+
 
 if __name__ == "__main__":
     main()

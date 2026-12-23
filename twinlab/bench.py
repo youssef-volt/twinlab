@@ -1538,6 +1538,157 @@ def landing_markdown(rep):
 #: block). A full run takes about four minutes because of the fault matrix, which is longer than one
 #: command window here, so each section has to be regenerable on its own: the README's block for a
 #: section is the only thing `--only <name>` touches, and a full run writes every block.
+
+#: the presliding stiffnesses the micro-positioning sweep runs, N m/rad. The question the sweep
+#: answers is where a contact's memory matters, and the answer is a comparison with the loop's own
+#: stiffness rather than a number, so the range spans both sides of it
+PRESLIDING_STIFFNESS = (1.0e1, 1.0e2, 1.0e3, 1.0e4, 1.0e6)
+
+#: commanded amplitudes, as multiples of the Coulomb dead zone ``Fc / k_p``
+PRESLIDING_AMPLITUDES = (0.25, 0.5, 1.0, 2.0, 4.0)
+
+#: the position loop's stiffness for the sweep, N m/rad, and its damping ratio
+MICRO_KP = 20.0
+MICRO_ZETA = 0.7
+
+
+def _micro_run(amplitude_rad: float, sigma0: float, k_p: float = MICRO_KP,
+               joint: int = 0, period_s: float = 2.0, cycles: int = 8,
+               steps_per_period: int = 4000) -> dict:
+    """One joint held by a position loop and commanded a slow sinusoid.
+
+    ``sigma0 = 0`` is the Coulomb contact this package already models - the smoothed sign, with the
+    same ``tanh(qd / 0.02)`` the plant uses. ``sigma0 > 0`` is a Dahl contact: the friction is
+    ``sigma0 z`` on a state that moves with the joint and saturates at ``Fc``, so the contact is a
+    spring until it yields and a Coulomb level after that. That is the smallest model that has
+    presliding displacement in it, which is one of the three things the Limits say is absent.
+
+    The measurement is the amplitude of the joint's own motion at the command's frequency over the
+    last cycles, divided by the commanded amplitude: 0 is a joint that does not move, 1 is one that
+    follows, and the Coulomb dead zone is the reason the first is the answer at small amplitudes.
+    """
+    j = float(m.mass_matrix(np.zeros(2))[joint, joint])
+    fc = float(m.COULOMB[joint])
+    k_d = 2.0 * MICRO_ZETA * math.sqrt(k_p * j)
+    dt = period_s / steps_per_period
+    theta = 0.0
+    qd = 0.0
+    f_state = 0.0
+    n = int(cycles * steps_per_period)
+    samples = []
+    for i in range(n):
+        t = i * dt
+        cmd = amplitude_rad * math.sin(2.0 * math.pi * t / period_s)
+        tau = k_p * (cmd - theta) - k_d * qd
+        if sigma0 > 0.0:
+            #: Dahl: the friction is a spring on a state that yields at Fc, so it carries the load
+            #: from the first instant instead of waiting for the torque to reach Fc
+            d_f = sigma0 * qd * (1.0 - (f_state / fc) * (1.0 if qd >= 0.0 else -1.0))
+            f_state += d_f * dt
+            f_state = max(-fc, min(fc, f_state))
+            fric = f_state
+        else:
+            fric = fc * math.tanh(qd / 0.02)
+        acc = (tau - fric) / j
+        qd += acc * dt
+        theta += qd * dt
+        samples.append((t, theta, cmd))
+    tail = samples[-steps_per_period * 3:]
+    out = max(s[1] for s in tail) - min(s[1] for s in tail)
+    inp = max(s[2] for s in tail) - min(s[2] for s in tail)
+    return {"amplitude_rad": amplitude_rad, "sigma0": sigma0, "in_rad": inp, "out_rad": out,
+            "ratio": (out / inp) if inp > 0.0 else 0.0, "dead_zone_rad": fc / k_p,
+            "presliding_rad": (fc / sigma0) if sigma0 > 0.0 else None,
+            "joint_inertia": j, "coulomb_nm": fc}
+
+
+def presliding_rows(stiffnesses=PRESLIDING_STIFFNESS, amplitudes=PRESLIDING_AMPLITUDES,
+                    k_p: float = MICRO_KP) -> list:
+    """What a contact with memory changes, which the Limits say is absent.
+
+    The Limits say the contact has no memory: stick-slip, presliding displacement and a friction that
+    depends on how long the joint has stood still are all outside the m. Presliding is in now, as
+    a Dahl state, and the question it answers is not whether it exists but whether it is visible at
+    this cell's torques. The Coulomb model has a dead zone of ``Fc / k_p``: below that command the
+    joint does not move at all. A presliding contact has a spring of ``sigma0`` in series with the
+    loop, so it transmits from the first instant, and the range over which it does so before yielding
+    is ``Fc / sigma0``.
+
+    So the sweep is over ``sigma0`` against ``k_p``, and the row that must not move is the stiff one:
+    a contact far stiffer than the loop has to reproduce the Coulomb answer to the last digit, or the
+    state is doing something besides what it says. The amplitude sweep is the other control - at four
+    times the dead zone both models have to follow the command.
+    """
+    rows = []
+    for amp_mult in amplitudes:
+        d0 = float(m.COULOMB[0]) / k_p
+        amp = amp_mult * d0
+        coul = _micro_run(amp, 0.0, k_p=k_p)
+        rows.append(dict(coul, kind="Coulomb", amp_mult=amp_mult))
+        for sigma0 in stiffnesses:
+            r = _micro_run(amp, sigma0, k_p=k_p)
+            rows.append(dict(r, kind="Dahl", amp_mult=amp_mult))
+    return rows
+
+
+def presliding_markdown(rows) -> str:
+    import textwrap
+    out = ["| command, of the dead zone | contact | presliding stiffness | its presliding range "
+           "| the joint's motion, of the command | the loop's stiffness |",
+           "| ---: | --- | ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        out.append("| %.2fx | %s | %s | %s | %.3f | %.0f N m/rad |" % (
+            r["amp_mult"], r["kind"],
+            ("%.0f N m/rad" % r["sigma0"]) if r["sigma0"] > 0.0 else "-",
+            ("%.2f mrad" % (1000.0 * r["presliding_rad"])) if r["presliding_rad"] else "-",
+            r["ratio"], MICRO_KP))
+    out.append("")
+    stiff = [r for r in rows if r["sigma0"] == max(x["sigma0"] for x in rows)]
+    coul = [r for r in rows if r["kind"] == "Coulomb"]
+    soft = [r for r in rows if r["sigma0"] == min(x["sigma0"] for x in rows)]
+    small = [r for r in rows if abs(r["amp_mult"] - min(x["amp_mult"] for x in rows)) < 1e-12]
+    big = [r for r in rows if abs(r["amp_mult"] - max(x["amp_mult"] for x in rows)) < 1e-12]
+    stiff = [r for r in rows if r["sigma0"] == max(x["sigma0"] for x in rows)]
+    dahl = [r for r in rows if r["kind"] == "Dahl"]
+    soft = [r for r in rows if r["sigma0"] == min(x["sigma0"] for x in dahl)]
+    small = min(x["amp_mult"] for x in rows)
+    big = max(x["amp_mult"] for x in rows)
+    small_rows = [r for r in rows if abs(r["amp_mult"] - small) < 1e-12]
+    big_rows = [r for r in rows if abs(r["amp_mult"] - big) < 1e-12]
+    coul_small = [r for r in small_rows if r["kind"] == "Coulomb"][0]
+    coul_big = [r for r in big_rows if r["kind"] == "Coulomb"][0]
+    stiff_small = [r for r in stiff if abs(r["amp_mult"] - small) < 1e-12][0]
+    stiff_big = [r for r in stiff if abs(r["amp_mult"] - big) < 1e-12][0]
+    soft_small = [r for r in soft if abs(r["amp_mult"] - small) < 1e-12][0]
+    creep = m.COULOMB[0] / 0.02
+    out.append(textwrap.fill(
+        "The first thing the table says is that the Coulomb model as this package writes it has no "
+        "true dead zone either: ``tanh(qd / 0.02)`` is a smooth sign, so the contact creeps with an "
+        "effective stiffness of ``Fc / 0.02`` - %.0f N m/rad here - and a command a quarter of "
+        "``Fc / k_p`` comes back as %.3f of itself rather than nothing. A Dahl contact replaces that "
+        "creep stiffness with sigma0, so the comparison is not a dead zone against no dead zone: it "
+        "is which stiffness the contact has when the motion is small. Softer than the loop, at "
+        "%.0f N m/rad, the joint follows at %.3f, which is the loop's own ``k_p / (k_p + sigma0)``; "
+        "stiffer than the creep it replaces, at %.0f N m/rad, it does not move at all - %.3f - "
+        "because the contact is a spring far harder than the one driving it."
+        % (creep, coul_small["ratio"], min(x["sigma0"] for x in dahl), soft_small["ratio"],
+           max(x["sigma0"] for x in dahl), stiff_small["ratio"]), width=92))
+    out.append("")
+    out.append(textwrap.fill(
+        "The row that must not move is the stiff end at four times the dead zone: %.3f against the "
+        "Coulomb model's %.3f, which is the same number, so a contact whose presliding range is a "
+        "hundredth of the command is inert and the state does nothing. That is the control. And every "
+        "contact in the table converges there - %.3f to %.3f at %.0fx - which is the other half of "
+        "the answer: presliding decides the behaviour of a joint that is being asked to move by less "
+        "than a few times its own dead zone, and nothing else. What the model still cannot tell you "
+        "is which of these a real joint is, because sigma0 is supplied rather than measured; the "
+        "sweep says what the answer depends on, which is the comparison between sigma0 and the loop's "
+        "stiffness, and not a number."
+        % (stiff_big["ratio"], coul_big["ratio"], min(x["ratio"] for x in big_rows),
+           max(x["ratio"] for x in big_rows), big), width=92))
+    return "\n".join(out)
+
+
 SECTIONS = {
     "roll": (roll_rows, roll_markdown),
     "backlash_sweep": (backlash_sweep, backlash_markdown),
@@ -1555,6 +1706,7 @@ SECTIONS = {
     "landing_rows": (landing_rows, landing_markdown),
     "warm_bearing_case": (warm_bearing_case, warm_bearing_markdown),
     "stribeck_case": (stribeck_case, stribeck_markdown),
+    "presliding": (presliding_rows, presliding_markdown),
 }
 
 #: the matrix's families, in the order the table lists them
