@@ -930,7 +930,13 @@ measured on.
   of its slips happens at rest. A part that rolls rather than slides is in now (`roll_rows`, the
   section below), swept over the rolling coefficient: at the cell's peak speed the slide is 81 mm and
   the roll is 970 mm at 0.05, 4.85 m at 0.01 and 24 m at 0.002, so any coefficient below about 0.10
-  leaves a half-metre cell. What is still absent is a contact that is not Coulomb. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+  leaves a half-metre cell. A contact that is not Coulomb is a knob now (`Twin(stribeck=..., stribeck_rad_s=...)`, both
+  supplied): the friction at breakaway stands a multiple of the Coulomb level and decays to it with a
+  speed constant, and the section at the end prices a healthy machine that has one. At twice the
+  Coulomb level and a 0.5 rad/s decay it alarms on every run while nothing is broken, and neither
+  fitted column - part mass, friction scale - moves, so the alarm cannot be named. What is still
+  absent is a contact with memory: stick-slip, presliding displacement, and a friction that depends
+  on how long the joint has stood still are all outside this model. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
   section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
   cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
@@ -1353,3 +1359,58 @@ and -0.69 N m at 3 rad/s, growing with speed and negative. So the diagnosis this
 that the joint's friction changed, with a magnitude, and not which way it changed. Reading the
 direction back means keeping the signed residual before the absolute value and looking at how it
 scales with speed, which is a change to the detector and to its baseline and is not in this window.
+
+## A contact that is not Coulomb, and the alarm it produces in a healthy cell
+
+The Limits said the contact was Coulomb and that a contact which is not one was absent. It is a knob
+now: `Twin(stribeck=..., stribeck_rad_s=...)` puts the friction at breakaway a supplied multiple of
+the Coulomb level and decays it back to that level with a supplied speed constant. Nothing in these
+runs is broken - the cell is healthy throughout, the twin is the Coulomb model the shipped baseline
+was calibrated on, and every alarm in the table is a false one.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.stribeck_markdown(bench.stribeck_case()))"
+```
+```
+<!-- stribeck_case:start -->
+| breakaway over Coulomb | decay speed | friction the twin does not model, both joints at 0.05 rad/s | peak statistic | runs that alarm | part-mass estimate | friction-scale estimate |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.00x | 0.005 rad/s | +0.0000 N m | 3.1 | 0 of 3 | +0.000 kg | -0.0002 |
+| 1.00x | 0.2 rad/s | +0.0000 N m | 3.1 | 0 of 3 | +0.000 kg | -0.0002 |
+| 1.00x | 0.5 rad/s | +0.0000 N m | 3.1 | 0 of 3 | +0.000 kg | -0.0002 |
+| 1.50x | 0.005 rad/s | +0.0000 N m | 3.1 | 0 of 3 | +0.000 kg | -0.0002 |
+| 1.50x | 0.2 rad/s | +0.7646 N m | 3.7 | 0 of 3 | +0.000 kg | -0.0002 |
+| 1.50x | 0.5 rad/s | +0.8059 N m | 4.6 | 0 of 3 | +0.000 kg | -0.0002 |
+| 2.00x | 0.005 rad/s | +0.0000 N m | 3.1 | 0 of 3 | +0.000 kg | -0.0002 |
+| 2.00x | 0.2 rad/s | +1.5293 N m | 4.2 | 0 of 3 | +0.000 kg | -0.0002 |
+| 2.00x | 0.5 rad/s | +1.6117 N m | 6.2 | 3 of 3 | +0.000 kg | -0.0002 |
+| 3.00x | 0.005 rad/s | +0.0000 N m | 3.1 | 0 of 3 | +0.000 kg | -0.0002 |
+| 3.00x | 0.2 rad/s | +3.0586 N m | 5.0 | 3 of 3 | +0.000 kg | -0.0002 |
+| 3.00x | 0.5 rad/s | +3.2234 N m | 9.6 | 3 of 3 | +0.000 kg | -0.0002 |
+
+threshold 4.8, seeds 171, 172, 173, 30 s per run
+<!-- stribeck_case:end -->
+```
+
+The 1.00x rows are the control: they reproduce the shipped healthy control whatever the decay speed,
+which is what says the knob does nothing when it is set to the Coulomb model. The 0.005 rad/s rows
+are a second control and are inert for a different reason - that decay constant lives inside the
+`tanh(qd / 0.02)` smoothing the model already has, so the extra friction never gets a speed to act
+over, and even at three times the breakaway the unmodelled torque at the probe speed is zero. Past
+that knee the curve starts to cost: at 1.5x and 0.2 rad/s the statistic reaches 3.7, at 1.5x and
+0.5 rad/s it reaches 4.6, one draw short of the threshold, and at 2x and 0.5 rad/s it reaches 6.2 and
+every run alarms.
+
+The two columns on the right are the part that matters. A false alarm is survivable if it can be
+named, and this one cannot: the mass fit returns +0.000 kg and the friction-scale fit -0.0002 on
+every row, including the rows that alarm. The Stribeck term averages out of both regressors, because
+it acts only near the speed reversals and on both signs of them, so what is left is a residual that
+grew and a cell with nothing wrong with it. A line whose grease gives it a breakaway friction at
+twice the Coulomb level would spend the whole margin between the healthy peak and the threshold and
+then alarm on its own noise, and the diagnosis on offer would be that the joint's friction changed -
+which is true, and does not say that nothing is broken.
+
+What would fix it is not a wider threshold, since a bearing 25% rougher still has to alarm, but a
+residual that keeps its sign and is read against speed. That is the same change the warm-bearing
+section above ends on, and it is a change to the detector and its baseline rather than to the plant,
+so the knob is here and the detector is not.

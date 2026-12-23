@@ -72,7 +72,8 @@ class Twin:
                  belt_backlash_rad: float = 0.0, motor_inertia_kgm2: float = 0.0,
                  belt_stiffness_nm_per_rad: float = 0.0,
                  belt_gap_plant_rad: float = 0.0, warm_viscous: float = 1.0,
-                 part_mass_kg: float = PART_MASS) -> None:
+                 part_mass_kg: float = PART_MASS, stribeck: float = 1.0,
+                 stribeck_rad_s: float = 0.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -118,6 +119,11 @@ class Twin:
         self.motor_inertia_kgm2 = float(motor_inertia_kgm2)
         self.belt_stiffness_nm_per_rad = float(belt_stiffness_nm_per_rad)
         self.belt_gap_plant_rad = float(belt_gap_plant_rad)
+        #: a contact that is not Coulomb: the friction at breakaway stands ``stribeck`` times the
+        #: Coulomb level and decays to it with a speed constant of ``stribeck_rad_s``. At 1.0 the
+        #: plant is the Coulomb model every other number here was computed with, exactly.
+        self.stribeck = float(stribeck)
+        self.stribeck_rad_s = float(stribeck_rad_s)
         self.q_motor = self.q.copy() if hasattr(self, "q") else None
         self.qd_motor = np.zeros(2)
         self._tau_held = None
@@ -272,7 +278,8 @@ class Twin:
         qdd = np.linalg.solve(m.mass_matrix(self.q, payload),
                               tau - m.coriolis(self.q, self.qd, payload)
                               - m.gravity(self.q, payload)
-                              - m.friction(self.qd, self.bearing_now(), self.warm_viscous))
+                              - m.friction(self.qd, self.bearing_now(), self.warm_viscous,
+                                           self.stribeck, self.stribeck_rad_s))
         self.qd = self.qd + qdd * DT
         self.q = np.clip(self.q + self.qd * DT, m.LIMITS[:, 0], m.LIMITS[:, 1])
         self.qdd = qdd

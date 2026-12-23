@@ -669,6 +669,53 @@ def test_the_readme_quotes_the_slip_table():
             assert line in text, line
 
 
+def test_the_stribeck_knob_is_the_coulomb_model_when_it_is_set_to_one():
+    """The control row: at ratio 1.0 the plant has to be the shipped model bit for bit."""
+    for qd in (np.array([1e-4, 0.3]), np.array([2.0, 2.0]), np.array([-0.5, 0.0])):
+        assert np.array_equal(m.friction(qd), m.friction(qd, stribeck=1.0, stribeck_rad_s=0.5))
+
+
+def test_and_it_stands_above_coulomb_at_breakaway_when_it_is_set_above_one():
+    rest = np.array([1e-4, 1e-4])
+    assert np.all(m.friction(rest, stribeck=2.0, stribeck_rad_s=0.2) > m.friction(rest))
+    assert np.allclose(m.friction(np.array([5.0, 5.0]), stribeck=2.0, stribeck_rad_s=0.2),
+                       m.friction(np.array([5.0, 5.0])))
+
+
+def test_a_decay_inside_the_tanh_smoothing_is_the_model_the_twin_already_had():
+    """Second control: a Stribeck curve whose knee sits inside tanh(qd / 0.02) never acts."""
+    rep = bench.stribeck_case(ratios=(3.0,), speeds=(0.005,), seeds=(171,), duration_s=8.0)
+    row = rep["rows"][0]
+    assert row["plant_delta_nm"] == 0.0, row["plant_delta_nm"]
+    assert row["alarms"] == 0, row
+
+
+def test_a_healthy_stribeck_cell_alarms_where_the_coulomb_one_does_not():
+    rep = bench.stribeck_case(ratios=(1.0, 2.0), speeds=(0.5,), seeds=(171, 172), duration_s=12.0)
+    control, stribeck = rep["rows"][0], rep["rows"][1]
+    assert control["alarms"] == 0 and stribeck["alarms"] == 2, (control, stribeck)
+    assert stribeck["peak"] > control["peak"] + 1.0, (control["peak"], stribeck["peak"])
+
+
+def test_and_the_fit_reads_it_as_neither_a_heavy_part_nor_a_rougher_bearing():
+    """The alarm a Stribeck contact raises cannot be named by either fitted column."""
+    rep = bench.stribeck_case(ratios=(2.0,), speeds=(0.5,), seeds=(171, 172), duration_s=12.0)
+    row = rep["rows"][0]
+    assert row["alarms"] == 2, row
+    assert abs(row["dm_kg"]) < 0.02 and abs(row["d_friction"]) < 0.02, row
+
+
+def test_the_readme_carries_a_stribeck_block_the_generator_can_write():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    text = (root / "README.md").read_text()
+    start, end = "<!-- stribeck_case:start -->", "<!-- stribeck_case:end -->"
+    assert start in text and end in text
+    block = text.split(start, 1)[1].split(end, 1)[0].strip().splitlines()
+    assert len(block) >= 3, block[:2]
+    assert block[0].startswith("| breakaway over Coulomb |"), block[0]
+    assert "stribeck_case" in bench.SECTIONS
+
+
 def main(argv=None):
     """Run every check, or one slice of them: ``--part 2/4`` runs the second quarter.
 

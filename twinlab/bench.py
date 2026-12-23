@@ -905,6 +905,84 @@ def belt_plant_markdown(rep) -> str:
 
 
 
+# ---- a contact that is not Coulomb: the Stribeck curve the model does not have ---------------
+#: breakaway friction as a multiple of the Coulomb level, and the speed the contact forgets it was
+#: standing still over. 1.0 is the Coulomb plant, exactly, and is the control row
+STRIBECK_RATIOS: tuple[float, ...] = (1.0, 1.5, 2.0, 3.0)
+STRIBECK_SPEEDS: tuple[float, ...] = (0.005, 0.2, 0.5)
+STRIBECK_SEEDS: tuple[int, ...] = (171, 172, 173)
+#: the speed the plant's unmodelled friction is quoted at, fixed across the rows so the column
+#: measures the curve rather than a point that moves with it
+STRIBECK_PROBE_RAD_S: float = 0.05
+
+
+def stribeck_case(ratios: tuple[float, ...] = STRIBECK_RATIOS,
+                  speeds: tuple[float, ...] = STRIBECK_SPEEDS,
+                  seeds: tuple[int, ...] = STRIBECK_SEEDS, duration_s: float = 30.0,
+                  results: str = RES) -> dict[str, Any]:
+    """A healthy cell whose friction is a Stribeck curve, against a twin that assumes Coulomb.
+
+    The Limits say the contact is Coulomb and that a contact which is not Coulomb is absent. It is
+    not absent any more: ``Twin(stribeck=..., stribeck_rad_s=...)`` gives the plant a breakaway
+    friction above the Coulomb level, decaying with speed. Nothing is broken in these runs - the
+    cell is healthy - so anything the detector does here is a false alarm, and anything the mass fit
+    says here is a kilogram the part does not have.
+
+    Two controls. ``stribeck = 1.0`` is the Coulomb plant and has to reproduce the shipped healthy
+    control exactly, or the knob is doing something besides what it says. And a Stribeck curve whose
+    decay constant is inside the ``tanh(qd / 0.02)`` smoothing is one the model already contains:
+    at ``stribeck_rad_s`` below that knee the extra term never gets a speed to live in, which is the
+    row that says where this knob starts to matter.
+    """
+    base = _baseline(results)
+    rows = []
+    for ratio in ratios:
+        for speed in speeds:
+            peaks, alarms, mass, dfric = [], 0, [], []
+            for seed in seeds:
+                frames = tw.Twin(sensors=tw.Sensors(seed=seed), stribeck=ratio,
+                                 stribeck_rad_s=speed).run(duration_s)
+                feats = detect.features(frames)
+                stat = detect.statistic(feats, base)
+                peaks.append(float(max(stat)) if stat else 0.0)
+                alarms += 1 if detect.alarm_times(feats, base) else 0
+                est = currentfit.estimate(frames, 0.0)
+                if est["dm_kg"] is not None:
+                    mass.append(float(est["dm_kg"]))
+                if est["d_friction"] is not None:
+                    dfric.append(float(est["d_friction"]))
+            # the plant's own change, closed form, joints summed, at a speed fixed across the rows:
+            # what the twin is not predicting, and where in the curve it is not predicting it
+            qd = np.array([STRIBECK_PROBE_RAD_S, STRIBECK_PROBE_RAD_S])
+            delta = float(np.sum(m.friction(qd, stribeck=ratio, stribeck_rad_s=speed)
+                                 - m.friction(qd)))
+            rows.append({"ratio": ratio, "speed": speed,
+                         "peak": float(np.mean(peaks)), "min_peak": float(np.min(peaks)),
+                         "alarms": alarms, "seeds": len(seeds),
+                         "dm_kg": float(np.mean(mass)) if mass else None,
+                         "d_friction": float(np.mean(dfric)) if dfric else None,
+                         "plant_delta_nm": delta,
+                         "threshold": base.threshold})
+    return {"rows": rows, "seeds": list(seeds), "duration_s": duration_s}
+
+
+def stribeck_markdown(rep: dict[str, Any]) -> str:
+    out = ["| breakaway over Coulomb | decay speed | friction the twin does not model, both joints at %g rad/s | peak statistic | runs that alarm | part-mass estimate | friction-scale estimate |"
+           % STRIBECK_PROBE_RAD_S,
+           "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for r in rep["rows"]:
+        out.append("| %.2fx | %g rad/s | %+.4f N m | %.1f | %d of %d | %s | %s |" % (
+            r["ratio"], r["speed"], r["plant_delta_nm"], r["peak"], r["alarms"], r["seeds"],
+            "-" if r["dm_kg"] is None else "%+.3f kg" % r["dm_kg"],
+            "-" if r["d_friction"] is None else "%+.4f" % r["d_friction"]))
+    out.append("")
+    out.append("threshold %.1f, seeds %s, %.0f s per run"
+               % (rep["rows"][0]["threshold"], ", ".join(str(s) for s in rep["seeds"]),
+                  rep["duration_s"]))
+    return "\n".join(out)
+
+
+
 # ---- a warm bearing against a worn one --------------------------------------
 WARM_SEEDS: tuple[int, ...] = (171, 172, 173)
 WARM_WORN: float = 1.25
@@ -1476,6 +1554,7 @@ SECTIONS = {
     "slip_flight_rows": (slip_flight_rows, slip_flight_markdown),
     "landing_rows": (landing_rows, landing_markdown),
     "warm_bearing_case": (warm_bearing_case, warm_bearing_markdown),
+    "stribeck_case": (stribeck_case, stribeck_markdown),
 }
 
 #: the matrix's families, in the order the table lists them
