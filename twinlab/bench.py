@@ -1347,6 +1347,63 @@ def landing_rows(restitutions=LANDING_RESTITUTIONS, mus=LANDING_MUS,
             "apex_floor_m": LANDING_APEX_FLOOR_M}
 
 
+#: rolling resistance coefficients, supplied like every other surface number here: steel on steel is
+#: 0.001 to 0.005, a hard plastic part on a steel plate 0.01 to 0.05, a soft or dirty surface above it
+ROLL_MUS = (0.002, 0.005, 0.01, 0.02, 0.05)
+
+
+def roll_rows(mus=ROLL_MUS, mu_slide: float = 0.60, speed_m_s: float = None,
+              height_m: float = PART_HEIGHT_M, duration_s: float = 8.0, seed: int = 7) -> dict:
+    """A part that rolls instead of sliding, which the Limits name as the case not modelled.
+
+    The landing section slides: the part is a point that decelerates at ``mu g`` while it is down. A
+    round part rolls, and rolling resistance is not the same coefficient - it is one to two orders of
+    magnitude smaller, because the work goes into deforming the contact rather than into shearing it.
+    The deceleration is still ``mu_r g`` in the usual simplified treatment, so the travel is
+    ``v^2 / (2 mu_r g)`` and the whole question is the coefficient.
+
+    Swept rather than chosen, for the same reason as everything else on this surface: no part was
+    measured. The control is the row where the rolling coefficient equals the sliding one, which has
+    to return the slide distance exactly.
+    """
+    if speed_m_s is None:
+        speed_m_s = slip_flight_rows(height_m=height_m, duration_s=duration_s,
+                                     seed=seed)["peak_speed_m_s"]
+    v = float(speed_m_s)
+    slide = v * v / (2.0 * mu_slide * m.G)
+    rows = []
+    for mu in mus:
+        distance = v * v / (2.0 * mu * m.G)
+        rows.append({"mu": mu, "distance_m": distance, "slide_m": slide,
+                     "ratio": distance / slide, "leaves_cell": distance > 0.5})
+    return {"speed_m_s": v, "mu_slide": mu_slide, "slide_m": slide, "rows": rows}
+
+
+def roll_markdown(rep) -> str:
+    import textwrap
+    out = ["| rolling resistance | travel after landing | against sliding | beyond a half-metre cell |",
+           "| ---: | ---: | ---: | --- |"]
+    for r in rep["rows"]:
+        out.append("| %.3f | %s | %.1fx | %s |" % (
+            r["mu"], "%.2f m" % r["distance_m"] if r["distance_m"] >= 1.0
+            else "%.0f mm" % (1000.0 * r["distance_m"]),
+            r["ratio"], "yes" if r["leaves_cell"] else "no"))
+    out.append("")
+    def _d(metres):
+        return "%.2f m" % metres if metres >= 1.0 else "%.0f mm" % (1000.0 * metres)
+    by_mu = {r["mu"]: r["distance_m"] for r in rep["rows"]}
+    out.append(textwrap.fill(
+        "The part leaves the cup at %.2f m/s, so sliding on a %.2f surface it travels %s and a rolling "
+        "one covers the same ground at a coefficient one to two orders smaller: %s at 0.05, %s at 0.01 "
+        "and %s at 0.002. A half-metre cell is left behind by any coefficient below about 0.10, which "
+        "is every row in the table, so the difference between a part that slides and a part that rolls "
+        "is not a number of millimetres - it is whether the part is still in the cell. What decides it "
+        "is the surface and the part's shape, not the drop." % (
+            rep["speed_m_s"], rep["mu_slide"], _d(rep["slide_m"]),
+            _d(by_mu[0.05]), _d(by_mu[0.01]), _d(by_mu[0.002])), width=92))
+    return "\n".join(out)
+
+
 def landing_markdown(rep):
     import textwrap
     out = ["| restitution | surface friction | bounces | first bounce | settles in | every bounce would take | travels while down | total from the release point |",
@@ -1404,6 +1461,7 @@ def landing_markdown(rep):
 #: command window here, so each section has to be regenerable on its own: the README's block for a
 #: section is the only thing `--only <name>` touches, and a full run writes every block.
 SECTIONS = {
+    "roll": (roll_rows, roll_markdown),
     "backlash_sweep": (backlash_sweep, backlash_markdown),
     "scan_case": (scan_case, scan_markdown),
     "backlash_case": (backlash_case, backlash_case_markdown),

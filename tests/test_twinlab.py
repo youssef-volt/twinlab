@@ -1183,8 +1183,6 @@ def test_the_readme_quotes_the_scale_table():
         assert want in block, want
 
 
-if __name__ == "__main__":
-    main()
 
 def test_the_landing_table_is_held_to_the_closed_forms():
     """Every number in that table has an arithmetic answer, and this is where they are compared."""
@@ -1211,3 +1209,28 @@ def test_the_readme_quotes_the_landing_table():
         if line.strip():
             assert line in text, line
 
+
+
+def test_a_rolling_part_obeys_the_same_closed_form_and_leaves_the_cell():
+    """The Limits' rolling case: the same v^2 / (2 mu g), at a coefficient one to two orders smaller."""
+    rep = bench.roll_rows()
+    # the control: a rolling coefficient equal to the sliding one is the slide, exactly
+    same = bench.roll_rows(mus=(rep["mu_slide"],))["rows"][0]
+    assert abs(same["distance_m"] - rep["slide_m"]) < 1e-12, same
+    # the travel is inversely proportional to the coefficient
+    assert all(abs(r["distance_m"] * r["mu"] - rep["slide_m"] * rep["mu_slide"]) < 1e-12
+               for r in rep["rows"]), [r["distance_m"] * r["mu"] for r in rep["rows"]]
+    # and every coefficient in the sweep is further than the slide and off a half-metre cell
+    assert all(r["distance_m"] > rep["slide_m"] for r in rep["rows"])
+    assert all(r["distance_m"] > 0.5 for r in rep["rows"]), [r["distance_m"] for r in rep["rows"]]
+
+
+def test_the_readme_quotes_the_rolling_table():
+    text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()
+    for line in bench.roll_markdown(bench.roll_rows()).splitlines():
+        if line.strip():
+            assert line in text, line
+
+
+if __name__ == "__main__":
+    main()

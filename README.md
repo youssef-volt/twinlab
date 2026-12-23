@@ -927,8 +927,10 @@ measured on.
   and the distance is the surface's - 81 mm of slide on a 0.60 surface and 242 on a 0.20 one at the
   cell's peak speed - while a bouncy part adds 550 mm of air travel on top, because friction only acts
   while the part is touching. For this trajectory the honest answer is still nothing, since every one
-  of its slips happens at rest. What is still absent is a part that rolls rather than slides, and a
-  contact that is not Coulomb. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+  of its slips happens at rest. A part that rolls rather than slides is in now (`roll_rows`, the
+  section below), swept over the rolling coefficient: at the cell's peak speed the slide is 81 mm and
+  the roll is 970 mm at 0.05, 4.85 m at 0.01 and 24 m at 0.002, so any coefficient below about 0.10
+  leaves a half-metre cell. What is still absent is a contact that is not Coulomb. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
   section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
   cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
@@ -1001,7 +1003,7 @@ measured on.
   other way is still untested, with one exception now measured: a cell whose bearing friction is 15%
   higher or lower than the nominal one is healthy and alarms on every run within five seconds (the
   section above), so the shipped baseline is a statement about this machine and a real line has to
-  commission its own. Different masses and a real belt are still untested.
+  commission its own. A real belt is still untested.
 * **The browser twin is a port, not a second implementation.** `demo/engine.js` is checked against
   the Python twin on a fixed reference stream (noise-free, so the check isolates arithmetic from
   random draws), and a divergence would show up as a failed parity run rather than a wrong picture.
@@ -1027,7 +1029,7 @@ measured on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 90 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 92 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab bench --only slip_rows        # one README block, seconds
@@ -1228,8 +1230,55 @@ on: every slip in the section above happens with the tool at rest, so the part l
 dropped and stays there. What the table prices is the trajectory that would be dangerous, and the two
 levers it separates - restitution for the time, friction for the distance.
 
-What is still absent is a part that rolls rather than slides. The contact here is Coulomb friction, so
-the stopping distance is the sliding one; a rolling part would go further on the same surface.
+A part that rolls rather than slides was the last case this section did not cover, and it is the
+section below (`roll_rows`): on the same surface a rolling part goes twelve to three hundred times
+further, and at any coefficient below about 0.10 it leaves a half-metre cell rather than stopping in
+it. The contact here is Coulomb friction, so the stopping distance is the sliding one.
+
+## A part that rolls, which does not stop in the cell
+
+The Limits named the last case the landing section did not cover: a part that rolls rather than slides.
+That section slides - the part is a point that decelerates at `mu g` while it is down - and rolling
+resistance is not the same coefficient. It is one to two orders of magnitude smaller, because the work
+goes into deforming the contact rather than shearing it. The deceleration is still `mu_r g` in the usual
+simplified treatment, so the travel is `v^2 / (2 mu_r g)` and the whole question is the coefficient,
+which is supplied here for the same reason the restitution and the surface friction are: no part was
+measured.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.roll_markdown(bench.roll_rows()))"
+```
+```
+<!-- roll:start -->
+| rolling resistance | travel after landing | against sliding | beyond a half-metre cell |
+| ---: | ---: | ---: | --- |
+| 0.002 | 24.24 m | 300.0x | yes |
+| 0.005 | 9.70 m | 120.0x | yes |
+| 0.010 | 4.85 m | 60.0x | yes |
+| 0.020 | 2.42 m | 30.0x | yes |
+| 0.050 | 970 mm | 12.0x | yes |
+
+The part leaves the cup at 0.98 m/s, so sliding on a 0.60 surface it travels 81 mm and a
+rolling one covers the same ground at a coefficient one to two orders smaller: 970 mm at
+0.05, 4.85 m at 0.01 and 24.24 m at 0.002. A half-metre cell is left behind by any
+coefficient below about 0.10, which is every row in the table, so the difference between a
+part that slides and a part that rolls is not a number of millimetres - it is whether the
+part is still in the cell. What decides it is the surface and the part's shape, not the
+drop.
+<!-- roll:end -->
+```
+
+The part leaves the cup at 0.98 m/s, so the slide is 81 mm and the roll is 970 mm at 0.05, 4.85 m at
+0.01 and 24 m at 0.002. A half-metre cell is left behind by any coefficient below about 0.10, so the
+difference between a part that slides and a part that rolls is not a number of millimetres - it is
+whether the part is still in the cell at all. The 81 mm above is the best case on this surface rather
+than the likely one.
+
+The control is the row where the rolling coefficient equals the sliding one, which returns the slide
+distance exactly. What is not here: a part that rolls *and* bounces, since the two are integrated apart
+and the roll is horizontal only; a coefficient that depends on speed or on the surface's roughness; and
+the shape of the part, which is what decides between rolling and sliding before any of this arithmetic
+starts.
 
 ## Layout
 
