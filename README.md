@@ -967,6 +967,27 @@ and the contact never gets to break away. The Coulomb contact has a little of th
 0.02 rad/s, which is the loop's own limit cycle showing through the control.
 ```
 
+```bash
+python3 -c "from twinlab import bench; r = bench.stick_slip_rows(); print(bench.stick_decay_markdown(r['decay']))"
+```
+```
+| the friction's decay speed | irregularity at 0.1 rad/s | the frequency it oscillates at |
+| ---: | ---: | ---: |
+| 0.02 rad/s | 0.000 | smooth |
+| 0.05 rad/s | 0.570 | 1.50 Hz |
+| 0.10 rad/s | 0.694 | 1.50 Hz |
+| 0.20 rad/s | 0.497 | 1.50 Hz |
+| 0.50 rad/s | 0.018 | smooth |
+
+The slipping rows are the control for the frequency claim: 0.05, 0.10, 0.20, and every one
+of them is 1.50 Hz. The rows that do not slip are the correction: a decay speed of 0.02
+rad/s is slow enough that the joint holds still through the loop's whole wind-up, and 0.50
+is fast enough that the friction has fallen to its sliding level before the loop can yield,
+so the same joint on the same loop is smooth at both ends and alternates in between. So the
+decay speed sets the edges of the window and not the frequency inside it, and a section that
+had said otherwise would have been reading one column as if it were the other.
+```
+
 The first table's Coulomb rows are the control and they are smooth from 20 N m/rad up; below that the
 loop limit-cycles on its own, which is why the sweep starts at 5. The Stribeck contact widens that into
 a band: 0.57 irregular at 20 N m/rad against the control's 0.000, and still 0.79 at 10. The frequency
@@ -974,8 +995,11 @@ column is the part that decides whose cycle it is, and it took a second experime
 oscillation rises with the loop's stiffness - 0.25 Hz at 5 N m/rad, 0.75 at 10, 1.50 at 20, where the
 loop itself rings at 0.82, 1.16 and 1.64. So the loop sets the time scale, and at the stiffest setting
 the cycle sits just under its own ring while at the softest it is a slow stick-slip at a third of it.
-What does not enter it is the Stribeck decay speed: changing that from 0.02 to 0.2 rad/s leaves the
-peak exactly where it is, and that is what ruled the contact's own time constant out.
+What does not enter it is the Stribeck decay speed's time constant, where the joint slips at all: the
+frequency is 1.50 Hz at every decay from 0.05 to 0.2 rad/s, and that is what ruled the contact's own
+time constant out. The decay speed does decide whether it slips at all, and the third table below is
+that - the sentence this file first carried said the peak does not move with the decay speed, which
+the third table shows is false.
 
 The second table is where it lives: at 20 N m/rad the irregularity is 0.17 at 0.02 rad/s, peaks at
 0.73 by 0.05 and is gone by 0.20, while the Coulomb control is smooth from 0.05 up. So a joint
@@ -1116,7 +1140,7 @@ friction that depends on how long the joint has stood still.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 107 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 108 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab bench --only slip_rows        # one README block, seconds

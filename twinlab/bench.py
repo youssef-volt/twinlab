@@ -1867,18 +1867,25 @@ def _stick_run(speed_rad_s: float, k_p: float, stribeck: float, joint: int = 0, 
         osc = crossings / (2.0 * len(arr) * dt)
     return {"speed_rad_s": speed_rad_s, "k_p": k_p, "stribeck": stribeck,
             "loop_hz": math.sqrt(k_p / j) / (2.0 * math.pi), "irregularity": irr,
-            "osc_hz": osc, "joint_inertia": j}
+            "osc_hz": osc, "joint_inertia": j, "decay_rad_s": decay_rad_s}
 
 
-def stick_slip_rows(k_ps=STICK_KP, speeds=STICK_SPEEDS, speed_rad_s: float = 0.1) -> dict:
-    loop, window = [], []
+#: the Stribeck decay speeds the contact's own time constant is swept over, rad/s
+STICK_DECAYS = (0.02, 0.05, 0.1, 0.2, 0.5)
+
+
+def stick_slip_rows(k_ps=STICK_KP, speeds=STICK_SPEEDS, speed_rad_s: float = 0.1,
+                    decays=STICK_DECAYS) -> dict:
+    loop, window, decay = [], [], []
     for k_p in k_ps:
         for st in (1.0, STICK_RATIO):
             loop.append(_stick_run(speed_rad_s, k_p, st))
     for v in speeds:
         for st in (1.0, STICK_RATIO):
             window.append(_stick_run(v, 20.0, st))
-    return {"loop": loop, "window": window}
+    for d in decays:
+        decay.append(_stick_run(speed_rad_s, 20.0, STICK_RATIO, decay_rad_s=d))
+    return {"loop": loop, "window": window, "decay": decay}
 
 
 def stick_loop_markdown(rows) -> str:
@@ -1901,12 +1908,48 @@ def stick_loop_markdown(rows) -> str:
         "1.50 at 20 where the loop itself rings at 0.82, 1.16 and 1.64. So the loop sets the time "
         "scale and at the stiffest setting the cycle sits just under its own ring, while at the "
         "softest it is a slow stick-slip at a third of it. What does not enter is the Stribeck decay "
-        "speed: changing that from 0.02 to 0.2 rad/s leaves the peak where it is, which is what ruled "
-        "the contact's own time constant out." % (
+        "speed's time constant, where the joint slips at all: the frequency is 1.50 Hz at every decay "
+        "from 0.05 to 0.2 rad/s, which is what ruled the contact's own time constant out. What the "
+        "decay speed does decide is whether it slips at all, and that is the third table." % (
             [r for r in rows if r["k_p"] == 20.0 and r["stribeck"] > 1.0][0]["irregularity"],
             [r for r in rows if r["k_p"] == 20.0 and r["stribeck"] == 1.0][0]["irregularity"],
             [r for r in rows if r["k_p"] == 10.0 and r["stribeck"] > 1.0][0]["irregularity"]),
         width=92))
+    return "\n".join(out)
+
+
+def stick_decay_markdown(rows) -> str:
+    """The Stribeck decay speed, which the frequency ruled out and the irregularity does not.
+
+    The first version of this section said the decay speed leaves the peak where it is. It does not,
+    and the table that says so is this one: the same joint at the same speed and loop stiffness, with
+    the friction's own decay speed swept, is smooth at the slowest and the fastest and stick-slips in
+    between. What the frequency experiment actually ruled out is the contact's *time constant* - where
+    the joint slips at all, the cycle is the same 1.50 Hz whatever the decay speed is - and the
+    difference between those two claims is the whole of this table.
+    """
+    import textwrap
+    out = ["| the friction's decay speed | irregularity at 0.1 rad/s | the frequency it oscillates at |",
+           "| ---: | ---: | ---: |"]
+    for r in rows:
+        out.append("| %.2f rad/s | %.3f | %s |" % (
+            r["decay_rad_s"] if "decay_rad_s" in r else STICK_DECAY_RAD_S,
+            r["irregularity"], ("%.2f Hz" % r["osc_hz"]) if r["osc_hz"] else "smooth"))
+    out.append("")
+    slipping = [r for r in rows if r["osc_hz"] > 0.0]
+    still = [r for r in rows if r["osc_hz"] <= 0.0]
+    out.append(textwrap.fill(
+        "The slipping rows are the control for the frequency claim: %s, and every one of them is "
+        "%s. The rows that do not slip are the correction: a decay speed of %.2f rad/s is slow enough "
+        "that the joint holds still through the loop's whole wind-up, and %.2f is fast enough that the "
+        "friction has fallen to its sliding level before the loop can yield, so the same joint on the "
+        "same loop is smooth at both ends and alternates in between. So the decay speed sets the edges "
+        "of the window and not the frequency inside it, and a section that had said otherwise would "
+        "have been reading one column as if it were the other."
+        % (", ".join("%.2f" % r["decay_rad_s"] if "decay_rad_s" in r else "?" for r in slipping),
+           "%.2f Hz" % slipping[0]["osc_hz"],
+           min(r.get("decay_rad_s", 0.0) for r in still),
+           max(r.get("decay_rad_s", 0.0) for r in still)), width=92))
     return "\n".join(out)
 
 

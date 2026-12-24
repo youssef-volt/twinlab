@@ -599,14 +599,28 @@ def test_stick_slip_is_the_loop_and_not_the_contact():
     assert abs(top["osc_hz"] - top["loop_hz"]) / top["loop_hz"] < 0.2, (top["osc_hz"], top["loop_hz"])
 
 
-def test_the_stribeck_decay_speed_does_not_move_the_peak():
-    """The control that ruled the contact mechanism out: change the decay speed and the peak stays."""
+def test_the_stribeck_decay_speed_sets_the_edges_and_not_the_frequency():
+    """What the decay sweep says, which is not what this file first said it said.
+
+    The frequency experiment ruled the contact's time constant out where the joint slips at all: every
+    slipping row is the same 1.50 Hz. The decay speed still decides *whether* it slips, so the claim
+    that the peak does not move with it was wrong, and this checks both halves.
+    """
     from twinlab import bench
-    peaks = []
-    for decay in (0.02, 0.2):
-        rows = [bench._stick_run(0.1, 20.0, 2.0, decay_rad_s=decay) for _ in (0,)]
-        peaks.append(rows[0]["irregularity"])
-    assert all(p > 0.3 for p in peaks), peaks
+    rows = bench.stick_slip_rows()["decay"]
+    slipping = [r for r in rows if r["osc_hz"] > 0.0]
+    assert len(slipping) >= 2, rows
+    assert len({round(r["osc_hz"], 2) for r in slipping}) == 1, [r["osc_hz"] for r in slipping]
+    slow = min(rows, key=lambda r: r["decay_rad_s"])
+    fast = max(rows, key=lambda r: r["decay_rad_s"])
+    assert slow["irregularity"] < 0.05 and fast["irregularity"] < 0.05, (slow, fast)
+    assert slow["osc_hz"] == 0.0 and fast["osc_hz"] == 0.0, (slow, fast)
+
+
+def test_the_readme_quotes_the_decay_table():
+    from twinlab import bench
+    text = open(__file__.replace("tests/test_twinlab.py", "README.md")).read()
+    assert bench.stick_decay_markdown(bench.stick_slip_rows()["decay"]) in text
 
 
 def test_stick_slip_lives_in_a_window_of_speed():
