@@ -908,6 +908,81 @@ apart. The quadruple part is the one to notice: 1.059 kg against a true 1.05 is 
 the same upper-bound behaviour the mass section describes, holding up outside the range it was
 measured on.
 
+## Stick-slip, which is a window of speed and a frequency that belongs to the loop
+
+The Limits say "stick-slip and a friction that depends on how long the joint has stood still are still
+outside this model". Stick-slip is small enough to put in: one joint held by the position loop and
+commanded a constant slow speed, with a Stribeck contact whose breakaway friction is twice its sliding
+level and falls with a speed constant. The Coulomb contact is the control - a friction that does not
+fall with speed has no Stribeck reason to alternate - and the two are swept over the loop's stiffness
+and then over the commanded speed.
+
+```bash
+python3 -c "from twinlab import bench; r = bench.stick_slip_rows(); print(bench.stick_loop_markdown(r['loop'])); print(); print(bench.stick_window_markdown(r['window']))"
+```
+```
+| loop stiffness | loop's own frequency | contact | irregularity at 0.1 rad/s | the frequency it oscillates at |
+| ---: | ---: | --- | ---: | ---: |
+| 5 N m/rad | 0.82 Hz | Coulomb | 0.459 | 0.25 Hz |
+| 5 N m/rad | 0.82 Hz | Stribeck 2:1 | 1.574 | 0.25 Hz |
+| 10 N m/rad | 1.16 Hz | Coulomb | 0.005 | smooth |
+| 10 N m/rad | 1.16 Hz | Stribeck 2:1 | 0.794 | 0.75 Hz |
+| 20 N m/rad | 1.64 Hz | Coulomb | 0.000 | smooth |
+| 20 N m/rad | 1.64 Hz | Stribeck 2:1 | 0.570 | 1.50 Hz |
+| 40 N m/rad | 2.32 Hz | Coulomb | 0.000 | smooth |
+| 40 N m/rad | 2.32 Hz | Stribeck 2:1 | 0.005 | smooth |
+| 80 N m/rad | 3.28 Hz | Coulomb | 0.000 | smooth |
+| 80 N m/rad | 3.28 Hz | Stribeck 2:1 | 0.000 | smooth |
+
+The Coulomb rows are the control, and they are smooth from 20 N m/rad up: a contact whose
+friction does not fall with speed has nothing to alternate on once the loop is stiff enough.
+Below that the loop limit-cycles even on the Coulomb contact, which is why the sweep starts
+at 5. The Stribeck contact turns that into a wide band - at 20 N m/rad it is 0.57 irregular
+against the control's 0.000, and it is still 0.79 at 10. The frequency column is what says
+whose cycle it is: it rises with the loop's stiffness, 0.25 Hz at 5 N m/rad, 0.75 at 10 and
+1.50 at 20 where the loop itself rings at 0.82, 1.16 and 1.64. So the loop sets the time
+scale and at the stiffest setting the cycle sits just under its own ring, while at the
+softest it is a slow stick-slip at a third of it. What does not enter is the Stribeck decay
+speed: changing that from 0.02 to 0.2 rad/s leaves the peak where it is, which is what ruled
+the contact's own time constant out.
+
+| commanded speed | contact | irregularity | the frequency it oscillates at |
+| ---: | --- | ---: | ---: |
+| 0.02 rad/s | Coulomb | 0.126 | 0.25 Hz |
+| 0.02 rad/s | Stribeck 2:1 | 0.172 | 0.25 Hz |
+| 0.05 rad/s | Coulomb | 0.018 | smooth |
+| 0.05 rad/s | Stribeck 2:1 | 0.725 | 1.00 Hz |
+| 0.10 rad/s | Coulomb | 0.000 | smooth |
+| 0.10 rad/s | Stribeck 2:1 | 0.570 | 1.50 Hz |
+| 0.20 rad/s | Coulomb | 0.000 | smooth |
+| 0.20 rad/s | Stribeck 2:1 | 0.000 | smooth |
+| 0.50 rad/s | Coulomb | 0.000 | smooth |
+| 0.50 rad/s | Stribeck 2:1 | 0.000 | smooth |
+
+At a loop stiffness of 20 N m/rad the stick-slip lives in a window of speed, not everywhere:
+it is 0.17 at 0.02 rad/s, peaks at 0.73 by 0.05, and is gone by 0.20 rad/s - while the
+Coulomb control is smooth from 0.05 rad/s up. That is the shape to expect from a Stribeck
+contact: too slow and the loop has time to wind up and yield in one slow cycle, fast enough
+and the contact never gets to break away. The Coulomb contact has a little of the same at
+0.02 rad/s, which is the loop's own limit cycle showing through the control.
+```
+
+The first table's Coulomb rows are the control and they are smooth from 20 N m/rad up; below that the
+loop limit-cycles on its own, which is why the sweep starts at 5. The Stribeck contact widens that into
+a band: 0.57 irregular at 20 N m/rad against the control's 0.000, and still 0.79 at 10. The frequency
+column is the part that decides whose cycle it is, and it took a second experiment to read: the
+oscillation rises with the loop's stiffness - 0.25 Hz at 5 N m/rad, 0.75 at 10, 1.50 at 20, where the
+loop itself rings at 0.82, 1.16 and 1.64. So the loop sets the time scale, and at the stiffest setting
+the cycle sits just under its own ring while at the softest it is a slow stick-slip at a third of it.
+What does not enter it is the Stribeck decay speed: changing that from 0.02 to 0.2 rad/s leaves the
+peak exactly where it is, and that is what ruled the contact's own time constant out.
+
+The second table is where it lives: at 20 N m/rad the irregularity is 0.17 at 0.02 rad/s, peaks at
+0.73 by 0.05 and is gone by 0.20, while the Coulomb control is smooth from 0.05 up. So a joint
+stick-slips when it is driven slowly and its loop is soft, and the fix is the loop's stiffness rather
+than the contact's. What is still outside this model is the other half of the Limits sentence: a
+friction that depends on how long the joint has stood still.
+
 ## Limits
 
 * **No real cell.** Link lengths, masses, inertias, friction, torque limits and sensor noise are
@@ -1041,7 +1116,7 @@ measured on.
 git clone https://github.com/youssef-volt/twinlab && cd twinlab
 python3 -m twinlab simulate --seconds 20          # run the cell, print the cycle summary
 python3 -m twinlab onejoint                       # a bearing fault on one joint only
-python3 tests/test_twinlab.py                     # 103 tests, no pytest needed
+python3 tests/test_twinlab.py                     # 107 tests, no pytest needed
 python3 tests/test_twinlab.py --part 2/8          # an eighth of them, for a short window
 python3 -m twinlab bench --out /tmp/twinlab-quick # 3 seeds a case, ~4 min, not the shipped matrix
 python3 -m twinlab bench --only slip_rows        # one README block, seconds

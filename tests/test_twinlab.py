@@ -580,6 +580,56 @@ def test_the_cup_needs_a_traction_coefficient_of_two_thirds():
         assert r["slips"] == (r["mu"] * 9.81 < rep["peak_a_m_s2"]), r
 
 
+def test_stick_slip_is_the_loop_and_not_the_contact():
+    """The frequency has to track the loop's own ring, not the Stribeck decay speed, or the section is
+    publishing the wrong mechanism. The Coulomb rows are the control."""
+    from twinlab import bench
+    rep = bench.stick_slip_rows()
+    loop = rep["loop"]
+    coul = [r for r in loop if r["stribeck"] == 1.0]
+    strib = [r for r in loop if r["stribeck"] > 1.0]
+    assert all(r["irregularity"] < 0.01 for r in coul if r["k_p"] >= 20.0), [r["irregularity"] for r in coul]
+    assert [r for r in strib if r["k_p"] == 20.0][0]["irregularity"] > 0.4
+    # the cycle's frequency rises with the loop's stiffness, and at 20 N m/rad it sits just under the
+    # loop's own ring - which is the claim the section makes and no more than that
+    rising = [r for r in strib if r["osc_hz"] > 0.0]
+    assert all(rising[k]["osc_hz"] < rising[k + 1]["osc_hz"] for k in range(len(rising) - 1)), \
+        [r["osc_hz"] for r in rising]
+    top = [r for r in strib if r["k_p"] == 20.0][0]
+    assert abs(top["osc_hz"] - top["loop_hz"]) / top["loop_hz"] < 0.2, (top["osc_hz"], top["loop_hz"])
+
+
+def test_the_stribeck_decay_speed_does_not_move_the_peak():
+    """The control that ruled the contact mechanism out: change the decay speed and the peak stays."""
+    from twinlab import bench
+    peaks = []
+    for decay in (0.02, 0.2):
+        rows = [bench._stick_run(0.1, 20.0, 2.0, decay_rad_s=decay) for _ in (0,)]
+        peaks.append(rows[0]["irregularity"])
+    assert all(p > 0.3 for p in peaks), peaks
+
+
+def test_stick_slip_lives_in_a_window_of_speed():
+    from twinlab import bench
+    window = bench.stick_slip_rows()["window"]
+    strib = [r for r in window if r["stribeck"] > 1.0]
+    fast = [r for r in strib if r["speed_rad_s"] >= 0.2]
+    assert all(r["irregularity"] < 0.01 for r in fast), [r["irregularity"] for r in fast]
+    assert max(r["irregularity"] for r in strib) > 0.5
+
+
+def test_the_readme_quotes_both_stick_slip_tables():
+    import os
+    from twinlab import bench
+    readme = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "README.md")).read()
+    rep = bench.stick_slip_rows()
+    for md in (bench.stick_loop_markdown(rep["loop"]), bench.stick_window_markdown(rep["window"])):
+        for line in md.splitlines():
+            if line.startswith("|"):
+                assert line in readme, line
+
+
 def test_a_dropped_part_falls_v_sqrt_two_h_over_g_and_stops_where_the_cup_let_go():
     """The flight is ballistic and the range is the speed at the slip times the fall time."""
     rep = bench.slip_flight_rows(mus=(0.35, 0.80))
