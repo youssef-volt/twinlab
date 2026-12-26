@@ -35,5 +35,6 @@ jobs:
           path: |
             results/detection.json
             results/detection.md
+            README.md
       - name: the checks
         run: python3 tests/test_twinlab.py
