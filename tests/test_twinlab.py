@@ -1388,9 +1388,6 @@ def test_the_readme_quotes_the_presliding_table():
 
 
 
-if __name__ == "__main__":
-    main()
-
 
 def test_a_dwell_level_of_one_leaves_every_breakaway_where_it_was():
     """The knob at its default: the contact never sees the clock, so the rest cannot matter."""
@@ -1423,3 +1420,7 @@ def test_the_readme_quotes_the_dwell_table():
     for line in bench.dwell_markdown(bench.dwell_rows()).splitlines():
         if line.startswith("| ") and "---" not in line:
             assert line in text, line
+
+
+if __name__ == "__main__":
+    main()
