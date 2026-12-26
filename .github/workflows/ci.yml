@@ -22,5 +22,13 @@ jobs:
           echo "files a runner moved in their last digits (not a failure):"
           git status --short
           test -z "$(git status --short -- README.md)"
+      - name: keep the regenerated matrix, so it can be committed against this code
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-matrix
+          path: |
+            results/detection.json
+            results/detection.md
       - name: the checks
         run: python3 tests/test_twinlab.py

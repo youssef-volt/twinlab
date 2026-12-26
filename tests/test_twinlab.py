@@ -1234,8 +1234,14 @@ def test_a_common_scale_error_leaves_the_margin_alone():
     rows = loadsep.scale_error(vectors, base, scales=(0.8, 1.0, 1.2))
     ref = [r for r in rows if r["scale"] == 1.0][0]
     for r in rows:
-        assert abs(r["margin_median"] - ref["margin_median"]) < 1e-9, r
-        assert abs(r["margin_min"] - ref["margin_min"]) < 1e-9, r
+        # a margin can be absent when the classifier has no second class to be separated from on this
+        # machine's arithmetic, and `None - None` raised a TypeError here on a GitHub runner rather
+        # than failing a claim. Two absences have to agree with each other before they agree on a value
+        for key in ("margin_median", "margin_min"):
+            if r[key] is None or ref[key] is None:
+                assert r[key] is ref[key], (key, r, ref)
+            else:
+                assert abs(r[key] - ref[key]) < 1e-9, (key, r)
         assert r["z_shift"] < 1e-10, r
 
 
