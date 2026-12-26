@@ -18,6 +18,10 @@ import numpy as np
 from . import model as m
 
 DT: float = 1.0e-3
+
+#: what counts as standing still for the dwell state, rad/s. It is the same speed the friction's own
+#: smoothing turns over at, so the joint is "at rest" exactly while the Coulomb term is at its peak.
+DWELL_SPEED: float = 0.02
 SENSOR_HZ: float = 100.0
 PART_MASS: float = 0.35
 VACUUM_ON_KPA: float = -70.0
@@ -73,7 +77,8 @@ class Twin:
                  belt_stiffness_nm_per_rad: float = 0.0,
                  belt_gap_plant_rad: float = 0.0, warm_viscous: float = 1.0,
                  part_mass_kg: float = PART_MASS, stribeck: float = 1.0,
-                 stribeck_rad_s: float = 0.0) -> None:
+                 stribeck_rad_s: float = 0.0, dwell: float = 1.0,
+                 dwell_s: float = 0.0) -> None:
         self.fault = fault or Fault()
         #: the belt's own compliance: the surface under the part takes ``belt_tau_s`` to reach the
         #: speed the pulley is running at. The pulley measurement is unaffected, which is the point -
@@ -124,6 +129,13 @@ class Twin:
         #: plant is the Coulomb model every other number here was computed with, exactly.
         self.stribeck = float(stribeck)
         self.stribeck_rad_s = float(stribeck_rad_s)
+        #: friction that remembers how long the joint has stood still: the Coulomb level rises from
+        #: 1.0 toward ``dwell`` with a time constant of ``dwell_s`` seconds of rest, and is back at
+        #: 1.0 as soon as the joint moves. At ``dwell = 1.0`` - the default - nothing changes.
+        self.dwell = float(dwell)
+        self.dwell_s = float(dwell_s)
+        self._rest_s = np.zeros(2)
+        self._dwell_level = np.ones(2)
         self.q_motor = self.q.copy() if hasattr(self, "q") else None
         self.qd_motor = np.zeros(2)
         self._tau_held = None
@@ -275,11 +287,15 @@ class Twin:
             self.q_motor = np.clip(self.q_motor + self.qd_motor * DT,
                                    m.LIMITS[:, 0], m.LIMITS[:, 1])
             tau = tau_belt
+        if self.dwell_s > 0.0 and self.dwell != 1.0:
+            still = np.abs(self.qd) < DWELL_SPEED
+            self._rest_s = np.where(still, self._rest_s + DT, 0.0)
+            self._dwell_level = 1.0 + (self.dwell - 1.0) * (1.0 - np.exp(-self._rest_s / self.dwell_s))
         qdd = np.linalg.solve(m.mass_matrix(self.q, payload),
                               tau - m.coriolis(self.q, self.qd, payload)
                               - m.gravity(self.q, payload)
                               - m.friction(self.qd, self.bearing_now(), self.warm_viscous,
-                                           self.stribeck, self.stribeck_rad_s))
+                                           self.stribeck, self.stribeck_rad_s, self._dwell_level))
         self.qd = self.qd + qdd * DT
         self.q = np.clip(self.q + self.qd * DT, m.LIMITS[:, 0], m.LIMITS[:, 1])
         self.qdd = qdd
@@ -292,11 +308,12 @@ class Twin:
         payload = self.part_mass if self.holding else 0.0
         i_meas = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
                                                 payload=payload, bearing=self.bearing_now(),
-                                                warm=self.warm_viscous))
+                                                warm=self.warm_viscous,
+                                                dwell=self._dwell_level))
         i_meas = i_meas + s.rng.normal(0.0, s.current_noise_a, 2)
         i_model = m.motor_current(m.joint_torque(self.q, self.qd, self.qdd,
                                                 payload=PART_MASS if self.holding else 0.0,
-                                                bearing=1.0))
+                                                bearing=1.0, dwell=self._dwell_level))
         self._lp = 0.8 * self._lp + 0.2 * np.abs(i_meas - i_model)
         belt_meas = BELT_SPEED * self.active().belt_scale + s.rng.normal(0.0, s.belt_noise_mps)
         vacuum_meas = self.vacuum_kpa + s.rng.normal(0.0, s.vacuum_noise_kpa)

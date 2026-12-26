@@ -1689,6 +1689,102 @@ def presliding_markdown(rows) -> str:
     return "\n".join(out)
 
 
+#: the dwell sweep: how long a joint has stood still, and the ratio the breakaway level rises toward
+DWELL_REST_S = (0.0, 1.0, 5.0, 20.0, 60.0)
+DWELL_RATIOS = (2.0, 3.0)
+DWELL_TAU_S = 5.0
+DWELL_RATE = 0.02
+
+
+def _dwell_run(rest_s: float, dwell: float = 1.0, dwell_s: float = DWELL_TAU_S,
+               k_p: float = MICRO_KP, joint: int = 0, rate: float = DWELL_RATE,
+               ramp_s: float = 5.0, steps_per_s: int = 4000, moved_rad: float = 1.0e-3) -> dict:
+    """One joint that stands still, then is commanded away from where it stopped.
+
+    The question is the one the Limits used to say was outside the model: the breakaway torque of a
+    contact that has rested for a second against one that has rested for a minute. The friction here
+    rises from the Coulomb level toward ``dwell`` times it with a time constant of ``dwell_s`` while
+    the joint is at rest, and is back at the Coulomb level as soon as it moves, so the dead zone the
+    loop has to cross is ``dwell_level * Fc / k_p`` rather than ``Fc / k_p``.
+
+    The measurement is the commanded position at which the joint has moved ``moved_rad`` from where it
+    stood. The closed form is the level times the Coulomb dead zone, and the control is the row with
+    ``dwell = 1``: the level is one there, so the answer has to be the Coulomb dead zone whatever the
+    rest time was.
+    """
+    j = float(m.mass_matrix(np.zeros(2))[joint, joint])
+    fc = float(m.COULOMB[joint])
+    k_d = 2.0 * MICRO_ZETA * math.sqrt(k_p * j)
+    dt = 1.0 / steps_per_s
+    level = 1.0 + (dwell - 1.0) * (1.0 - math.exp(-rest_s / dwell_s)) if dwell_s > 0.0 else 1.0
+    theta = 0.0
+    qd = 0.0
+    breakaway = None
+    for i in range(int(ramp_s * steps_per_s)):
+        t = i * dt
+        cmd = rate * t
+        tau = k_p * (cmd - theta) - k_d * qd
+        acc = (tau - level * fc * math.tanh(qd / 0.02)) / j
+        qd += acc * dt
+        theta += qd * dt
+        if breakaway is None and theta >= moved_rad:
+            breakaway = cmd
+    return {"rest_s": rest_s, "dwell": dwell, "level": level, "breakaway_rad": breakaway,
+            "closed_rad": level * fc / k_p, "dead_zone_rad": fc / k_p}
+
+
+def dwell_rows(rests=DWELL_REST_S, ratios=DWELL_RATIOS, tau_s: float = DWELL_TAU_S) -> list:
+    rows = [_dwell_run(rests[-1], 1.0, tau_s)]
+    for dwell in ratios:
+        for rest in rests:
+            rows.append(_dwell_run(rest, dwell, tau_s))
+    return rows
+
+
+def dwell_markdown(rows) -> str:
+    control = [r for r in rows if r["dwell"] == 1.0][0]
+    base = 1000.0 * control["breakaway_rad"]
+    out = ["| rest, s | breakaway level | level, closed form | breakaway command, mrad "
+           "| of the Coulomb row | the level's own ratio |",
+           "| ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        out.append("| %s | %.2fx | %.3f | %.2f | %.2f | %.2f |" % (
+            "any" if r["dwell"] == 1.0 else "%.0f" % r["rest_s"],
+            r["dwell"], r["level"], 1000.0 * r["breakaway_rad"],
+            1000.0 * r["breakaway_rad"] / base, r["level"]))
+    out.append("")
+    longest = max(rows, key=lambda r: (r["dwell"], r["rest_s"]))
+    zero = [r for r in rows if r["dwell"] == longest["dwell"] and r["rest_s"] == 0.0][0]
+    out.append(
+        "The first row is the control and it is the number every other section in this file was "
+        "computed with: at a level of one the joint breaks away at %.2f mrad of command, and it does "
+        "so whatever it has been doing - a rest of a minute and a rest of nothing give the same "
+        "answer to the last digit, because the level is one and the friction never sees the clock."
+        % base)
+    out.append("")
+    out.append(
+        "The rest of the table is a time constant rather than a switch: after %.0f s the level has "
+        "covered %.0f%% of the way from one to the ratio, so a cell that stops for a scan cycle and "
+        "one that stops over lunch do not break away at the same torque. But the two ratios do not "
+        "match, and that is the finding. The level rises by %.2f and the breakaway command by only "
+        "%.2f, because the contact is smoothed with `tanh(qd / 0.02)` and creeps from the first "
+        "instant instead of holding until the torque reaches its peak: most of the command the loop "
+        "spends is spent against the creep stiffness, which is the same `Fc / 0.02` the presliding "
+        "section measured, and only the last part of it is spent against the Coulomb level. A "
+        "dwell-dependent contact therefore moves the breakaway torque by less than the ratio says, "
+        "and the ratio is the wrong thing to quote on its own." % (
+            DWELL_TAU_S, 100.0 * (1.0 - math.exp(-DWELL_TAU_S / DWELL_TAU_S)),
+            longest["level"], longest["breakaway_rad"] / zero["breakaway_rad"]))
+    out.append("")
+    out.append(
+        "What this does not say is that the cell has a fault. The level is the same at both joints "
+        "and the same on every run, and the current residual compares the measurement against the "
+        "healthy model with the dwell in it, so the detector stays quiet: the price is paid in "
+        "tracking error at the start of a move, not in the fault classifier. That is why this is a "
+        "knob and not an alarm.")
+    return "\n".join(out)
+
+
 SECTIONS = {
     "roll": (roll_rows, roll_markdown),
     "backlash_sweep": (backlash_sweep, backlash_markdown),
@@ -1707,6 +1803,7 @@ SECTIONS = {
     "warm_bearing_case": (warm_bearing_case, warm_bearing_markdown),
     "stribeck_case": (stribeck_case, stribeck_markdown),
     "presliding": (presliding_rows, presliding_markdown),
+    "dwell": (dwell_rows, dwell_markdown),
 }
 
 #: the matrix's families, in the order the table lists them

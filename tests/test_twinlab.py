@@ -1384,3 +1384,36 @@ def test_the_readme_quotes_the_presliding_table():
 
 if __name__ == "__main__":
     main()
+
+
+def test_a_dwell_level_of_one_leaves_every_breakaway_where_it_was():
+    """The knob at its default: the contact never sees the clock, so the rest cannot matter."""
+    short = bench._dwell_run(0.0, 1.0)
+    long = bench._dwell_run(60.0, 1.0)
+    assert short["level"] == long["level"] == 1.0
+    assert abs(short["breakaway_rad"] - long["breakaway_rad"]) < 1e-12, (short, long)
+
+
+def test_the_dwell_level_is_the_closed_form_and_the_twin_carries_it():
+    """The level is 1 + (dwell - 1)(1 - exp(-rest / dwell_s)), read off the twin's own state."""
+    t = tw.Twin(dwell=3.0, dwell_s=5.0)
+    for _ in range(2000):
+        t._step_physics()
+    expected = 1.0 + 2.0 * (1.0 - math.exp(-t._rest_s[0] / 5.0))
+    assert abs(t._dwell_level[0] - expected) < 1e-9, (t._dwell_level[0], expected)
+    assert 1.0 < t._dwell_level[0] < 3.0, t._dwell_level
+
+
+def test_the_breakaway_rises_with_the_rest_and_by_less_than_the_level():
+    """The finding: the level ratio is an upper bound on the breakaway ratio, not the answer."""
+    short = bench._dwell_run(0.0, 3.0)
+    long = bench._dwell_run(60.0, 3.0)
+    assert long["breakaway_rad"] > short["breakaway_rad"], (short, long)
+    assert long["breakaway_rad"] / short["breakaway_rad"] < long["level"], (long, short)
+
+
+def test_the_readme_quotes_the_dwell_table():
+    text = pathlib.Path(__file__).resolve().parents[1].joinpath("README.md").read_text()
+    for line in bench.dwell_markdown(bench.dwell_rows()).splitlines():
+        if line.startswith("| ") and "---" not in line:
+            assert line in text, line

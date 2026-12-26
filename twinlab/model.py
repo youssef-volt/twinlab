@@ -111,7 +111,7 @@ def gravity(q, payload=0.0):
     return np.array([tau1, tau2])
 
 
-def friction(qd, bearing=1.0, warm=1.0, stribeck=1.0, stribeck_rad_s=0.0):
+def friction(qd, bearing=1.0, warm=1.0, stribeck=1.0, stribeck_rad_s=0.0, dwell=1.0):
     """Joint friction at this speed.
 
     `bearing` scales the Coulomb term, which is what wear does: a rougher surface adds the same
@@ -126,21 +126,29 @@ def friction(qd, bearing=1.0, warm=1.0, stribeck=1.0, stribeck_rad_s=0.0):
     the Coulomb model unchanged. The decay is a separate knob from the smoothing: ``tanh(qd / 0.02)``
     is how the sign is made continuous across zero, `stribeck_rad_s` is where the contact stops
     remembering it was standing still.
+
+    `dwell` scales the Coulomb term by how long the joint has stood still, which is the one thing the
+    Stribeck curve cannot say: it is a function of speed alone, so a joint that has rested for a
+    second and one that has rested for a minute have the same breakaway torque. The caller supplies
+    the level per joint, because only the caller has the history; at 1.0 - the default - the
+    expression is the Coulomb model unchanged.
     """
     qd = np.asarray(qd, dtype=float)
+    level = np.asarray(dwell, dtype=float)
     if stribeck == 1.0:
-        return VISCOUS * warm * qd + COULOMB * bearing * np.tanh(qd / 0.02)
+        return VISCOUS * warm * qd + COULOMB * bearing * level * np.tanh(qd / 0.02)
     decay = np.exp(-(qd / float(stribeck_rad_s)) ** 2) if stribeck_rad_s > 0.0 else np.zeros_like(qd)
     return (VISCOUS * warm * qd
-            + COULOMB * bearing * (1.0 + (float(stribeck) - 1.0) * decay) * np.tanh(qd / 0.02))
+            + COULOMB * bearing * level * (1.0 + (float(stribeck) - 1.0) * decay)
+            * np.tanh(qd / 0.02))
 
 
 def joint_torque(q, qd, qdd, payload=0.0, bearing=1.0, warm=1.0, stribeck=1.0,
-                 stribeck_rad_s=0.0):
+                 stribeck_rad_s=0.0, dwell=1.0):
     """Torque the motor has to deliver at each joint."""
     return (mass_matrix(q, payload) @ np.asarray(qdd, dtype=float)
             + coriolis(q, qd, payload) + gravity(q, payload)
-            + friction(qd, bearing, warm, stribeck, stribeck_rad_s))
+            + friction(qd, bearing, warm, stribeck, stribeck_rad_s, dwell))
 
 
 def motor_current(tau):

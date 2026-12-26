@@ -1040,8 +1040,11 @@ friction that depends on how long the joint has stood still.
   as 0.112 of itself - while a Dahl contact replaces that creep stiffness with `sigma0`. So the
   answer is a comparison and not a number: at 10 N m/rad, softer than the loop, the joint follows at
   0.68, and at 1e4 and above it does not move at all. Every contact converges by four times the dead
-  zone (0.75 to 0.77), so presliding decides only the motion below a few dead zones. Stick-slip and a
-  friction that depends on how long the joint has stood still are still outside this model. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
+  zone (0.75 to 0.77), so presliding decides only the motion below a few dead zones. Stick-slip is still
+  outside this model, and a friction that depends on how long the joint has stood still is in now
+  (`Twin(dwell=..., dwell_s=...)`, the section at the end): the breakaway level rises with the rest
+  and the breakaway command rises by less than the level does, because the smoothed contact creeps
+  before it yields. The scan cycle is a knob (`Twin(scan_s=...)`) rather than an absence, and the
   section above prices it: at 20 ms the peak tracking error goes from 1.20 degrees to 14.94 while the
   cycle time stays at 2.760 s, and a healthy cell on that scan alarms every run. Backlash is a knob (`Twin(backlash_rad=...)`) rather than an
   absence, and the sections above price it twice: the peak tracking error is the healthy cell's 1.21
@@ -1587,4 +1590,45 @@ which of these a real joint is, because sigma0 is supplied rather than measured;
 says what the answer depends on, which is the comparison between sigma0 and the loop's
 stiffness, and not a number.
 <!-- presliding:end -->
+```
+
+
+## A friction that remembers how long the joint stood still
+
+The Limits said a friction that depends on how long the joint has stood still was outside the model,
+and it was: the Stribeck curve is a function of speed alone, so a joint that has rested for a scan
+cycle and one that has rested over lunch broke away at the same torque. It is a knob now
+(`Twin(dwell=..., dwell_s=...)`): the Coulomb level rises from 1.0 toward `dwell` with a time constant
+of `dwell_s` seconds of rest, and drops back to 1.0 as soon as the joint moves. At the default
+`dwell = 1.0` nothing changes, which is what every number in this file was computed with.
+
+The measurement is a one-joint experiment like the presliding one: stand still, then command away and
+find the command at which the joint has moved a milliradian. The first row is the control - a level of
+one, whatever the rest - and the rest of the table is the sweep.
+
+```bash
+python3 -c "from twinlab import bench; print(bench.dwell_markdown(bench.dwell_rows()))"
+```
+```
+<!-- dwell:start -->
+| rest, s | breakaway level | level, closed form | breakaway command, mrad | of the Coulomb row | the level's own ratio |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| any | 1.00x | 1.000 | 11.12 | 1.00 | 1.00 |
+| 0 | 2.00x | 1.000 | 11.12 | 1.00 | 1.00 |
+| 1 | 2.00x | 1.181 | 12.00 | 1.08 | 1.18 |
+| 5 | 2.00x | 1.632 | 13.96 | 1.26 | 1.63 |
+| 20 | 2.00x | 1.982 | 15.30 | 1.38 | 1.98 |
+| 60 | 2.00x | 2.000 | 15.36 | 1.38 | 2.00 |
+| 0 | 3.00x | 1.000 | 11.12 | 1.00 | 1.00 |
+| 1 | 3.00x | 1.363 | 12.82 | 1.15 | 1.36 |
+| 5 | 3.00x | 2.264 | 16.30 | 1.47 | 2.26 |
+| 20 | 3.00x | 2.963 | 18.55 | 1.67 | 2.96 |
+| 60 | 3.00x | 3.000 | 18.66 | 1.68 | 3.00 |
+
+The first row is the control and it is the number every other section in this file was computed with: at a level of one the joint breaks away at 11.12 mrad of command, and it does so whatever it has been doing - a rest of a minute and a rest of nothing give the same answer to the last digit, because the level is one and the friction never sees the clock.
+
+The rest of the table is a time constant rather than a switch: after 5 s the level has covered 63% of the way from one to the ratio, so a cell that stops for a scan cycle and one that stops over lunch do not break away at the same torque. But the two ratios do not match, and that is the finding. The level rises by 3.00 and the breakaway command by only 1.68, because the contact is smoothed with `tanh(qd / 0.02)` and creeps from the first instant instead of holding until the torque reaches its peak: most of the command the loop spends is spent against the creep stiffness, which is the same `Fc / 0.02` the presliding section measured, and only the last part of it is spent against the Coulomb level. A dwell-dependent contact therefore moves the breakaway torque by less than the ratio says, and the ratio is the wrong thing to quote on its own.
+
+What this does not say is that the cell has a fault. The level is the same at both joints and the same on every run, and the current residual compares the measurement against the healthy model with the dwell in it, so the detector stays quiet: the price is paid in tracking error at the start of a move, not in the fault classifier. That is why this is a knob and not an alarm.
+<!-- dwell:end -->
 ```
