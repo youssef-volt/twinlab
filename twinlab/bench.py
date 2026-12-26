@@ -123,12 +123,24 @@ def run_matrix(duration_s: float = DURATION_S, start_s: float = FAULT_START_S,
         healthy_alarms += len(detect.alarm_times(detect.features(_run(None, s, duration_s)), base))
     healthy_minutes = len(healthy_seeds) * duration_s / 60.0
 
-    results = []
+    results, vectors = [], []
     for case in cases:
         delays = []
         for s in case_seeds:
-            feats = detect.features(_run(case.fault(start_s), s, duration_s))
+            frames = _run(case.fault(start_s), s, duration_s)
+            feats = detect.features(frames)
             delays.append(detect.detect_delay(feats, base, start_s))
+            # the labelled vector the classifier and the attribute table read: the mean of each
+            # feature over the run after the fault has had two seconds to settle, plus the payload
+            # estimate, which is the seventh feature and is not in detect.FEATURES. These used to be
+            # in the committed results file without any code here writing them, which is why
+            # `python3 -m twinlab bench` raised KeyError: 'vectors' on a fresh clone.
+            mean = {n: float(np.mean([f[n] for k, f in enumerate(feats)
+                                      if k / tw.SENSOR_HZ >= start_s + 2.0]))
+                    for n in detect.FEATURES}
+            mean[currentfit.NAME] = float(currentfit.estimate(frames, start_s)["dm_kg"] or 0.0)
+            vectors.append({"family": case.family, "severity": case.severity, "seed": s,
+                            "mean": mean})
         caught = [d for d in delays if d is not None]
         results.append({
             "family": case.family, "severity": case.severity, "params": case.params,
@@ -147,6 +159,7 @@ def run_matrix(duration_s: float = DURATION_S, start_s: float = FAULT_START_S,
                     "alarms": healthy_alarms,
                     "false_alarms_per_min": healthy_alarms / healthy_minutes},
         "cases": results,
+        "vectors": vectors,
     }
 
 
