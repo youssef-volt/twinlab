@@ -5,6 +5,7 @@
   <img alt="deps" src="https://img.shields.io/badge/deps-numpy%20%C2%B7%20matplotlib-0b7285?style=flat-square">
   <img alt="digital twin" src="https://img.shields.io/badge/digital%20twin-diagnostics-1f6f43?style=flat-square">
   <img alt="code licence" src="https://img.shields.io/badge/code%20licence-MIT-1f6f43?style=flat-square">
+  <img alt="ci" src="https://github.com/youssef-volt/twinlab/actions/workflows/ci.yml/badge.svg">
 </p>
 
 A digital twin of a pick-and-place workcell: a two-link arm over a conveyor with a vacuum gripper,
@@ -23,6 +24,11 @@ pip install numpy matplotlib
 python3 -m twinlab control      # the controller's settling bound against the simulated cell
 python3 tests/test_twinlab.py
 ```
+
+The workflow in `.github/workflows/ci.yml` runs the whole detection sweep and then the checks on every
+push - a runner has no command window to fit into, which is what the sweep needs. It requires this
+README back byte for byte and prints any last-digit difference in the results files, because a runner
+is not the machine they were written on. The badge above is that run.
 
 ## Results
 

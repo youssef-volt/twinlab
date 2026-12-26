@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  bench-and-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "numpy==2.2.6" "matplotlib==3.10.9"
+      # the detection matrix is 20 seeds a case and takes about four minutes: a runner has no command
+      # window to fit into, so the whole sweep runs here. The README table is checked against
+      # results/detection.json by the suite, so this is the half that proves the table is current.
+      - name: the detection matrix is what this code produces
+        run: |
+          python3 -m twinlab bench
+          echo "files a runner moved in their last digits (not a failure):"
+          git status --short
+          test -z "$(git status --short -- README.md)"
+      - name: the checks
+        run: python3 tests/test_twinlab.py
